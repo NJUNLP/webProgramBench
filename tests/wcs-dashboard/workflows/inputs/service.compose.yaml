@@ -1,0 +1,22 @@
+services:
+  ground:
+    image: busybox:1.36
+    user: "{{ auto }}"
+    command: [sleep, infinity]
+    volumes:
+      - type: bind
+        source: "{{ auto:workspace }}"
+        target: /workspace
+      - state:/state
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+networks:
+  private:
+    name: "{{ auto }}"
+    ipam:
+      config:
+        - subnet: "{{ auto }}"
+          gateway: "{{ auto }}"
+volumes:
+  state: {}

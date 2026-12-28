@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "AdminAccount",
+        "description": "The startup-seeded Immich administrator. This account has completed onboarding and can manage the server, create users, and own media and albums.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "permission": {
+            "type": "string",
+            "value": "administrator"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

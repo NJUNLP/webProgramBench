@@ -1,0 +1,4 @@
+project_name: immich
+languages: [typescript, python]
+read_only: true
+ignored_paths: ["**/node_modules/**", "**/.venv/**"]

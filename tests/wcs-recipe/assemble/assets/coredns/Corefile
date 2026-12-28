@@ -1,0 +1,14 @@
+# Network aliases are owned by the services in the per-experiment Docker network.
+website.test proxy.test agent.test mail.test:53 {
+    forward . 127.0.0.11
+    cache 30
+    errors
+}
+
+.:53 {
+    forward . 1.1.1.1 8.8.8.8
+    cache 30
+    errors
+    health :8053
+    ready :8181
+}

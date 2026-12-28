@@ -1,0 +1,35 @@
+services:
+  api:
+    image: wcs/website-immich-api:0.1.0
+    build:
+      context: .
+      additional_contexts:
+        endpoint-tools: ../../shared/endpoint-tools
+      args:
+        BUILD_SOURCE_REF: v3.3.5
+        BUILD_SOURCE_COMMIT: 8303cb117e197c700332b33b61b45314c9cc5bb4
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+  target:
+    image: wcs/website-immich:0.1.0
+    build:
+      context: .
+      dockerfile: target.Dockerfile
+  machine-learning:
+    image: wcs/website-immich-ml:0.1.0
+    build:
+      context: ./src/machine-learning
+      ulimits:
+        nofile: {soft: 65536, hard: 65536}
+      args:
+        DEVICE: cpu
+        HTTP_PROXY: ${HTTP_PROXY:-}
+        HTTPS_PROXY: ${HTTPS_PROXY:-}
+  serena:
+    image: wcs/website-immich-serena:0.1.0
+    build:
+      context: .
+      dockerfile: serena/Dockerfile
+      additional_contexts:
+        serena-tools: ../../shared/serena
+      args: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY, http_proxy, https_proxy, no_proxy]

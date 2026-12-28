@@ -1,0 +1,9 @@
+metadata: {website: hours, purpose: generate, title: Hours, description_key: catalog.hoursDescription, note: 保留原始备注}
+projects: {ground: [ground.compose.yaml]}
+providers:
+  demo:
+    base_url: https://api.example.invalid/v1
+    api_key_env: DEMO_API_KEY
+    api: responses
+    models:
+      my-model: {modelID: actual-model, metadata_model: example/model}

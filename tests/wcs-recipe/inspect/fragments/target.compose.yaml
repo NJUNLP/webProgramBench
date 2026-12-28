@@ -1,0 +1,9 @@
+services:
+  target:
+    image: nginx:stable
+    networks:
+      experiment: {}
+networks:
+  experiment:
+    external: true
+    name: '{{ ref:environment#/networks/experiment/name }}'

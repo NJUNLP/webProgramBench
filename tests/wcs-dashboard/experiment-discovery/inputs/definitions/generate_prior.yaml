@@ -1,0 +1,7 @@
+projects:
+  ground: [../service.compose.yaml]
+metadata:
+  website: fixture
+  title: 示例网站
+  purpose: generate
+  note: prior-run

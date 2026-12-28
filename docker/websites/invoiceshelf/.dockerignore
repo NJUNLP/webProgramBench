@@ -1,0 +1,29 @@
+# Never ship VCS metadata, local secrets, dependencies or runtime output.
+**/.git
+src/.serena
+src/vendor
+src/node_modules
+src/mobile
+src/.env
+src/.env.testing
+src/.env.local
+src/*.sqlite
+src/database/*.sqlite
+
+# Rebuilt by the static_builder stage; a stale host build must not win.
+src/public/build
+src/public/storage
+src/public/docs
+
+# Recreated at image build time, owned by www-data, so named volumes are
+# seeded with a writable owner.
+src/storage
+src/bootstrap/cache
+src/Modules
+
+# Not part of the runtime image.
+src/tests
+src/.github
+src/docs
+
+exports

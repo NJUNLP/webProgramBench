@@ -1,0 +1,42 @@
+# Website A/AAAA are owned by the native hosts plugin. Keep the catch-all
+# template out of this zone: CoreDNS orders plugins independently of text order.
+website.test {
+    errors
+    log
+    hosts /run/wcs-dns/hosts {
+        ttl 1
+        reload 100ms
+        no_reverse
+    }
+    template IN MX {
+        answer "website.test. 1 IN MX 10 mail.test."
+    }
+    template IN TXT {
+        answer "website.test. 1 IN TXT \"v=spf1 mx -all\""
+    }
+}
+
+mail.test {
+    errors
+    log
+    template IN A {
+        answer "mail.test. 1 IN A {$MAIL_IPV4}"
+    }
+    template IN MX {
+        answer "mail.test. 1 IN MX 10 mail.test."
+    }
+    template IN TXT {
+        answer "mail.test. 1 IN TXT \"v=spf1 mx -all\""
+    }
+    template IN ANY {
+        rcode NOERROR
+    }
+}
+
+. {
+    errors
+    log
+    health :8080
+    ready :8181
+    forward . /etc/resolv.conf
+}

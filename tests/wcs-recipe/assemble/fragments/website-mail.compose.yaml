@@ -1,0 +1,10 @@
+# Supplement the existing service using Docker Compose's own merge rules.
+services:
+  target:
+    environment:
+      MAILER_URL: smtp://mail.test:25
+      NO_REPLY_ADDRESS: noreply@mail.test
+networks:
+  experiment:
+    external: true
+    name: "{{ ref:infrastructure#/networks/experiment/name }}"

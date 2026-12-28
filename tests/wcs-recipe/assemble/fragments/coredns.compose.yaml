@@ -1,0 +1,25 @@
+services:
+  coredns:
+    image: coredns/coredns:1.11.3
+    command: ["-conf", "/etc/coredns/Corefile"]
+    volumes:
+      - type: bind
+        source: ../assets/coredns/Corefile
+        target: /etc/coredns/Corefile
+        read_only: true
+    networks:
+      experiment:
+        ipv4_address: "{{ auto:253 }}"
+      egress:
+        ipv4_address: "{{ auto }}"
+    restart: unless-stopped
+
+networks:
+  experiment:
+    name: "{{ auto }}"
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: "{{ auto:24 }}"
+          gateway: "{{ auto }}"

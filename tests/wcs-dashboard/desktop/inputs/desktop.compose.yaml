@@ -1,0 +1,30 @@
+services:
+  vnc:
+    image: wcs/vnc:0.1.0
+    init: true
+    ports:
+      - target: 6080
+        published: "{{ auto }}"
+        host_ip: 127.0.0.1
+    networks:
+      desktop:
+        ipv4_address: "{{ auto }}"
+  ground:
+    image: wcs/ground:0.1.0
+    init: true
+    command: [sleep, infinity]
+    environment:
+      DISPLAY: vnc:0
+      HOME: /tmp/home
+    extra_hosts:
+      website.test: 127.0.0.1
+    networks:
+      desktop:
+        ipv4_address: "{{ auto }}"
+networks:
+  desktop:
+    name: "{{ auto }}"
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"

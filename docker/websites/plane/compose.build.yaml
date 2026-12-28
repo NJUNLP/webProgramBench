@@ -1,0 +1,70 @@
+services:
+  target:
+    image: wcs/website-plane:0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: target
+      args: &build-args
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy
+  api:
+    image: wcs/website-plane-api:0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+      additional_contexts:
+        endpoint-tools: ../../shared/endpoint-tools
+      args: *build-args
+  web:
+    image: wcs/website-plane-web:0.1.0
+    build:
+      context: ./src
+      dockerfile: apps/web/Dockerfile.web
+      target: production
+      args: *build-args
+  admin:
+    image: wcs/website-plane-admin:0.1.0
+    build:
+      context: ./src
+      dockerfile: apps/admin/Dockerfile.admin
+      target: production
+      args: *build-args
+  space:
+    image: wcs/website-plane-space:0.1.0
+    build:
+      context: ./src
+      dockerfile: apps/space/Dockerfile.space
+      target: runner
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy
+        # The SSR loader fetches http://website.test/api/public/...; Vite
+        # inlines VITE_* values into the server bundle at build time, so the
+        # public entry URL must be absolute here.
+        - VITE_API_BASE_URL=http://website.test
+        - VITE_SPACE_BASE_PATH=/spaces
+  live:
+    image: wcs/website-plane-live:0.1.0
+    build:
+      context: ./src
+      dockerfile: apps/live/Dockerfile.live
+      target: runner
+      args: *build-args
+  serena:
+    image: wcs/website-plane-serena:0.1.0
+    build:
+      context: .
+      dockerfile: serena/Dockerfile
+      additional_contexts:
+        serena-tools: ../../shared/serena
+      args: *build-args

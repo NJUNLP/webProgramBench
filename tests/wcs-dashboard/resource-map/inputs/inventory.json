@@ -1,0 +1,124 @@
+{
+  "configured": true,
+  "batches": [],
+  "policy": {
+    "pools": [
+      "172.25.0.0/16"
+    ],
+    "ports": [
+      [
+        20000,
+        20999
+      ]
+    ],
+    "default_prefix": 27
+  },
+  "resources": [
+    {
+      "id": "hours-net",
+      "kind": "subnet",
+      "key": "172.25.0.0/27",
+      "attributes": {
+        "network": "hours-network"
+      }
+    },
+    {
+      "id": "fugu-net",
+      "kind": "subnet",
+      "key": "172.25.0.32/27",
+      "attributes": {
+        "network": "fugu-network"
+      }
+    },
+    {
+      "id": "hours-ip",
+      "kind": "ip_address",
+      "key": "hours-network/172.25.0.2",
+      "attributes": {
+        "network": "hours-network",
+        "address": "172.25.0.2"
+      }
+    },
+    {
+      "id": "distant-net",
+      "kind": "subnet",
+      "key": "172.25.240.0/28",
+      "attributes": {
+        "network": "distant-network"
+      }
+    },
+    {
+      "id": "single-ip",
+      "kind": "ip_address",
+      "key": "external/172.25.0.130",
+      "attributes": {
+        "network": "external",
+        "address": "172.25.0.130"
+      }
+    },
+    {
+      "id": "hours-port",
+      "kind": "host_port",
+      "key": "tcp/127.0.0.1/20000",
+      "attributes": {
+        "protocol": "tcp",
+        "published": 20000,
+        "host_ip": "127.0.0.1"
+      }
+    },
+    {
+      "id": "fugu-port",
+      "kind": "host_port",
+      "key": "tcp/127.0.0.1/20001",
+      "attributes": {
+        "protocol": "tcp",
+        "published": 20001,
+        "host_ip": "127.0.0.1"
+      }
+    },
+    {
+      "id": "hours-udp",
+      "kind": "host_port",
+      "key": "udp/*/20004",
+      "attributes": {
+        "protocol": "udp",
+        "published": 20004,
+        "host_ip": "*"
+      }
+    }
+  ],
+  "borrowings": [
+    {
+      "resource_id": "hours-net",
+      "workspace": "/fixtures/hours/generate"
+    },
+    {
+      "resource_id": "hours-ip",
+      "workspace": "/fixtures/hours/generate"
+    },
+    {
+      "resource_id": "hours-port",
+      "workspace": "/fixtures/hours/generate"
+    },
+    {
+      "resource_id": "hours-udp",
+      "workspace": "/fixtures/hours/generate"
+    },
+    {
+      "resource_id": "fugu-net",
+      "workspace": "/fixtures/fugu/generate"
+    },
+    {
+      "resource_id": "fugu-port",
+      "workspace": "/fixtures/fugu/generate"
+    },
+    {
+      "resource_id": "distant-net",
+      "workspace": "/fixtures/hours/adapt"
+    },
+    {
+      "resource_id": "single-ip",
+      "workspace": "/fixtures/fugu/generate"
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+[
+  {
+    "path": "/api/v1/backups/{backup}",
+    "methods": [
+      "GET",
+      "HEAD",
+      "PUT",
+      "PATCH"
+    ],
+    "reason": "apiResource mints show/update for BackupsController, which only implements index/store/destroy; those actions cannot answer. The collection, DELETE and GET /api/v1/download-backup stay: local backups are supported. Source: app/Platform/Storage/routes/company.php, BackupsController.php."
+  },
+  {
+    "path": "/api/v1/custom-fields/create",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Route::resource mints the create form action, but the API-only CustomFieldsController does not implement it. Source: app/Domains/Metadata/routes/company.php."
+  },
+  {
+    "path": "/api/v1/custom-fields/{custom_field}/edit",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Route::resource mints the edit form action, but the API-only CustomFieldsController does not implement it; index/store/show/update/delete stay."
+  },
+  {
+    "path": "/api/v1/customers/create",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Route::resource mints create for CustomersController, which only implements index/store/show/update/delete. Source: app/Domains/Contacts/routes/company.php."
+  },
+  {
+    "path": "/api/v1/customers/{customer}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "CustomersController has no destroy; bulk deletion goes through POST /api/v1/customers/delete. GET/PUT/PATCH stay."
+  },
+  {
+    "path": "/api/v1/customers/{customer}/edit",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Route::resource edit action is not implemented by the API-only controller."
+  },
+  {
+    "path": "/api/v1/estimates/{estimate}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "EstimatesController has no destroy; deletion goes through POST /api/v1/estimates/delete. GET/PUT/PATCH stay. Source: app/Domains/Sales/routes/company.php."
+  },
+  {
+    "path": "/api/v1/expenses/{expense}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "ExpensesController has no destroy; deletion goes through POST /api/v1/expenses/delete. Other methods stay. Source: app/Domains/Purchases/routes/company.php."
+  },
+  {
+    "path": "/api/v1/invoices/{invoice}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "InvoicesController has no destroy; deletion goes through POST /api/v1/invoices/delete. GET/PUT/PATCH stay."
+  },
+  {
+    "path": "/api/v1/items/create",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Route::resource create action is not implemented by ItemsController. Source: app/Domains/Catalog/routes/company.php."
+  },
+  {
+    "path": "/api/v1/items/{item}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "ItemsController has no destroy; deletion goes through POST /api/v1/items/delete."
+  },
+  {
+    "path": "/api/v1/items/{item}/edit",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Route::resource edit action is not implemented by ItemsController."
+  },
+  {
+    "path": "/api/v1/members/{member}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "MembersController has no destroy; removal goes through POST /api/v1/members/delete. GET/PUT/PATCH stay. Source: app/Domains/Accounts/routes/management.php."
+  },
+  {
+    "path": "/api/v1/payments/{payment}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "PaymentsController has no destroy; deletion goes through POST /api/v1/payments/delete. Other methods stay. Source: app/Domains/Receivables/routes/company.php."
+  },
+  {
+    "path": "/api/v1/recurring-invoices/{recurring_invoice}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "RecurringInvoiceController has no destroy; deletion goes through POST /api/v1/recurring-invoices/delete. Other methods stay."
+  },
+  {
+    "path": "/api/v1/units/create",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Route::resource create action is not implemented by UnitsController. Source: app/Domains/Catalog/routes/company.php."
+  },
+  {
+    "path": "/api/v1/units/{unit}/edit",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Route::resource edit action is not implemented by UnitsController."
+  },
+  {
+    "path": "/api/v1/check/update",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "EnsureNotContainerized rejects the in-app updater with 403 in the official container image (CONTAINERIZED=true); upgrades are image pulls. Source: app/Platform/Operations/Http/Middleware/EnsureNotContainerized.php, routes/updater.php, src/docker/production/Dockerfile."
+  },
+  {
+    "path": "/api/v1/update/*",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Same not-containerized gate: download/unzip/copy/delete/clean/migrate/finish all answer 403 inside the container."
+  },
+  {
+    "path": "/api/v1/installation/*",
+    "reason": "Web installer API. After a completed install RedirectIfInstalled redirects it to /login, and this deployment installs headlessly with invoiceshelf:install. Source: routes/api.php, Platform/Operations/Installation/routes/api.php, RedirectIfInstalled.php."
+  },
+  {
+    "path": "/installation",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Installation wizard shell; RedirectIfInstalled sends a completed install to /login. Source: Platform/Operations/Installation/routes/web.php."
+  },
+  {
+    "path": "/installation/*",
+    "reason": "Wizard SPA catch-all and session-login belong to the closed installer and only redirect after installation."
+  },
+  {
+    "path": "/api/cron",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "External scheduler webhook requires CRON_JOB_AUTH_TOKEN; scheduling runs inside the container via s6. Source: app/Platform/Operations/routes/webhooks.php, CronJobMiddleware.php, config/services.php."
+  },
+  {
+    "path": "/broadcasting/auth",
+    "reason": "No broadcasting driver, no WebSocket client, and the three channel callbacks return true unconditionally; the endpoint is a residual registration. Source: app/Providers/AppServiceProvider.php, routes/channels.php, package.json."
+  },
+  {
+    "path": "/mcp",
+    "methods": [
+      "GET",
+      "HEAD",
+      "POST",
+      "DELETE"
+    ],
+    "reason": "MCP JSON-RPC endpoint answers 404 until a super administrator enables it; the OAuth redirect domain also requires https while this experiment is http. Source: Platform/Mcp/routes/server.php, McpSettings.php, EnsureMcpEnabled.php."
+  },
+  {
+    "path": "/.well-known/oauth-authorization-server",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "MCP OAuth discovery route, guarded by EnsureMcpEnabled and therefore 404 by default. Source: vendor/laravel/mcp Registrar.php (confirmed in route:list)."
+  },
+  {
+    "path": "/.well-known/oauth-authorization-server/*",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Nested discovery path of the disabled MCP OAuth server."
+  },
+  {
+    "path": "/.well-known/oauth-protected-resource",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "MCP protected-resource discovery, 404 while MCP is disabled."
+  },
+  {
+    "path": "/.well-known/oauth-protected-resource/*",
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "reason": "Nested MCP protected-resource discovery path."
+  },
+  {
+    "path": "/oauth/*",
+    "reason": "Passport authorization server only answers while an enabled consumer such as MCP uses it; MCP is outside this experiment and device grants are off. Source: config/passport.php, OAuthServer.php, EnsureOAuthServerEnabled.php."
+  },
+  {
+    "path": "/api/v1/mcp/*",
+    "reason": "MCP connection management and server information belong to the excluded MCP feature; its front-end entry is removed as well. Source: Platform/Mcp/routes/api.php, ConnectionsController.php."
+  },
+  {
+    "path": "/api/v1/super-admin/mcp",
+    "reason": "Super-admin MCP switch and key status; the settings page that reaches it is removed. Source: Platform/Mcp/routes/admin.php."
+  },
+  {
+    "path": "/api/v1/super-admin/mcp/keys",
+    "reason": "MCP signing-key regeneration, part of the excluded MCP administration surface."
+  },
+  {
+    "path": "/api/v1/modules",
+    "reason": "Marketplace catalogue calls https://invoiceshelf.com and fails with 503 without pairing credentials. Source: ModulesController.php, MarketplaceClient.php, config/invoiceshelf.php."
+  },
+  {
+    "path": "/api/v1/modules/*",
+    "reason": "Marketplace pairing, install/uninstall, details, enable/disable and module settings all require a paired marketplace and Ed25519-signed releases; no Modules volume is provisioned. Source: Platform/Modules/routes/api.php."
+  },
+  {
+    "path": "/api/v1/company-modules",
+    "reason": "Company-side installed-module list; no module can be installed in this experiment and the front-end Module Configuration entry is removed."
+  },
+  {
+    "path": "/modules/styles/*",
+    "reason": "Static assets served for installed modules; 404 without modules, excluded together with the feature. Source: Platform/Modules/routes/web.php."
+  },
+  {
+    "path": "/modules/scripts/*",
+    "reason": "Same as /modules/styles/*: module runtime scripts with no installed modules."
+  },
+  {
+    "path": "/api/v1/exchange-rate-providers",
+    "reason": "Every built-in provider driver calls a third-party currency API and validates live before saving; the experiment supplies no external credentials and the front-end entry is removed. Source: MoneyServiceProvider.php, ExchangeRateProviderController.php."
+  },
+  {
+    "path": "/api/v1/exchange-rate-providers/*",
+    "reason": "show/update/destroy of external exchange-rate providers, which cannot be configured without third-party credentials."
+  }
+]

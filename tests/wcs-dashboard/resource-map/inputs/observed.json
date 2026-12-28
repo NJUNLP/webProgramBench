@@ -1,0 +1,14 @@
+{
+  "daemon": {"id":"fixture-daemon"},
+  "networks": [
+    {"name":"hours-network","workspace":"/fixtures/hours/generate","subnets":[{"subnet":"172.25.0.0/27"}],"endpoints":[]},
+    {"name":"foreign-network","workspace":null,"subnets":[{"subnet":"172.25.0.64/27"}],"endpoints":[]},
+    {"name":"ipv6-network","workspace":null,"subnets":[{"subnet":"fd00::/64"}],"endpoints":[]}
+  ],
+  "containers": [
+    {"name":"hours-vnc","workspace":"/fixtures/hours/generate","active":true,"ports":[{"host_port":20000,"protocol":"tcp","host_ip":"127.0.0.1"},{"host_port":20004,"protocol":"udp","host_ip":"0.0.0.0"}]},
+    {"name":"foreign-service","workspace":null,"active":true,"ports":[{"host_port":20002,"protocol":"tcp","host_ip":"0.0.0.0"}]},
+    {"name":"stopped-container","workspace":null,"active":false,"ports":[{"host_port":20006,"protocol":"tcp","host_ip":"0.0.0.0"}]}
+  ],
+  "volumes": []
+}

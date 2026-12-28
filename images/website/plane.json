@@ -1,0 +1,12 @@
+{
+  "wcs/website-plane:0.1.0": "ghcr.io/njunlp/wcs/website-plane@sha256:f06f424e3bfde30bbffbdbf9b82fee2be00337ce204718503f050f60a54d2869",
+  "wcs/website-plane-api:0.1.0": "ghcr.io/njunlp/wcs/website-plane-api@sha256:a0b1f3a9e6790a654afa074f27c653c76a5120ed1a8fc442d041efdfe7c9d6e5",
+  "wcs/website-plane-web:0.1.0": "ghcr.io/njunlp/wcs/website-plane-web@sha256:d3d64742260b50bba3a2b0b84b839bc9f163d9b425dc661dadd93b1d41547111",
+  "wcs/website-plane-admin:0.1.0": "ghcr.io/njunlp/wcs/website-plane-admin@sha256:293d15c15b68bcb3f0d308fd910e55cad7e18e26f9ca327cda970a45d7a0b20e",
+  "wcs/website-plane-space:0.1.0": "ghcr.io/njunlp/wcs/website-plane-space@sha256:1dd82f5a44ad47e6a524b041971aaa718ceeae6a4dd2c4089342a0b1d8f08e4a",
+  "wcs/website-plane-live:0.1.0": "ghcr.io/njunlp/wcs/website-plane-live@sha256:76bf0d1368f073ff9b1aef45289cfa9a5de02d5d60a74670c220ca5b2e916369",
+  "postgres:15.7-alpine": "docker.io/library/postgres@sha256:468d34fefd6338031787c7b8e94078975b3aaf4d66c7ead25c39cd3ba46a15c6",
+  "valkey/valkey:7.2.11-alpine": "docker.io/valkey/valkey@sha256:10328d00120dc14fbc87b2ed61b7677ddbb0d011e705361b4788329a0ec69a93",
+  "rabbitmq:3.13.6-management-alpine": "docker.io/library/rabbitmq@sha256:611107e29cce05c2acd968325d5dcbde7e2fee404970f1ead75fdb22be2821b3",
+  "rustfs/rustfs:sha256-9ca9559533b537d10482fe923288b676ad08f92a7069d9a17327fbae3cab688b": "docker.io/rustfs/rustfs@sha256:9ca9559533b537d10482fe923288b676ad08f92a7069d9a17327fbae3cab688b"
+}

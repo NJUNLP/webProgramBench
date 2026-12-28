@@ -1,0 +1,113 @@
+services:
+  target:
+    image: wcs/website-immich:0.1.0
+    depends_on:
+      api: {condition: service_healthy}
+      bootstrap: {condition: service_completed_successfully}
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, wget, -Y, 'off', -q, -O, /dev/null, http://127.0.0.1/api/server/ping]
+      interval: 5s
+      retries: 60
+  api:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-immich-api:0.1.0
+    environment:
+      DB_HOSTNAME: database
+      DB_PORT: '5432'
+      DB_USERNAME: website
+      DB_PASSWORD: website
+      DB_DATABASE_NAME: website
+      REDIS_HOSTNAME: redis
+      IMMICH_MACHINE_LEARNING_URL: http://machine-learning:3003
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      WCS_WEBSITE_ID: immich
+      WCS_SMTP_HOST: mail.test
+      WCS_SMTP_PORT: '25'
+      WCS_SMTP_FROM: noreply@mail.test
+      WCS_EXTERNAL_DOMAIN: http://website.test
+    volumes:
+      - library:/data
+      - &initial-inputs ./input:/opt/wcs/input:ro
+      - ./scripts/endpoint-exclusions.json:/opt/wcs/endpoint-exclusions.json:ro
+    depends_on:
+      database: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, immich-healthcheck]
+      interval: 5s
+      start_period: 60s
+      retries: 60
+  bootstrap:
+    image: wcs/website-immich-api:0.1.0
+    init: true
+    entrypoint: [python3, /opt/wcs/bootstrap.py]
+    command: []
+    healthcheck:
+      disable: true
+    tmpfs: [/data] # Satisfy the image's declared volume without creating another media volume.
+    volumes:
+      - *initial-inputs
+      - ./scripts/bootstrap.py:/opt/wcs/bootstrap.py:ro
+    depends_on:
+      api: {condition: service_healthy}
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+  machine-learning:
+    image: wcs/website-immich-ml:0.1.0
+    volumes:
+      - model-cache:/cache
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+  database:
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+      POSTGRES_INITDB_ARGS: --data-checksums
+    shm_size: 128mb
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U website -d website]
+      interval: 3s
+      retries: 60
+  redis:
+    image: valkey/valkey:9@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d
+    volumes:
+      - redis:/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, valkey-cli, ping]
+      interval: 3s
+      retries: 40
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'
+volumes:
+  database: {}
+  library: {}
+  redis: {}
+  model-cache: {}

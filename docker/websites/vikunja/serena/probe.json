@@ -1,0 +1,11 @@
+{
+  "relative_path": "pkg/routes/routes.go",
+  "symbol": "RegisterRoutes",
+  "additional_symbols": [
+    {
+      "language": "typescript",
+      "relative_path": "frontend/src/helpers/apiUrl.ts",
+      "symbol": "getApiBaseUrl"
+    }
+  ]
+}

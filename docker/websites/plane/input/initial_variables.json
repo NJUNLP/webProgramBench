@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialInstanceAdmin",
+      "name": "INITIAL_ADMIN_EMAIL",
+      "type": "string",
+      "description": "Mailu address assigned to the startup-seeded Plane instance administrator and used for app and /god-mode sign-in.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9._%+\\-]{0,63}@[A-Za-z0-9][A-Za-z0-9.\\-]{0,190}\\.[A-Za-z]{2,63}$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "InitialInstanceAdmin",
+      "name": "INITIAL_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password used to sign in to the startup-seeded Plane instance administrator account.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{10,128}$",
+      "example": "WcsPlane!9xK2mVq7Lr4Tz"
+    },
+    {
+      "resource": "InitialWorkspaceMember",
+      "name": "INITIAL_MEMBER_EMAIL",
+      "type": "string",
+      "description": "Mailu address assigned to the startup-seeded ordinary Plane member account.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9._%+\\-]{0,63}@[A-Za-z0-9][A-Za-z0-9.\\-]{0,190}\\.[A-Za-z]{2,63}$",
+      "example": "member@mail.test"
+    },
+    {
+      "resource": "InitialWorkspaceMember",
+      "name": "INITIAL_MEMBER_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password used to sign in to the startup-seeded ordinary Plane member account.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{10,128}$",
+      "example": "WcsMember!7tR4nZq2Pv8Kx"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialInstanceAdmin",
+      "variable": "INITIAL_ADMIN_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialInstanceAdmin",
+      "variable": "INITIAL_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialWorkspaceMember",
+      "variable": "INITIAL_MEMBER_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialWorkspaceMember",
+      "variable": "INITIAL_MEMBER_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

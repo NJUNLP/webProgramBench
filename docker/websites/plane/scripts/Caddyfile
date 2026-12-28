@@ -1,0 +1,69 @@
+# Plane entry reverse proxy (internal container port 80, plain HTTP only).
+#
+# Route order mirrors upstream apps/proxy/Caddyfile.ce. The original Host header
+# is preserved by Caddy's reverse_proxy default so S3 presigned URLs generated
+# against http://website.test remain valid when /uploads/* is proxied to the
+# object store.
+#
+# Strict-Transport-Security is stripped from every response: the experiment is
+# served over plain HTTP and a browser that cached HSTS would silently upgrade
+# http://website.test to a port this deployment does not serve. The web/admin
+# nginx configs and the space server emit it unconditionally, so removal lives
+# here instead of forking those upstream files. Client-supplied X-Real-IP is
+# dropped; Caddy computes X-Forwarded-For itself and does not trust inbound
+# X-Forwarded-* values (no trusted_proxies are configured).
+(plane_backend) {
+	# Overwrite instead of forwarding client-supplied values: only the
+	# immediate client address is propagated.
+	header_up X-Forwarded-For {remote_host}
+	header_up -X-Real-IP
+	header_down -Strict-Transport-Security
+}
+
+{
+	admin off
+	auto_https off
+	servers {
+		max_header_size 25MB
+	}
+}
+
+:80 {
+	request_body {
+		max_size {$FILE_SIZE_LIMIT:5242880}
+	}
+
+	redir /spaces /spaces/ permanent
+	redir /god-mode /god-mode/ permanent
+
+	reverse_proxy /spaces/* space:3000 {
+		import plane_backend
+	}
+
+	reverse_proxy /god-mode/* admin:3000 {
+		import plane_backend
+	}
+
+	reverse_proxy /live/* live:3000 {
+		import plane_backend
+	}
+
+	reverse_proxy /api/* api:8000 {
+		import plane_backend
+	}
+
+	reverse_proxy /auth/* api:8000 {
+		import plane_backend
+	}
+
+	reverse_proxy /static/* api:8000 {
+		import plane_backend
+	}
+
+	reverse_proxy /{$BUCKET_NAME:uploads}/* minio:9000
+	reverse_proxy /{$BUCKET_NAME:uploads} minio:9000
+
+	reverse_proxy /* web:3000 {
+		import plane_backend
+	}
+}

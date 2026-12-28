@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialAdminAccount",
+        "description": "Startup-seeded super administrator account. invoiceshelf:install creates it as users.role='super admin' and, through CompanyService, as the owner of the first company.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "permission": {
+            "type": "string",
+            "value": "super_admin"
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "InitialCompany",
+        "description": "The first company created by invoiceshelf:install together with its owner role, preset:manager and preset:read-only roles, payment methods, units and company settings. The slug is derived from the name by the application.",
+        "attributes": {
+          "name": {
+            "type": "string",
+            "value": "Northwind Supply"
+          },
+          "slug": {
+            "type": "string",
+            "value": "northwind-supply"
+          },
+          "currency": {
+            "type": "string",
+            "value": "USD"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

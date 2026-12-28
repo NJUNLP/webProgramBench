@@ -1,0 +1,12 @@
+services:
+  coredns:
+    image: coredns/coredns:1.11.3
+    networks:
+      experiment:
+        ipv4_address: '{{ auto:253 }}'
+networks:
+  experiment:
+    name: '{{ auto }}'
+    ipam:
+      config:
+        - subnet: '{{ auto:24 }}'

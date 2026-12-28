@@ -1,0 +1,84 @@
+# Ghostfolio runs as a single Node process that serves the REST API, the
+# Angular SPA, the Bull queue consumers and the in-process cron jobs.
+# PostgreSQL holds the business data; Redis backs the Bull queues, the Keyv
+# quote cache, the throttler storage and the health check, so it is required.
+# The app listens on port 80 inside the container; no host port is published.
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-ghostfolio:0.1.0
+    init: true
+    stop_grace_period: 1m
+    environment:
+      NODE_ENV: production
+      PORT: '80'
+      ROOT_URL: http://website.test
+      DATABASE_URL: postgresql://website:website@database:5432/website?connect_timeout=300
+      # Used by the shared PostgreSQL catalog export (schema.sh/psql).
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      WCS_WEBSITE_ID: ghostfolio
+      REDIS_HOST: cache
+      REDIS_PORT: '6379'
+      REDIS_PASSWORD: website
+      ACCESS_TOKEN_SALT: ghostfolio-wcs-access-token-salt
+      JWT_SECRET_KEY: ghostfolio-wcs-jwt-secret
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/api/v1/health]
+      interval: 5s
+      start_period: 120s
+      retries: 60
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, website, -d, website]
+      interval: 2s
+      retries: 30
+  cache:
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: website
+    command:
+      - /bin/sh
+      - -c
+      - redis-server --requirepass "$${REDIS_PASSWORD:?REDIS_PASSWORD variable is not set}"
+    # The redis image declares VOLUME /data; keep the queue/cache ephemeral.
+    tmpfs:
+      - /data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD-SHELL, 'redis-cli --pass "$${REDIS_PASSWORD}" ping | grep PONG']
+      interval: 2s
+      retries: 30
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'
+volumes:
+  database: {}

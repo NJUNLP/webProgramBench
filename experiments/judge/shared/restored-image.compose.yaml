@@ -1,0 +1,5 @@
+services:
+  agent:
+    image: "{{ var:restored_image }}"
+    environment:
+      WCS_RUNTIME_INSTANCE: "{{ var:runtime_instance }}"

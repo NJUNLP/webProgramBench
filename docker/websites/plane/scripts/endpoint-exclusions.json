@@ -1,0 +1,99 @@
+[
+  {
+    "path": "/auth/google*",
+    "methods": ["GET"],
+    "reason": "Google OAuth is not configured. The provider raises GOOGLE_NOT_CONFIGURED when the client id/secret are empty (apps/api/plane/authentication/provider/oauth/google.py) and the frontend hides the button because IS_GOOGLE_ENABLED=0."
+  },
+  {
+    "path": "/auth/github*",
+    "methods": ["GET"],
+    "reason": "GitHub OAuth is not configured; the provider raises GITHUB_NOT_CONFIGURED and IS_GITHUB_ENABLED=0 hides the button."
+  },
+  {
+    "path": "/auth/gitlab*",
+    "methods": ["GET"],
+    "reason": "GitLab OAuth is not configured; the provider raises GITLAB_NOT_CONFIGURED and IS_GITLAB_ENABLED=0 hides the button."
+  },
+  {
+    "path": "/auth/gitea*",
+    "methods": ["GET"],
+    "reason": "Gitea OAuth is not configured; the provider raises GITEA_NOT_CONFIGURED and IS_GITEA_ENABLED=0 hides the button."
+  },
+  {
+    "path": "/auth/spaces/google*",
+    "methods": ["GET"],
+    "reason": "Space-side Google OAuth is not configured; it uses the same provider gate as the app side."
+  },
+  {
+    "path": "/auth/spaces/github*",
+    "methods": ["GET"],
+    "reason": "Space-side GitHub OAuth is not configured; it uses the same provider gate as the app side."
+  },
+  {
+    "path": "/auth/spaces/gitlab*",
+    "methods": ["GET"],
+    "reason": "Space-side GitLab OAuth is not configured; it uses the same provider gate as the app side."
+  },
+  {
+    "path": "/auth/spaces/gitea*",
+    "methods": ["GET"],
+    "reason": "Space-side Gitea OAuth is not configured; it uses the same provider gate as the app side."
+  },
+  {
+    "path": "/auth/magic-*",
+    "methods": ["POST"],
+    "reason": "ENABLE_MAGIC_LINK_LOGIN=0 makes MagicCodeProvider raise MAGIC_LINK_LOGIN_DISABLED (apps/api/plane/authentication/provider/credentials/magic_code.py); the frontend only uses the password flow."
+  },
+  {
+    "path": "/auth/spaces/magic-*",
+    "methods": ["POST"],
+    "reason": "ENABLE_MAGIC_LINK_LOGIN=0 also disables space magic-link sign-in."
+  },
+  {
+    "path": "/api/instances/admins/sign-up/",
+    "methods": ["POST"],
+    "reason": "The experiment initializer creates the instance administrator before serving requests. This first-install endpoint returns ADMIN_ALREADY_EXIST once that account exists."
+  },
+  {
+    "path": "/api/unsplash/",
+    "methods": ["GET"],
+    "reason": "UNSPLASH_ACCESS_KEY is not configured; the view returns an empty array without it (plane/app/views/external/base.py) and the external image service is outside the experiment. The image picker is gated so the frontend does not request it."
+  },
+  {
+    "path": "/api/workspaces/:slug/ai-assistant/",
+    "methods": ["POST"],
+    "reason": "No LLM_API_KEY/model is configured; the view returns HTTP 400 requiring LLM credentials and external AI is outside the experiment."
+  },
+  {
+    "path": "/api/workspaces/:slug/projects/:project_id/ai-assistant/",
+    "methods": ["POST"],
+    "reason": "The project-level AI assistant depends on the same unconfigured LLM provider."
+  },
+  {
+    "path": "/api/users/me/accounts/",
+    "reason": "Used only to list third-party OAuth account bindings (Account model); OAuth is excluded and no frontend consumer remains. The shared view class also registers DELETE on this collection path, but that handler requires a pk and is not a valid collection operation."
+  },
+  {
+    "path": "/api/users/me/accounts/:pk/",
+    "methods": ["GET", "DELETE"],
+    "reason": "Used only to read or unlink third-party OAuth account bindings; OAuth is excluded and no frontend consumer remains."
+  },
+  {
+    "path": "/api/workspaces/:slug/projects/:project_id/invitations/",
+    "methods": ["POST"],
+    "reason": "The project e-mail invitation CREATE is broken in Plane v1.3.1: it calls project_invitations.delay on the list returned by bulk_create and reads .role from a QuerySet (plane/app/views/project/invite.py). Only POST is removed; the native collection GET/list remains, and the detail GET/DELETE routes are retained because they use the normal DRF ViewSet implementation. The frontend adds project members through POST .../members/ instead of this mail invitation create."
+  },
+  {
+    "path": "/api/public/workspaces/:slug/project-boards/",
+    "methods": ["GET"],
+    "reason": "The view signature takes only anchor while the URL passes slug, and DeployBoard.objects.filter(...).values_list is never called (plane/space/views/project.py); the registered route answers 500 and the space frontend does not call it."
+  },
+  {
+    "path": "/",
+    "reason": "The Django root health_check is reachable only through direct api container access; the entry Caddy serves / from the web SPA and does not publish this API."
+  },
+  {
+    "path": "/robots.txt",
+    "reason": "Reachable only through direct api container access; the entry Caddy serves /robots.txt from the web SPA."
+  }
+]

@@ -1,0 +1,33 @@
+services:
+  worker:
+    image: busybox:1.36
+    command: [sleep, infinity]
+    networks:
+      experiment:
+        ipv4_address: "{{ auto:2 }}"
+      egress:
+        ipv4_address: "{{ auto }}"
+    ports:
+      - target: 8000
+        host_ip: 127.0.0.1
+        published: "{{ auto }}"
+    volumes:
+      - state:/state:nocopy
+      - type: bind
+        source: "{{ auto:workspace }}"
+        target: /output
+networks:
+  experiment:
+    name: "{{ auto }}"
+    internal: true
+    ipam:
+      config:
+        - subnet: "{{ auto }}"
+          gateway: "{{ auto }}"
+  egress:
+    ipam:
+      config:
+        - subnet: "{{ auto }}"
+          gateway: "{{ auto }}"
+volumes:
+  state: {}

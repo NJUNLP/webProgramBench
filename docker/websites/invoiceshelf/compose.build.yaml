@@ -1,0 +1,31 @@
+services:
+  target:
+    image: wcs/website-invoiceshelf:0.1.0
+    build:
+      context: .
+      target: target
+      # Used by the Dockerfile: shared PostgreSQL schema exporter and the
+      # Python route-filter helper.
+      additional_contexts:
+        endpoint-tools: ../../shared/endpoint-tools
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy
+  serena:
+    image: wcs/website-invoiceshelf-serena:0.1.0
+    build:
+      context: .
+      dockerfile: serena/Dockerfile
+      additional_contexts:
+        serena-tools: ../../shared/serena
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy

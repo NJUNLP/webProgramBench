@@ -1,0 +1,12 @@
+projects:
+  sandbox:
+  - service.compose.yaml
+database_password: public-example-password
+metadata:
+  website: fixture
+  title: 示例网站
+  description: Infer 推理环境
+  purpose: infer
+  harness: mini-swe-agent
+models:
+- demo-model

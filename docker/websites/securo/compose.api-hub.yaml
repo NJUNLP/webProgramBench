@@ -1,0 +1,29 @@
+# The API, worker and beat need outbound network access (market prices, FX,
+# favicon/logo lookups) and experiment DNS. The target entry is attached to the
+# same Hub by the shared website-hub snippet; this file only adds the backend
+# services. Backend private-network traffic stays on `private`.
+
+services:
+  api:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1
+
+  worker:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1
+
+  scheduler:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1

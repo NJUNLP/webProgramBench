@@ -1,0 +1,34 @@
+# Independent source-analysis service. Runs in the analysis project, not on the
+# website private network. The full src/ tree is mounted read-only at /source;
+# Serena's own caches live on the named volume outside the source tree.
+
+services:
+  serena:
+    image: wcs/website-securo-serena:0.1.0
+    init: true
+    command:
+      - /opt/serena/bin/serena
+      - start-mcp-server
+      - --transport
+      - streamable-http
+      - --host
+      - 0.0.0.0
+      - --port
+      - '9121'
+      - --project
+      - /source
+      - --context
+      - ide
+    volumes:
+      - type: bind
+        source: ./src
+        target: /source
+        read_only: true
+      - serena-state:/var/lib/wcs/serena
+    healthcheck:
+      test: [CMD, /opt/serena/bin/python, -c, "import socket; socket.create_connection(('127.0.0.1',9121)).close()"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  serena-state: {}

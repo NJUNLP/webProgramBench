@@ -1,0 +1,39 @@
+# Build entry points for the Securo website and its independent Serena image.
+#
+# `target` is the browser-facing nginx entry (internal port 80, SPA + /api
+# reverse proxy). `api` is the FastAPI backend; the compose runtime reuses this
+# image for the Celery worker and beat. `endpoint-tools` is only consumed by
+# the api stage (native route/schema export), and `serena-tools` only by the
+# Serena Dockerfile.
+
+services:
+  target:
+    image: wcs/website-securo:0.1.0
+    build:
+      context: .
+      target: target
+      args: &build-args
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy
+
+  api:
+    image: wcs/website-securo-api:0.1.0
+    build:
+      context: .
+      target: api
+      additional_contexts:
+        endpoint-tools: ../../shared/endpoint-tools
+      args: *build-args
+
+  serena:
+    image: wcs/website-securo-serena:0.1.0
+    build:
+      context: .
+      dockerfile: serena/Dockerfile
+      additional_contexts:
+        serena-tools: ../../shared/serena
+      args: *build-args

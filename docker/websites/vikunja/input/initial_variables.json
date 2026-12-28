@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialUserAccount",
+      "name": "INITIAL_USER_USERNAME",
+      "type": "string",
+      "description": "Website login username.",
+      "secret": false,
+      "regex": "^[^\\r\\n]+$",
+      "example": "site-tester"
+    },
+    {
+      "resource": "InitialUserAccount",
+      "name": "INITIAL_USER_EMAIL",
+      "type": "string",
+      "description": "Email address of the pre-activated website account.",
+      "secret": false,
+      "regex": "^[^\\r\\n]+$",
+      "example": "site-tester@mail.test"
+    },
+    {
+      "resource": "InitialUserAccount",
+      "name": "INITIAL_USER_PASSWORD",
+      "type": "string",
+      "description": "Password for the website test account.",
+      "secret": true,
+      "regex": "^[^\\r\\n]+$",
+      "example": "4FLl9ZwjSgpThh2mnKRy-FYSAa1!"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialUserAccount",
+      "variable": "INITIAL_USER_USERNAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialUserAccount",
+      "variable": "INITIAL_USER_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialUserAccount",
+      "variable": "INITIAL_USER_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

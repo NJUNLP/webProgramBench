@@ -1,0 +1,134 @@
+x-mailu-environment: &mailu-environment
+  TZ: UTC
+  SECRET_KEY: example-mailu-secret-for-fixtures-only
+  DOMAIN: mail.test
+  HOSTNAMES: mail.test
+  POSTMASTER: postmaster
+  SUBNET: "{{ ref:mailu#/networks/default/ipam/config/0/subnet }}"
+  TLS_FLAVOR: notls
+  ADMIN: "true"
+  WEBMAIL: none
+  ANTIVIRUS: none
+  DISABLE_STATISTICS: "true"
+  MESSAGE_SIZE_LIMIT: "50000000"
+  AUTH_RATELIMIT_IP: 1000/hour
+  AUTH_RATELIMIT_USER: 1000/day
+  RELAYNETS: "{{ ref:infrastructure#/networks/experiment/ipam/config/0/subnet }}"
+
+x-mailu-service: &mailu-service
+  environment: *mailu-environment
+  dns:
+    - "{{ ref:mailu#/services/resolver/networks/default/ipv4_address }}"
+  restart: unless-stopped
+
+services:
+  resolver:
+    image: mailu-src/unbound:2024.06.58
+    environment: *mailu-environment
+    networks:
+      default:
+        ipv4_address: "{{ auto:254 }}"
+    restart: unless-stopped
+
+  redis:
+    networks:
+      default:
+        ipv4_address: "{{ auto }}"
+    image: redis:7-alpine
+    dns:
+      - "{{ ref:mailu#/services/resolver/networks/default/ipv4_address }}"
+    volumes:
+      - type: volume
+        source: redis-data
+        target: /data
+    restart: unless-stopped
+
+  front:
+    <<: *mailu-service
+    image: mailu-src/nginx:2024.06.58
+    environment:
+      <<: *mailu-environment
+      PORTS: "25,80,143,587"
+    networks:
+      default:
+        ipv4_address: "{{ auto }}"
+      experiment:
+        ipv4_address: "{{ auto:20 }}"
+        aliases: [mail.test]
+    depends_on: [resolver]
+
+  admin:
+    networks:
+      default:
+        ipv4_address: "{{ auto }}"
+    <<: *mailu-service
+    image: mailu-src/admin:2024.06.58
+    environment:
+      <<: *mailu-environment
+      INITIAL_ADMIN_ACCOUNT: admin
+      INITIAL_ADMIN_DOMAIN: mail.test
+      INITIAL_ADMIN_PW: example-mailu-admin-password
+      INITIAL_ADMIN_MODE: ifmissing
+    volumes:
+      - type: volume
+        source: admin-data
+        target: /data
+      - type: volume
+        source: dkim-data
+        target: /dkim
+    depends_on: [redis, resolver]
+
+  imap:
+    networks:
+      default:
+        ipv4_address: "{{ auto }}"
+    <<: *mailu-service
+    image: mailu-src/dovecot:2024.06.58
+    volumes:
+      - type: volume
+        source: mail-data
+        target: /mail
+    depends_on: [front, resolver]
+
+  smtp:
+    networks:
+      default:
+        ipv4_address: "{{ auto }}"
+    <<: *mailu-service
+    image: mailu-src/postfix:2024.06.58
+    volumes:
+      - type: volume
+        source: mail-queue
+        target: /queue
+    depends_on: [front, resolver]
+
+  antispam:
+    networks:
+      default:
+        ipv4_address: "{{ auto }}"
+    <<: *mailu-service
+    image: mailu-src/rspamd:2024.06.58
+    volumes:
+      - type: volume
+        source: filter-data
+        target: /var/lib/rspamd
+    depends_on: [front, redis, resolver]
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "{{ auto:24 }}"
+          gateway: "{{ auto }}"
+  experiment:
+    external: true
+    name: "{{ ref:infrastructure#/networks/experiment/name }}"
+
+volumes:
+  redis-data: {}
+  admin-data: {}
+  dkim-data: {}
+  mail-data: {}
+  mail-queue: {}
+  filter-data: {}

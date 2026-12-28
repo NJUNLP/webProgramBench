@@ -1,0 +1,67 @@
+services:
+  mitmproxy:
+    # Runtime image inspired by V2; image construction is a separate Compose concern.
+    image: test/mitmproxy:latest
+    user: root
+    cap_add: [NET_ADMIN]
+    entrypoint: ["sh", "/wcs/mitmproxy-entrypoint.sh"]
+    environment:
+      TZ: UTC
+      AGENT_BASE_URL: "{{ var:model_base_url }}"
+      MODEL_GATEWAY_ENABLED: "1"
+      MITM_RESTRICT_AGENT: "1"
+      SSL_INSECURE: "false"
+      EXPERIMENT_SUBNET: "{{ ref:infrastructure#/networks/experiment/ipam/config/0/subnet }}"
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - type: bind
+        source: ../assets/mitmproxy/entrypoint.sh
+        target: /wcs/mitmproxy-entrypoint.sh
+        read_only: true
+      - type: bind
+        source: ../assets/website/url_blacklist.txt
+        target: /scripts/url_blacklist.txt
+        read_only: true
+      - type: volume
+        source: proxy-ca
+        target: /home/mitmproxy/.mitmproxy
+    networks:
+      experiment:
+        ipv4_address: "{{ auto:2 }}"
+        aliases: [proxy.test]
+      egress:
+        ipv4_address: "{{ auto }}"
+    dns:
+      - "{{ ref:infrastructure#/services/coredns/networks/experiment/ipv4_address }}"
+    ports:
+      - target: 6080
+        published: "{{ auto }}"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    depends_on:
+      coredns:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/.mitm-ready && kill -0 $$(cat /tmp/.mitm-main.pid) && kill -0 $$(cat /tmp/.model-gateway.pid)"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    restart: unless-stopped
+
+networks:
+  # Explicit allocation keeps egress out of Docker's default address pool.
+  egress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "{{ auto }}"
+          gateway: "{{ auto }}"
+volumes:
+  proxy-ca: {}

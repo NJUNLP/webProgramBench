@@ -1,0 +1,35 @@
+services:
+  runner:
+    user: "{{ auto }}"
+    command: [python3, /opt/wcs/start-ground.py]
+    dns:
+      - "{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}"
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+    environment:
+      DISPLAY: vnc:0
+      HOME: /workspace
+      TMPDIR: /tmp
+      XDG_CACHE_HOME: /workspace/.cache
+      XDG_CONFIG_HOME: /workspace/.config
+    volumes:
+      - type: bind
+        source: "{{ auto:workspace }}"
+        target: /workspace
+      - type: bind
+        source: ./runner/opencode.json
+        target: /opt/wcs/opencode.json
+        read_only: true
+      - type: bind
+        source: ./runner/start-ground.py
+        target: /opt/wcs/start-ground.py
+        read_only: true
+      - type: bind
+        source: ./runner/start-browser.sh
+        target: /opt/wcs/start-browser.sh
+        read_only: true
+networks:
+  hub:
+    external: true
+    name: "{{ ref:infra#/networks/hub/name }}"

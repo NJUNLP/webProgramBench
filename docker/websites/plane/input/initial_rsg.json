@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialInstanceAdmin",
+        "description": "The startup-seeded Plane instance administrator. It is created through the native /api/instances/admins/sign-up/ view, can sign in to the app and to the /god-mode admin console.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "permission": {
+            "type": "string",
+            "value": "instance_admin"
+          },
+          "instance_admin": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "InitialWorkspaceMember",
+        "description": "The startup-seeded ordinary Plane account. It is created through the native /auth/sign-up/ view, can sign in with email and password.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "permission": {
+            "type": "string",
+            "value": "ordinary_member"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

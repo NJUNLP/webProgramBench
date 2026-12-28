@@ -1,0 +1,22 @@
+project_name: vikunja
+languages: [go, typescript]
+read_only: true
+ignored_paths:
+  - /.git
+  - /frontend/node_modules
+  - /frontend/.pnpm-store
+  - /frontend/dist
+  - /frontend/dist-dev
+  - /frontend/dist-test
+  - /frontend/coverage
+  - /frontend/playwright-report
+  - /frontend/test-results
+  - /frontend/.vite
+  - /frontend/.histoire
+  - /frontend/logs
+  - /files
+  - /logs
+  - /plugins
+  - '*.db'
+  - '*.db-shm'
+  - '*.db-wal'

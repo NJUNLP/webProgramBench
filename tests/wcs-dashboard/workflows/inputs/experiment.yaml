@@ -1,0 +1,6 @@
+projects:
+  ground:
+    - service.compose.yaml
+providers:
+  example:
+    api_key_env: TEST_ONLY_KEY

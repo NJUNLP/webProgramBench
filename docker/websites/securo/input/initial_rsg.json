@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialAdminAccount",
+        "description": "Superuser account provisioned by the website initialization before any test runs. It owns a personal workspace and a business workspace and can sign in with the public test credentials.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "permission": {
+            "type": "string",
+            "value": "administrator"
+          },
+          "is_superuser": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "PersonalWorkspace",
+        "description": "Personal workspace owned by InitialAdminAccount, containing the default wallet, categories and classification rules.",
+        "attributes": {
+          "kind": {
+            "type": "string",
+            "value": "personal"
+          },
+          "permission": {
+            "type": "string",
+            "value": "owner"
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "BusinessWorkspace",
+        "description": "Business workspace (kind=business) owned by InitialAdminAccount. The business kind enables the invoices module.",
+        "attributes": {
+          "kind": {
+            "type": "string",
+            "value": "business"
+          },
+          "permission": {
+            "type": "string",
+            "value": "owner"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

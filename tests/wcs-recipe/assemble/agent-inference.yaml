@@ -1,0 +1,25 @@
+# One experiment, three projects. Only the model connection is a human choice.
+projects:
+  infrastructure:
+    - fragments/coredns.compose.yaml
+    - fragments/mitmproxy.compose.yaml
+    - fragments/agent.compose.yaml
+  website:
+    - fragments/website.compose.yaml
+    - fragments/website-mail.compose.yaml
+  mailu:
+    - fragments/mailu.compose.yaml
+
+variables:
+  model: gpt-5.6-sol
+  model_base_url: http://host.docker.internal:8080/v1
+  model_api_key: example-not-a-real-key
+
+# Opaque business configuration, consumed only after render by a workflow.
+providers:
+  example:
+    base_url: https://gateway.example/v1
+    api_key_env: EXAMPLE_API_KEY
+    models:
+      example-model:
+        metadata_model: openai/gpt-5

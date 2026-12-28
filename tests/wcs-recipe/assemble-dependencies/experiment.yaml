@@ -1,0 +1,9 @@
+dependencies:
+  judge: ../provider
+projects:
+  infra:
+    - local.compose.yaml
+  sandbox:
+    - sandbox.compose.yaml
+metadata:
+  purpose: dependency-example

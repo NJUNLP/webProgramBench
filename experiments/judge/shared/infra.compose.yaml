@@ -1,0 +1,24 @@
+services:
+  coredns:
+    entrypoint: [/bin/busybox, sh, -c]
+    command:
+      - set -e; /bin/busybox mkdir -p /run/wcs-dns; /bin/busybox touch /run/wcs-dns/hosts; exec /coredns -conf /etc/coredns/Corefile
+    tmpfs:
+      - /run/wcs-dns:rw,noexec,nosuid,nodev,size=1048576,uid=65532,gid=65532,mode=0700
+    environment:
+      MAIL_IPV4: "{{ ref:mail#/services/mail/networks/hub/ipv4_address }}"
+    volumes:
+      - type: bind
+        source: ./coredns/Corefile
+        target: /etc/coredns/Corefile
+        read_only: true
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+networks:
+  hub:
+    name: "{{ auto }}"
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"

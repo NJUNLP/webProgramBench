@@ -1,0 +1,17 @@
+.git
+**/.git
+exports
+src/.env
+src/.env.local
+src/*.db
+src/files
+src/logs
+src/plugins
+src/frontend/node_modules
+src/frontend/dist
+src/frontend/dist-dev
+src/frontend/dist-test
+src/frontend/coverage
+src/frontend/.vite
+src/frontend/playwright-report
+src/frontend/test-results

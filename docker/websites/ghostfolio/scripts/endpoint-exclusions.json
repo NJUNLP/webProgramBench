@@ -1,0 +1,92 @@
+[
+  {
+    "path": "/api/v1/auth/google",
+    "methods": ["GET"],
+    "reason": "Google OAuth redirects to accounts.google.com. ENABLE_FEATURE_AUTH_GOOGLE defaults to false and the strategy is registered with a dummy client id. The WCS guard returns 404 when the feature is disabled. Evidence: apps/api/src/app/auth/auth.controller.ts:64; apps/api/src/services/configuration/configuration.service.ts (ENABLE_FEATURE_AUTH_GOOGLE default false)."
+  },
+  {
+    "path": "/api/auth/google/callback",
+    "methods": ["GET"],
+    "reason": "Version-neutral Google OAuth callback; depends on the external identity provider and is closed by the WCS guard. Evidence: apps/api/src/app/auth/auth.controller.ts:70-72."
+  },
+  {
+    "path": "/api/auth/oidc",
+    "methods": ["GET"],
+    "reason": "Version-neutral external OIDC login. ENABLE_FEATURE_AUTH_OIDC defaults to false; the WCS guard returns 404 before the disabled strategy factory. Evidence: apps/api/src/app/auth/auth.controller.ts:94-96; apps/api/src/app/auth/auth.module.ts."
+  },
+  {
+    "path": "/api/auth/oidc/callback",
+    "methods": ["GET"],
+    "reason": "Version-neutral OIDC callback; depends on the external identity provider and is closed by the WCS guard. Evidence: apps/api/src/app/auth/auth.controller.ts:101-103."
+  },
+  {
+    "path": "/api/v1/auth/webauthn/generate-registration-options",
+    "methods": ["GET"],
+    "reason": "WebAuthn/passkey registration requires a browser secure context; the experiment entry is plain http://website.test, so PublicKeyCredential is unavailable. Evidence: apps/api/src/app/auth/auth.controller.ts:130."
+  },
+  {
+    "path": "/api/v1/auth/webauthn/generate-authentication-options",
+    "methods": ["POST"],
+    "reason": "WebAuthn/passkey login options require a browser secure context. Evidence: apps/api/src/app/auth/auth.controller.ts:122."
+  },
+  {
+    "path": "/api/v1/auth/webauthn/verify-attestation",
+    "methods": ["POST"],
+    "reason": "WebAuthn/passkey registration verification requires a browser secure context. Evidence: apps/api/src/app/auth/auth.controller.ts:136."
+  },
+  {
+    "path": "/api/v1/auth/webauthn/verify-authentication",
+    "methods": ["POST"],
+    "reason": "WebAuthn/passkey login verification requires a browser secure context. Evidence: apps/api/src/app/auth/auth.controller.ts:144."
+  },
+  {
+    "path": "/api/v1/auth-device/:id",
+    "methods": ["DELETE"],
+    "reason": "Deletes a passkey device; no passkey can be registered without a secure context. Deprecated alias of auth-devices. Evidence: apps/api/src/app/endpoints/auth-devices/auth-devices.controller.ts:21-32."
+  },
+  {
+    "path": "/api/v1/auth-devices/:id",
+    "methods": ["DELETE"],
+    "reason": "Deletes a passkey device; no passkey can be registered without a secure context. Evidence: apps/api/src/app/endpoints/auth-devices/auth-devices.controller.ts:21-32."
+  },
+  {
+    "path": "/api/v1/subscription/*",
+    "methods": ["GET", "POST"],
+    "reason": "Stripe subscription endpoints call the external Stripe service. ENABLE_FEATURE_SUBSCRIPTION defaults to false and the client does not construct these requests. Evidence: apps/api/src/app/subscription/subscription.controller.ts:48,100,122; apps/api/src/services/configuration/configuration.service.ts (ENABLE_FEATURE_SUBSCRIPTION default false)."
+  },
+  {
+    "path": "/api/v1/data-providers/ghostfolio/*",
+    "methods": ["GET"],
+    "reason": "Ghostfolio-hosted data provider (asset-profile, markets) calls https://ghostfol.io/api and requires enableDataProviderGhostfolio, which is only granted on the premium branch. Evidence: apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.controller.ts:46,171; apps/api/src/app/user/user.service.ts (premium-only permission)."
+  },
+  {
+    "path": "/api/v2/data-providers/ghostfolio/*",
+    "methods": ["GET"],
+    "reason": "Version 2 of the Ghostfolio-hosted data provider (dividends, historical, lookup, quotes, status); same external service and premium-only permission. Evidence: apps/api/src/app/endpoints/data-providers/ghostfolio/ghostfolio.controller.ts:79,110,141,199,226 (all @Version('2'))."
+  },
+  {
+    "path": "/api/v1/ai/activities",
+    "methods": ["POST"],
+    "reason": "Ghostfolio AI activity import requires enableGhostfolioAi (premium and experimental) and calls OpenRouter. Evidence: apps/api/src/app/endpoints/ai/ai.controller.ts:78; apps/api/src/app/user/user.service.ts."
+  },
+  {
+    "path": "/api/v1/health/ai",
+    "methods": ["GET"],
+    "reason": "Health probe calls OpenRouter in real time and reports 503 without a configured key, so it is not a usable availability signal. Evidence: apps/api/src/app/endpoints/health/health.controller.ts:54."
+  },
+  {
+    "path": "/api/v1/api-keys",
+    "methods": ["POST"],
+    "reason": "Creating an API key requires the createApiKey permission, which is only appended for a premium, non-demo subscription. Evidence: apps/api/src/app/endpoints/api-keys/api-keys.controller.ts:22; apps/api/src/app/user/user.service.ts."
+  },
+  {
+    "path": "/api/v1/market-data/markets",
+    "methods": ["GET"],
+    "reason": "Requires readMarketDataOfMarkets, granted only when a fear-and-greed or Ghostfolio API key property exists; neither property is created in this initial state. Evidence: apps/api/src/app/endpoints/market-data/market-data.controller.ts:41; apps/api/src/app/user/user.service.ts."
+  },
+  {
+    "path": "/api/v1/admin/demo-user/sync",
+    "methods": ["GET"],
+    "reason": "Requires syncDemoUserAccount, granted to an administrator only when subscriptions are enabled, and the product has no path that creates a demo user. Evidence: apps/api/src/app/admin/admin.controller.ts:89; apps/api/src/app/user/user.service.ts."
+  }
+]

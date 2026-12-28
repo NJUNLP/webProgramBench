@@ -1,0 +1,15 @@
+[
+  {
+    "path": "/api/oauth/*",
+    "reason": "No external OIDC provider is configured; native password authentication remains enabled."
+  },
+  {
+    "path": "/api/auth/admin-sign-up",
+    "methods": ["POST"],
+    "reason": "The website bootstraps the first administrator before the experiment starts. This endpoint requires an uninitialized instance."
+  },
+  {
+    "path": "/api/system-metadata/admin-onboarding",
+    "reason": "The website completes server-wide administrator onboarding before the experiment starts."
+  }
+]

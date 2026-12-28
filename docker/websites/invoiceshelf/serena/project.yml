@@ -1,0 +1,11 @@
+project_name: invoiceshelf
+languages: [php, typescript]
+read_only: true
+ignored_paths:
+  - vendor/**
+  - node_modules/**
+  - mobile/node_modules/**
+  - public/build/**
+  - storage/**
+  - bootstrap/cache/**
+  - .git/**

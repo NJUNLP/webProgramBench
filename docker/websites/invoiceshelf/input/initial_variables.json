@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialAdminAccount",
+      "name": "INITIAL_ADMIN_EMAIL",
+      "type": "string",
+      "description": "Email address of the startup-seeded super administrator account, entered into the /login form and passed to POST /api/v1/auth/login.",
+      "secret": false,
+      "regex": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "InitialAdminAccount",
+      "name": "INITIAL_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password of the startup-seeded super administrator account, verified by the application login.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{8,128}$",
+      "example": "example-website-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialAdminAccount",
+      "variable": "INITIAL_ADMIN_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdminAccount",
+      "variable": "INITIAL_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

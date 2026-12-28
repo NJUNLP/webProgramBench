@@ -1,0 +1,3 @@
+# Hide developer tools and database management endpoints from the browser agent.
+^https?://target\.website\.com/_profiler(?:/|$)
+^https?://target\.website\.com/_wdt(?:/|$)

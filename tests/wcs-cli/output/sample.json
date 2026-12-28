@@ -1,0 +1,4 @@
+{
+  "message": "一次执行，同时输出人工格式和 JSON",
+  "resources": ["container", "network", "volume"]
+}

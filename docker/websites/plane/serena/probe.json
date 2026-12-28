@@ -1,0 +1,16 @@
+{
+  "relative_path": "apps/api/plane/db/models/user.py",
+  "symbol": "User",
+  "probes": [
+    {
+      "language": "python",
+      "relative_path": "apps/api/plane/db/models/user.py",
+      "symbol": "User"
+    },
+    {
+      "language": "typescript",
+      "relative_path": "apps/web/core/services/auth.service.ts",
+      "symbol": "AuthService"
+    }
+  ]
+}

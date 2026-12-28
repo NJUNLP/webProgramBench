@@ -1,0 +1,26 @@
+project_name: ghostfolio
+languages: [typescript]
+read_only: true
+ls_specific_settings:
+  typescript:
+    typescript_version: "5.9.3"
+    typescript_language_server_version: "5.1.3"
+ignored_paths:
+  - 'node_modules/**'
+  - '**/node_modules/**'
+  - 'dist/**'
+  - '**/dist/**'
+  - 'build/**'
+  - '**/build/**'
+  - 'out-tsc/**'
+  - '**/out-tsc/**'
+  - '.angular/**'
+  - '**/.angular/**'
+  - '.nx/**'
+  - '**/.nx/**'
+  - 'coverage/**'
+  - '**/coverage/**'
+  - 'storybook-static/**'
+  - '**/storybook-static/**'
+  - 'tmp/**'
+  - 'prisma/generated/**'

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "AdminAccount",
+      "name": "ADMIN_ACCOUNT_EMAIL",
+      "type": "string",
+      "description": "Email address used to sign in to the startup-seeded Immich administrator account.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9._%+\\-]{0,63}@[A-Za-z0-9][A-Za-z0-9.\\-]{0,190}\\.[A-Za-z]{2,63}$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "AdminAccount",
+      "name": "ADMIN_ACCOUNT_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password used to sign in to the startup-seeded Immich administrator account.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{10,128}$",
+      "example": "Example-website-123!"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "AdminAccount",
+      "variable": "ADMIN_ACCOUNT_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "AdminAccount",
+      "variable": "ADMIN_ACCOUNT_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

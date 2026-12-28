@@ -1,0 +1,9 @@
+services:
+  vnc:
+    image: wcs/vnc:0.1.0
+    init: true
+    ports:
+      - target: 6080
+        published: "{{ auto }}"
+        host_ip: 127.0.0.1
+        protocol: tcp

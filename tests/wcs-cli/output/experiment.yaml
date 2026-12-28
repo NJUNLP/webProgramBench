@@ -1,0 +1,3 @@
+projects:
+  environment:
+    - fragment.yaml

@@ -1,0 +1,1 @@
+An immutable example input for read-only bind resource planning.

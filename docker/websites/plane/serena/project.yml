@@ -1,0 +1,46 @@
+project_name: plane
+# Both languages are real, symbol-analysed sources: the Django API under apps/api
+# and the React SPA/admin/space/live workspaces under apps/* and packages/*.
+languages: [python, typescript]
+read_only: true
+
+# Only dependency, build and runtime output is ignored. Ignored paths affect symbol
+# indexing only; every file remains present in the read-only /source mount that is
+# shared with Ground. The snapshot itself ships none of these directories.
+ignored_paths:
+  - ".git"
+  - ".git/**"
+  - "**/node_modules"
+  - "**/node_modules/**"
+  - "**/.next"
+  - "**/.next/**"
+  - "**/dist"
+  - "**/dist/**"
+  - "**/build"
+  - "**/build/**"
+  - "**/.turbo"
+  - "**/.turbo/**"
+  - "**/.react-router"
+  - "**/.react-router/**"
+  - "**/coverage"
+  - "**/coverage/**"
+  - "**/logs"
+  - "**/logs/**"
+  - "**/static-assets"
+  - "**/static-assets/**"
+  - "**/staticfiles"
+  - "**/staticfiles/**"
+  - "**/mediafiles"
+  - "**/mediafiles/**"
+  - "**/storybook-static"
+  - "**/storybook-static/**"
+  - "**/__pycache__"
+  - "**/__pycache__/**"
+  - "**/*.pyc"
+  - "**/.venv"
+  - "**/.venv/**"
+  - "**/venv"
+  - "**/venv/**"
+  - "**/htmlcov"
+  - "**/htmlcov/**"
+  - "**/*.tsbuildinfo"

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "InitialUserAccount": {
+      "INITIAL_USER_USERNAME": "site-tester",
+      "INITIAL_USER_EMAIL": "site-tester@mail.test",
+      "INITIAL_USER_PASSWORD": "4FLl9ZwjSgpThh2mnKRy-FYSAa1!"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Keep source analysis independent of the application bundle and Ruby pin.
+exec env BUNDLE_GEMFILE=/dev/null GEM_HOME=/opt/ruby-lsp GEM_PATH=/opt/ruby-lsp /opt/ruby-lsp/bin/ruby-lsp "$@"

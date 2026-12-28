@@ -1,0 +1,118 @@
+[
+  {
+    "path": "/api/auth/oidc/login",
+    "methods": [
+      "GET"
+    ],
+    "reason": "OIDC_ENABLED=false and no external identity provider is configured; app/api/oidc_auth.py:67 only starts a flow when OIDC is configured. Local password login remains, and GET /api/auth/oidc/config is kept so the frontend can hide the button."
+  },
+  {
+    "path": "/api/auth/oidc/callback",
+    "methods": [
+      "GET"
+    ],
+    "reason": "OIDC callback (app/api/oidc_auth.py:362) can only complete a flow with a configured external identity provider and Redis state; this deployment has no provider."
+  },
+  {
+    "path": "/api/auth/passkeys",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Passkey registration and authentication require a secure context (https or http://localhost); app/core/webauthn.py:46-52 rejects http://website.test, so no passkey can ever be created and this listing is always empty. The login page hides its passkey entry via isSecureContext, and the authenticated cleanup dialog is outside the experiment. Password plus TOTP 2FA remain."
+  },
+  {
+    "path": "/api/auth/passkeys/*",
+    "reason": "All passkey registration, authentication and 2FA operations (app/api/passkeys.py:203-470) depend on the same secure-context requirement and are unavailable behind the plain-HTTP website.test entrypoint."
+  },
+  {
+    "path": "/api/connections/connect-token",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Pluggy/Enable Banking/SimpleFIN credentials are empty, so app/providers/__init__.py:77-98 registers no provider and create_connect_token (app/api/connections.py:42-57) always answers 400."
+  },
+  {
+    "path": "/api/connections/oauth/url",
+    "methods": [
+      "POST"
+    ],
+    "reason": "No provider is registered without external credentials; get_oauth_url raises ValueError (app/api/connections.py:68-79), and Pluggy/SimpleFIN error flows are not implemented."
+  },
+  {
+    "path": "/api/connections/oauth/callback",
+    "methods": [
+      "POST"
+    ],
+    "reason": "The OAuth callback can only finish a connection for a configured provider; no provider credentials exist in this deployment (app/api/connections.py:99-136)."
+  },
+  {
+    "path": "/api/connections/{provider}/institutions",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Institution lookup is only available for a registered provider; all three providers report configured=false (app/api/connections.py:82-96)."
+  },
+  {
+    "path": "/api/connections/{connection_id}/oauth/reauth-url",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Re-authentication needs an existing bank connection; without provider credentials no connection can ever be created (app/api/connections.py:139-160)."
+  },
+  {
+    "path": "/api/connections/{connection_id}/sync",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Manual sync targets an existing provider connection; this deployment cannot create any (app/api/connections.py:163-201). GET /api/connections and GET /api/connections/providers are kept."
+  },
+  {
+    "path": "/api/connections/{connection_id}/reconnect-token",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Reconnect tokens require an existing provider connection (app/api/connections.py:204-236), which is unreachable without provider credentials."
+  },
+  {
+    "path": "/api/connections/{connection_id}/settings",
+    "methods": [
+      "PATCH"
+    ],
+    "reason": "Connection settings only apply to an existing bank connection (app/api/connections.py:239-251); none can be created in this deployment."
+  },
+  {
+    "path": "/api/connections/{connection_id}",
+    "methods": [
+      "DELETE"
+    ],
+    "reason": "Deleting a bank connection only applies to an existing provider connection (app/api/connections.py:254-262). Local transfer detection and unlinking remain available."
+  },
+  {
+    "path": "/api/fx-rates/refresh",
+    "methods": [
+      "POST"
+    ],
+    "reason": "OPENEXCHANGERATES_APP_ID is empty; app/api/fx_rates.py:16-24 propagates the provider ValueError as HTTP 500. Read-only GET /api/fx-rates/status is kept."
+  },
+  {
+    "path": "/api/setup/create-admin",
+    "methods": [
+      "POST"
+    ],
+    "reason": "The initial administrator is created by the initialization script; app/api/setup.py:43-46 returns 403 forever once users exist. Public GET /api/setup/status is kept for the frontend."
+  },
+  {
+    "path": "/api/auth/forgot-password",
+    "methods": [
+      "POST"
+    ],
+    "reason": "The source has no SMTP or mail client and UserManager does not override on_after_forgot_password (fastapi-users 15.0.5 default is a no-op), so no reset token can be delivered. Account creation uses initialization, open registration, admin user management or workspace invitations."
+  },
+  {
+    "path": "/api/auth/reset-password",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Without the missing mail channel there is no way to obtain the reset token required by this endpoint; the same account-creation paths remain available."
+  }
+]

@@ -1,0 +1,5 @@
+website: hours
+models:
+  analysis:
+    temperature: 0
+    enabled: true

@@ -1,0 +1,5 @@
+{
+  "wcs/website-ghostfolio:0.1.0": "ghcr.io/njunlp/wcs/website-ghostfolio@sha256:81b42fdc3f1374532f21329bb4024abe038fd7e229b8203dfba55e0dac7a2428",
+  "postgres:16-bookworm": "docker.io/library/postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37",
+  "redis:7.4-alpine": "docker.io/library/redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+}

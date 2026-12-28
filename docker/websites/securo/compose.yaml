@@ -1,0 +1,190 @@
+# Securo website runtime: entry (nginx), API, Celery worker/beat, PostgreSQL
+# with pgvector and Redis. The browser only reaches `target` through
+# http://website.test; backend services stay on the internal private network.
+
+# The two entrypoint paths (`alembic upgrade head` and uvicorn) need the same
+# application settings. Worker and beat run the same image and the same env.
+x-api-environment: &api-environment
+  DATABASE_URL: postgresql+asyncpg://website:website@database:5432/website
+  REDIS_URL: redis://redis:6379/0
+  SECRET_KEY: example-securo-adaptation-only-not-for-production
+  DEBUG: 'false'
+  FRONTEND_URL: http://website.test
+  TZ: UTC
+
+  # Exactly one reverse proxy (the target nginx) sits in front of the API, so
+  # rate-limit keys must use the rightmost X-Forwarded-For hop.
+  TRUSTED_PROXY_HOPS: '1'
+
+  LOCAL_AUTH_ENABLED: 'true'
+  REGISTRATION_ENABLED: 'true'
+  # Test accounts use the reserved .test domain; email-validator only accepts
+  # it when its TEST_ENVIRONMENT switch is on. The upstream default stays off.
+  EMAIL_ALLOW_TEST_DOMAIN: 'true'
+  OIDC_ENABLED: 'false'
+  SIMPLEFIN_ENABLED: 'false'
+  AGENTS_ENABLED: 'false'
+
+  # No bank/FX provider credentials exist in this deployment; the native
+  # defaults are empty. Tesouro Direto is switched off natively to avoid the
+  # Brazilian government CSV dependency.
+  PLUGGY_CLIENT_ID: ''
+  PLUGGY_CLIENT_SECRET: ''
+  ENABLE_BANKING_APP_ID: ''
+  OPENEXCHANGERATES_APP_ID: ''
+  TESOURO_DIRETO_ENABLED: 'false'
+  FX_SYNC_MODE: on_demand
+
+  # Local attachment storage lives on the `attachments` named volume. S3 is
+  # not implemented upstream.
+  STORAGE_PROVIDER: local
+  STORAGE_LOCAL_PATH: /app/data/attachments
+
+  # psql variables used by the native schema export (website/api selector).
+  PGHOST: database
+  PGPORT: '5432'
+  PGDATABASE: website
+  PGUSER: website
+  PGPASSWORD: website
+  WCS_WEBSITE_ID: securo
+
+  # The experiment raises the native rate-limit windows so automated flows are
+  # not blocked at 5 logins/minute or 3 registrations/hour. These names are
+  # consumed by the runtime-layer settings introduced on website/securo; the
+  # upstream defaults stay unchanged for every deployment that omits them.
+  RATE_LIMIT_LOGIN_MAX_REQUESTS: '1000'
+  RATE_LIMIT_LOGIN_WINDOW_SECONDS: '60'
+  RATE_LIMIT_REGISTER_MAX_REQUESTS: '1000'
+  RATE_LIMIT_REGISTER_WINDOW_SECONDS: '3600'
+  RATE_LIMIT_PASSWORD_RESET_MAX_REQUESTS: '1000'
+  RATE_LIMIT_PASSWORD_RESET_WINDOW_SECONDS: '3600'
+
+services:
+  target:
+    image: wcs/website-securo:0.1.0
+    init: true
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/]
+      interval: 5s
+      retries: 30
+
+  api:
+    image: wcs/website-securo-api:0.1.0
+    init: true
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    environment: *api-environment
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - attachments:/app/data/attachments
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:8000/api/health]
+      start_period: 90s
+      interval: 5s
+      retries: 60
+
+  worker:
+    image: wcs/website-securo-api:0.1.0
+    init: true
+    # The shared entrypoint execs any provided command verbatim, so worker and
+    # beat reuse the api image without running migrations/initialization again.
+    command:
+      - celery
+      - -A
+      - app.worker
+      - worker
+      - --loglevel=info
+      - --concurrency=2
+    environment: *api-environment
+    # The invoice schedule task files the issued document through the same
+    # local storage provider as the API (`after_generation` ->
+    # file_issued_document). Without the shared attachments volume the worker
+    # would write the archive PDF into its own writable layer and the API
+    # could never serve it.
+    volumes:
+      - attachments:/app/data/attachments
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD-SHELL, "python -c \"from app.worker import celery_app; import sys; sys.exit(0 if celery_app.control.inspect(timeout=5).ping() else 1)\""]
+      start_period: 60s
+      interval: 30s
+      timeout: 15s
+      retries: 10
+
+  scheduler:
+    image: wcs/website-securo-api:0.1.0
+    init: true
+    command:
+      - celery
+      - -A
+      - app.worker
+      - beat
+      - --loglevel=info
+    environment: *api-environment
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+
+  database:
+    image: pgvector/pgvector:pg16
+    # securo migrations 046/052 require the pgvector and pgcrypto extensions.
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U website -d website]
+      interval: 2s
+      retries: 30
+
+  redis:
+    # Celery broker/result plus auth rate-limit, 2FA and OIDC/passkey state.
+    image: redis:8-alpine
+    volumes:
+      - redis:/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      retries: 30
+
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'
+
+volumes:
+  database: {}
+  attachments: {}
+  redis: {}

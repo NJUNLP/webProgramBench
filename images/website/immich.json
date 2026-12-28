@@ -1,0 +1,7 @@
+{
+  "wcs/website-immich:0.1.0": "ghcr.io/njunlp/wcs/website-immich@sha256:9c7bb953728033ec21ae7696764d823e4769a8803f620ecee7f49f915de89383",
+  "wcs/website-immich-api:0.1.0": "ghcr.io/njunlp/wcs/website-immich-api@sha256:53c8eb65252ddca870d817423e382d949b64fae52c51c94bb31a07f34bd42db0",
+  "wcs/website-immich-ml:0.1.0": "ghcr.io/njunlp/wcs/website-immich-ml@sha256:562dbebabf1603a84b0ba8a93e7b2bd729a82980d565885cc00bd6817628bee8",
+  "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0": "ghcr.io/immich-app/postgres@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
+  "valkey/valkey:9": "docker.io/valkey/valkey@sha256:c123e3715db63d06d4ad6964884037aa0d5d4d703939b9929954112889708e1d"
+}

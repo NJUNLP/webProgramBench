@@ -1,0 +1,70 @@
+# Vikunja runtime configuration for the WCS experiment.
+#
+# Pinned into the image as /etc/vikunja/config.yml and always loaded through
+# `--config /etc/vikunja/config.yml`, so list values such as cors.origins are not
+# subject to the VIKUNJA_* environment-variable key splitting rules.
+#
+# service.secret and database.password are intentionally not set here: they are
+# supplied by the target service environment (VIKUNJA_SERVICE_SECRET,
+# VIKUNJA_DATABASE_PASSWORD), which outranks this file.
+
+service:
+  interface: ':80'
+  publicurl: 'http://website.test/'
+  rootpath: '/app/vikunja/'
+  timezone: 'UTC'
+  enablecaldav: false
+  enableregistration: true
+  testingtoken: ''
+
+database:
+  type: 'postgres'
+  host: 'database:5432'
+  user: 'website'
+  database: 'website'
+  sslmode: 'disable'
+  schema: 'public'
+
+files:
+  basepath: '/app/vikunja/files'
+
+mailer:
+  enabled: true
+  host: 'mail.test'
+  port: 25
+  username: ''
+  password: ''
+  fromemail: 'vikunja@mail.test'
+  forcessl: false
+  skiptlsverify: false
+
+defaultsettings:
+  overdue_tasks_reminders_enabled: false
+
+ratelimit:
+  enabled: false
+  noauthlimit: 1000
+  tokenrefreshlimit: 1000
+
+cors:
+  enable: true
+  origins:
+    - 'http://127.0.0.1:*'
+    - 'http://localhost:*'
+    # Host form so coder/websocket OriginPatterns can match the browser origin.
+    - 'website.test'
+
+sentry:
+  enabled: false
+  frontendenabled: false
+
+auth:
+  local:
+    enabled: true
+  openid:
+    enabled: false
+  ldap:
+    enabled: false
+
+plugins:
+  enabled: false

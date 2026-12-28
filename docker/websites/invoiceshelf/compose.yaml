@@ -1,0 +1,111 @@
+services:
+  target:
+    image: wcs/website-invoiceshelf:0.1.0
+    # The export workflow selects this service by label and runs
+    # /opt/wcs/export.sh inside it, then copies /exports/.
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    # No init: true. s6-overlay must be PID 1; the base image's entrypoint
+    # execs /init directly. A tini init makes s6 exit 100 with
+    # "s6-overlay-suexec: fatal: can only run as pid 1".
+    environment:
+      APP_NAME: InvoiceShelf
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://website.test
+      APP_TIMEZONE: UTC
+      APP_LOCALE: en
+      # PostgreSQL is the only supported database for this adaptation.
+      DB_CONNECTION: pgsql
+      DB_HOST: database
+      DB_PORT: "5432"
+      DB_DATABASE: website
+      DB_USERNAME: website
+      DB_PASSWORD: website
+      # File-backed session/cache keep this single-container deployment
+      # stateless outside the storage volume; queue stays synchronous because
+      # the upstream image ships no worker.
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      SESSION_LIFETIME: "240"
+      SESSION_DOMAIN: website.test
+      QUEUE_CONNECTION: sync
+      # The SPA authenticates through Sanctum's stateful cookie flow, so the
+      # API only treats requests from this host as first-party.
+      SANCTUM_STATEFUL_DOMAINS: website.test
+      TRUSTED_PROXIES: "*"
+      MAIL_MAILER: smtp
+      MAIL_HOST: mail.test
+      MAIL_PORT: "25"
+      MAIL_ENCRYPTION: none
+      MAIL_FROM_ADDRESS: noreply@mail.test
+      MAIL_FROM_NAME: InvoiceShelf
+      # Global transport needs no exemption, but a company-level SMTP relay on
+      # the private network does; keep the SSRF guard on and name only this
+      # host.
+      MAIL_ALLOWED_PRIVATE_HOSTS: mail.test
+      # The in-app updater is refused inside the official image; upgrades are
+      # image pulls. inject.sh also writes this to .env.
+      CONTAINERIZED: "true"
+      # WCS entry contract: nginx listens on container port 80 (uid 82 is
+      # allowed to bind it in this environment).
+      NGINX_HTTP_PORT: "80"
+      PHP_OPCACHE_ENABLE: "1"
+      # Migrations belong to `invoiceshelf:install` below, and routes/web.php
+      # contains closures, so route:cache cannot be used. Keep config, view and
+      # event caches. Every start rebuilds the config cache, so environment
+      # changes require recreating the container.
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_MIGRATION: "false"
+      AUTORUN_LARAVEL_OPTIMIZE: "false"
+      AUTORUN_LARAVEL_CONFIG_CACHE: "true"
+      AUTORUN_LARAVEL_ROUTE_CACHE: "false"
+      AUTORUN_LARAVEL_VIEW_CACHE: "true"
+      AUTORUN_LARAVEL_EVENT_CACHE: "true"
+      SCHEDULER_ENABLED: "true"
+      WCS_WEBSITE_ID: invoiceshelf
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      # Uploads, PDF fonts, file sessions/cache, logs, .app_key and OAuth keys.
+      - storage:/var/www/html/storage
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/up]
+      interval: 5s
+      retries: 30
+      # First boot migrates, seeds currencies/countries and installs the
+      # administrator before nginx/php-fpm are started by /init.
+      start_period: 90s
+
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, website]
+      interval: 2s
+      retries: 30
+
+networks:
+  private:
+    name: "{{ auto }}"
+    internal: true
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"
+
+volumes:
+  storage: {}
+  database: {}

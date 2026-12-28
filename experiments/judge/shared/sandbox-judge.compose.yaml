@@ -1,0 +1,24 @@
+services:
+  proxy:
+    dns:
+      - "{{ ref:judge/infra#/services/coredns/networks/hub/ipv4_address }}"
+    environment:
+      WCS_HIVEKIT_POSTGRES_HUB_IPV4: "{{ ref:sandbox#/services/postgres/networks/hub/ipv4_address }}"
+      WCS_HIVEKIT_MAIL_IPV4: "{{ ref:judge/mail#/services/mail/networks/hub/ipv4_address }}"
+      WCS_HIVEKIT_DNS_IPV4: "{{ ref:judge/infra#/services/coredns/networks/hub/ipv4_address }}"
+      WCS_HIVEKIT_DISPLAY_IPV4: "{{ ref:judge/display#/services/vnc/networks/hub/ipv4_address }}"
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+        gw_priority: 1
+  postgres:
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+  agent:
+    environment:
+      DISPLAY: vnc:0
+networks:
+  hub:
+    external: true
+    name: "{{ ref:judge/infra#/networks/hub/name }}"

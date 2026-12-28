@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "InitialInstanceAdmin": {
+      "INITIAL_ADMIN_EMAIL": "owner@mail.test",
+      "INITIAL_ADMIN_PASSWORD": "WcsPlane!9xK2mVq7Lr4Tz"
+    },
+    "InitialWorkspaceMember": {
+      "INITIAL_MEMBER_EMAIL": "member@mail.test",
+      "INITIAL_MEMBER_PASSWORD": "WcsMember!7tR4nZq2Pv8Kx"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "wcs/website-securo:0.1.0": "ghcr.io/njunlp/wcs/website-securo@sha256:71f1e1fe2961d32b2330d9587ee83021ae528c31b0447c1ea1d3a3334dfab074",
+  "wcs/website-securo-api:0.1.0": "ghcr.io/njunlp/wcs/website-securo-api@sha256:6b99ec4ab3772c658357be15fa7279bb2efe1088668c497574fcdbf6793e67a7",
+  "pgvector/pgvector:pg16": "docker.io/pgvector/pgvector@sha256:e6d8e5e37ceb25639628e11ca011b90ff6f2b7beb9c2698b2575f3b0038a4c30",
+  "redis:8-alpine": "docker.io/library/redis@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2"
+}

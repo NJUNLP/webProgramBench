@@ -1,0 +1,54 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-vikunja:0.1.0
+    init: true
+    environment:
+      VIKUNJA_SERVICE_SECRET: example-vikunja-only-not-a-production-secret
+      VIKUNJA_DATABASE_PASSWORD: website
+      WCS_WEBSITE_ID: vikunja
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      PGSSLMODE: disable
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - storage:/app/vikunja/files
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, 'http://127.0.0.1/health']
+      interval: 5s
+      retries: 30
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, website]
+      interval: 2s
+      retries: 30
+networks:
+  private:
+    name: '{{ auto }}'
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto:28 }}'
+          gateway: '{{ auto }}'
+volumes:
+  storage: {}
+  database: {}

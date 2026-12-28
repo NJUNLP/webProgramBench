@@ -1,0 +1,6 @@
+metadata:
+  website: hours
+models:
+- z-model
+- a-model
+- first-in-second-provider

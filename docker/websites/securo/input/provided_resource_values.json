@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "InitialAdminAccount": {
+      "INITIAL_ADMIN_EMAIL": "owner@mail.test",
+      "INITIAL_ADMIN_PASSWORD": "example-website-password"
+    }
+  }
+}

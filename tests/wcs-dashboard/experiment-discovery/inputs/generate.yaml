@@ -1,0 +1,7 @@
+projects:
+  ground: [service.compose.yaml]
+metadata:
+  website: fixture
+  title: 示例网站
+  description: Ground 生成环境
+  purpose: generate

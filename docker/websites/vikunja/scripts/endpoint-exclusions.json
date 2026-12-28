@@ -1,0 +1,53 @@
+[
+  {
+    "path": "/api/v1/admin/*",
+    "reason": "The v1 admin group is always registered but wrapped in RequireFeature(admin_panel)+RequireInstanceAdmin; the free (no license key) deployment returns 404 at request time and cannot produce an instance admin. See pkg/routes/routes.go:973-995, pkg/routes/admin_gate.go:30-67, pkg/license/license.go:289-295."
+  },
+  {
+    "path": "/api/v2/admin/*",
+    "reason": "The v2 prefix gate also requires admin_panel and an instance admin; invite-links/teams additionally require user_invites. The free deployment returns 404 for the whole prefix. See pkg/routes/routes.go:445-476, pkg/routes/api/v2/admin_users.go:74-151, admin_teams.go:32, admin_invite_links.go:33."
+  },
+  {
+    "path": "/api/v2/time-entries*",
+    "reason": "Time-entry operations are always registered but every operation is wrapped by the timeTrackingGate Huma middleware, which writes 404 without the time_tracking feature; unavailable in the free deployment. See pkg/routes/api/v2/time_entries.go:33-48,64-134."
+  },
+  {
+    "path": "/api/v2/tasks/*/time-entries",
+    "reason": "Task-scoped time tracking is gated by the same time_tracking feature and returns 404 in the free deployment. See pkg/routes/api/v2/time_entries.go:109,33-48."
+  },
+  {
+    "path": "/api/v2/projects/*/time-entries",
+    "reason": "Project-scoped time tracking is gated by the same time_tracking feature and returns 404 in the free deployment. See pkg/routes/api/v2/time_entries.go:118,33-48."
+  },
+  {
+    "path": "/api/v2/invite-links/check",
+    "methods": [
+      "POST"
+    ],
+    "reason": "The public route is always registered, but without the user_invites license GetInviteLinkByToken returns invalid and the endpoint answers 404; the whole invite-link flow is unavailable in the free deployment. See pkg/routes/api/v2/invite_links.go:41-50, pkg/models/user_invite_link.go:203-224."
+  },
+  {
+    "path": "/api/v1/user/settings/token/caldav*",
+    "reason": "CalDAV is disabled by service.enablecaldav=false, so /dav and /.well-known/caldav are not registered. These token-management endpoints remain registered but only serve the disabled protocol, and the frontend hides them via caldav_enabled. See pkg/routes/routes.go:222-233,606-608, pkg/routes/api/v1/user_caldav_token.go:40,67,93."
+  },
+  {
+    "path": "/api/v2/user/settings/token/caldav*",
+    "reason": "Same as v1: CalDAV token management remains registered after CalDAV is disabled, so it is not a usable experiment operation. See pkg/routes/api/v2/caldav_tokens.go:41-70, pkg/routes/routes.go:222-233."
+  },
+  {
+    "path": "/api/v1/docs*",
+    "reason": "Static Swagger JSON, Redoc UI and Redoc script are documentation assets, not business operations; the static document also disagrees with the runtime route table and is not a fact source. See pkg/routes/routes.go:516-518, pkg/routes/api/v1/docs.go:43-51, pkg/swagger/swagger.json."
+  },
+  {
+    "path": "/api/v2/docs*",
+    "reason": "Huma's Scalar documentation UI and script are not business operations. See pkg/routes/routes.go:481-482, pkg/routes/api/v2/huma.go:42-44."
+  },
+  {
+    "path": "/api/v2/openapi*",
+    "reason": "Runtime OpenAPI spec endpoints (json/yaml/3.0) are export and SDK metadata endpoints, not business operations. See pkg/routes/api/v2/huma.go:42, pkg/routes/routes.go:309-312."
+  },
+  {
+    "path": "/api/v2/schemas/*",
+    "reason": "Huma SchemaLinkTransformer JSON Schema metadata endpoints are not business operations. See pkg/routes/routes.go:315, pkg/routes/api/v2/huma.go:87-96."
+  }
+]

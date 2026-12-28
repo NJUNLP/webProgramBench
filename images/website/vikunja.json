@@ -1,0 +1,4 @@
+{
+  "wcs/website-vikunja:0.1.0": "ghcr.io/njunlp/wcs/website-vikunja@sha256:7333b74e1d96104dabefcc5800cadd338941311d183c99602583e22dfc4bccd0",
+  "postgres:16-bookworm": "docker.io/library/postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+}

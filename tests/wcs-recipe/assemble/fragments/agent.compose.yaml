@@ -1,0 +1,76 @@
+services:
+  agent:
+    image: test/agent/pi:latest
+    network_mode: service:mitmproxy
+    environment:
+      TZ: UTC
+      AGENT_MODEL: "{{ var:model }}"
+      AGENT_BASE_URL: http://127.0.0.1:13140/v1
+      AGENT_API_KEY: "{{ var:model_api_key }}"
+      PGHOST: postgres-agent
+      PGPORT: "5432"
+      PGUSER: "{{ ref:infrastructure#/services/postgres-agent/environment/POSTGRES_USER }}"
+      PGPASSWORD: "{{ ref:infrastructure#/services/postgres-agent/environment/POSTGRES_PASSWORD }}"
+      PGDATABASE: "{{ ref:infrastructure#/services/postgres-agent/environment/POSTGRES_DB }}"
+      VNC_ENABLED: "1"
+      VNC_PASSWORD: example-vnc-password
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+    volumes:
+      - type: volume
+        source: proxy-ca
+        target: /certs
+        read_only: true
+      - type: bind
+        source: ../assets/agent/prompt.txt
+        target: /home/agent/agent.md
+        read_only: true
+      - type: bind
+        source: ../assets/website/task
+        target: /home/agent/task
+        read_only: true
+      - type: bind
+        source: "{{ auto }}"
+        target: /home/agent/output
+    depends_on:
+      mitmproxy:
+        condition: service_healthy
+      postgres-agent:
+        condition: service_healthy
+    cap_drop: [NET_RAW]
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+  postgres-agent:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: example-agent-password
+      POSTGRES_DB: agentdb
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - type: volume
+        source: agent-db
+        target: /var/lib/postgresql/data
+      - type: bind
+        source: ../assets/website/initdb-agent
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+    networks:
+      experiment:
+        ipv4_address: "{{ auto:3 }}"
+        aliases: [database.agent.test]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agentdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  agent-db: {}

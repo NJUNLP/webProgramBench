@@ -1,0 +1,13 @@
+providers:
+  example:
+    base_url_env: TEST_MODEL_URL
+    api_key_env: TEST_MODEL_KEY
+    api: responses
+    models:
+      test-model:
+        modelID: internal-model
+        metadata_model: example/model
+        body:
+          temperature: 0
+          thinking:
+            type: disabled

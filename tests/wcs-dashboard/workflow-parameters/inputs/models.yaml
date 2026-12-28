@@ -1,0 +1,15 @@
+providers:
+  z-first:
+    api_key_env: EXAMPLE_KEY
+    models:
+      z-model:
+        metadata_model: example/z-model
+      a-model:
+        metadata_model: example/a-model
+    base_url_env: EXAMPLE_BASE_URL
+  a-second:
+    api_key_env: EXAMPLE_KEY
+    models:
+      first-in-second-provider:
+        metadata_model: example/other-model
+    base_url_env: EXAMPLE_BASE_URL

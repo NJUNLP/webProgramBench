@@ -1,0 +1,6 @@
+services:
+  coredns:
+    environment:
+      WEBSITE_IPV4: "{{ ref:website#/services/target/networks/hub/ipv4_address }}"
+    command:
+      - set -e; /bin/busybox mkdir -p /run/wcs-dns; printf '%s website.test\n' "$$WEBSITE_IPV4" > /run/wcs-dns/hosts; exec /coredns -conf /etc/coredns/Corefile

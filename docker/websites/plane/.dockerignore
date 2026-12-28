@@ -1,0 +1,8 @@
+.git
+src/.git
+exports
+output
+workspace
+**/__pycache__
+**/*.pyc
+**/*.log

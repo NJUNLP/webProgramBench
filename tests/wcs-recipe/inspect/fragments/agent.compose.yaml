@@ -1,0 +1,10 @@
+services:
+  agent:
+    image: busybox:1.36
+    environment:
+      AGENT_MODEL: '{{ var:model }}'
+      DNS_IMAGE: '{{ ref:environment#/services/coredns/image }}'
+    dns:
+      - '{{ ref:environment#/services/coredns/networks/experiment/ipv4_address }}'
+    networks:
+      experiment: {}

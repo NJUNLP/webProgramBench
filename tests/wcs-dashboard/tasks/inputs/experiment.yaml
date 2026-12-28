@@ -1,0 +1,7 @@
+metadata:
+  title: Task fixture
+  website: fixture
+  purpose: generate
+models: []
+projects:
+  ground: [service.compose.yaml]

@@ -1,0 +1,26 @@
+name: wcs-rm-fixture-running
+services:
+  worker:
+    image: busybox:1.36
+    command: ["sleep", "infinity"]
+    ports:
+      - "127.0.0.1:49151:8080/tcp"
+    volumes:
+      - ./shared:/readonly:ro
+      - ./state:/writable
+      - state:/volume
+    networks:
+      isolated:
+        ipv4_address: 172.30.240.2
+      egress: {}
+networks:
+  isolated:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.240.0/28
+  egress:
+    driver: bridge
+volumes:
+  state:
+    name: wcs-rm-fixture-state

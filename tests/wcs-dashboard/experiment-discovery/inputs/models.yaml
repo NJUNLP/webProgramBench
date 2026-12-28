@@ -1,0 +1,8 @@
+providers:
+  example:
+    api_key_env: TEST_ONLY_KEY
+    models:
+      demo-model:
+        modelID: example-request-model
+        metadata_model: example/model
+    base_url_env: TEST_ONLY_URL

@@ -1,0 +1,17 @@
+services:
+  worker:
+    image: busybox:1.36
+    command: [sleep, infinity]
+    networks:
+      default:
+        ipv4_address: "{{ auto:2 }}"
+    ports:
+      - target: 8080
+        host_ip: 127.0.0.1
+        published: "{{ auto }}"
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: "{{ auto }}"
+          gateway: "{{ auto }}"

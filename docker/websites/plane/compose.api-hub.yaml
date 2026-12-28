@@ -1,0 +1,35 @@
+# Website-specific Hub wiring. The shared website-hub fragment attaches the
+# entry proxy (target) to the experiment Hub/CoreDNS; these services are not
+# covered by it and need CoreDNS themselves:
+#   - api / worker / beat resolve mail.test for SMTP delivery and the admin
+#     e-mail test endpoint;
+#   - space runs SSR and fetches the public site through http://website.test.
+services:
+  api:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1
+  worker:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1
+  beat:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1
+  space:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1

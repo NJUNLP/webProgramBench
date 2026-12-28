@@ -1,0 +1,21 @@
+.git
+**/.git
+
+# Local secrets and runtime data never belong in the build context.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and compiler/test output.
+**/node_modules
+**/dist
+**/__pycache__
+**/*.py[cod]
+**/.venv
+**/.pytest_cache
+**/.ruff_cache
+
+# Host-side export packages and test artifacts.
+exports
+output
+task

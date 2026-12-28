@@ -1,0 +1,1 @@
+Fixture for agent bind mount.

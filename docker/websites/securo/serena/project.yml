@@ -1,0 +1,18 @@
+project_name: securo
+# Python backend and TypeScript frontend are both first-class source here;
+# both language servers must be started and indexed.
+languages: [python, typescript]
+read_only: true
+# Ignore dependencies and generated/compiled output only. These patterns never
+# remove source files from the read-only /source mount used by Ground.
+ignored_paths:
+  - '**/node_modules'
+  - '**/node_modules/**'
+  - '**/.venv'
+  - '**/.venv/**'
+  - '**/__pycache__'
+  - '**/__pycache__/**'
+  - '**/dist'
+  - '**/dist/**'
+  - '**/.git'
+  - '**/.git/**'

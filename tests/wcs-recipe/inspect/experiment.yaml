@@ -1,0 +1,15 @@
+projects:
+  environment:
+    - fragments/base.compose.yaml
+    - fragments/agent.compose.yaml
+  website:
+    - fragments/target.compose.yaml
+variables:
+  model: example-model
+providers:
+  example:
+    base_url: https://gateway.example/v1
+    api_key_env: EXAMPLE_API_KEY
+    models:
+      example-model:
+        metadata_model: openai/gpt-5

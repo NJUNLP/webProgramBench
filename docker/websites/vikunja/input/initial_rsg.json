@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialUserAccount",
+        "description": "Active website test account with ordinary user permissions. Sign in with its supplied credentials without email confirmation.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}
