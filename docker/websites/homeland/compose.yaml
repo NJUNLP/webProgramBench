@@ -1,0 +1,140 @@
+x-app-environment: &app-environment
+  RAILS_ENV: production
+  RACK_ENV: production
+  RAILS_LOG_TO_STDOUT: "true"
+  RAILS_SERVE_STATIC_FILES: "true"
+  RUBY_YJIT_ENABLE: "true"
+  SECRET_KEY_BASE: example-homeland-only-not-a-production-secret-000000000000
+  DATABASE_URL: postgres://website:website@database:5432/homeland
+  DATABASE_HOST: database
+  DATABASE_PORT: "5432"
+  DATABASE_NAME: homeland
+  DATABASE_USER: website
+  DATABASE_PASSWORD: website
+  DATABASE_POOL: "16"
+  PGHOST: database
+  PGPORT: "5432"
+  PGDATABASE: homeland
+  PGUSER: website
+  PGPASSWORD: website
+  REDIS_URL: redis://redis:6379/1
+  domain: website.test
+  https: "false"
+  admin_emails: owner@mail.test
+  workers: "2"
+  sidekiq_threads: "10"
+  mailer_provider: smtp
+  mailer_sender: no-reply@mail.test
+  upload_provider: file
+  sso_enable: "false"
+  WCS_WEBSITE_ID: homeland
+
+services:
+  target:
+    image: wcs/website-homeland:0.1.0
+    init: true
+    command: ["/etc/nginx/start"]
+    environment:
+      client_max_body_size: 8m
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - uploads:/home/app/homeland/public/uploads:ro
+      - nginx-cache:/home/app/cache
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, curl, --noproxy, "*", -fsS, http://127.0.0.1/status]
+      interval: 5s
+      retries: 30
+
+  app:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-homeland:0.1.0
+    init: true
+    command:
+      - sh
+      - /opt/wcs/entrypoint.sh
+      - bundle
+      - exec
+      - puma
+      - -C
+      - config/puma-master.rb
+    environment: *app-environment
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - uploads:/home/app/homeland/public/uploads
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, curl, --noproxy, "*", -fsS, http://127.0.0.1:7000/status]
+      start_period: 60s
+      interval: 5s
+      retries: 60
+
+  worker:
+    image: wcs/website-homeland:0.1.0
+    init: true
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    environment: *app-environment
+    depends_on:
+      app:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - uploads:/home/app/homeland/public/uploads
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: homeland
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, homeland]
+      interval: 10s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis:/data
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      retries: 30
+
+networks:
+  private:
+    name: "{{ auto }}"
+    internal: true
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"
+
+volumes:
+  database: {}
+  redis: {}
+  uploads: {}
+  nginx-cache: {}

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "Administrator account",
+        "description": "The active administrator account created at startup by the adapter. It owns the Administrator role, which grants permission 127 on every security context of the Sulu system, and can sign in to the administration to manage pages, media, contacts, users and roles.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "value": "Administrator"
+          },
+          "permission": {
+            "type": "integer",
+            "value": 127
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "Sulu Test webspace",
+        "description": "The sulu-test webspace, whose English and German homepages are published by the initial fixtures.",
+        "attributes": {
+          "key": {
+            "type": "string",
+            "value": "sulu-test"
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "Sulu Blog webspace",
+        "description": "The sulu-blog webspace, whose English homepage is published by the initial fixtures.",
+        "attributes": {
+          "key": {
+            "type": "string",
+            "value": "sulu-blog"
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "Sulu Test homepage",
+        "description": "The published homepage for sulu-test, served at /en and /de.",
+        "attributes": {
+          "webspace": {
+            "type": "string",
+            "value": "sulu-test"
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "Sulu Blog homepage",
+        "description": "The published English homepage for sulu-blog, served at /blog.",
+        "attributes": {
+          "webspace": {
+            "type": "string",
+            "value": "sulu-blog"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

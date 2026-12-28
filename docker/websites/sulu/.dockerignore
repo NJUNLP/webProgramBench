@@ -1,0 +1,15 @@
+.git
+src/.git
+src/**/.git
+src/vendor
+src/node_modules
+src/var
+src/public/build
+src/public/uploads
+src/.env.local
+src/.env.*.local
+scripts/__pycache__
+serena/__pycache__
+**/__pycache__
+**/*.pyc
+exports

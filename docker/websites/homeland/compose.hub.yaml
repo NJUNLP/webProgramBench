@@ -1,0 +1,12 @@
+# The Sidekiq worker is the only website service that must reach CoreDNS:
+# mailers are delivered from its queues to mail.test, and http_request jobs
+# may call external services. The website-hub fragment attaches target to the
+# same hub network; the private network stays internal.
+services:
+  worker:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1

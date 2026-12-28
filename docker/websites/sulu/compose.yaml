@@ -1,0 +1,66 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-sulu:0.1.0
+    init: true
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      APP_SECRET: example-sulu-only-not-production
+      APP_SHARE_DIR: var/share
+      DEFAULT_URI: http://website.test
+      DATABASE_URL: postgresql://website:website@database:5432/website?serverVersion=16&charset=utf8
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      WCS_WEBSITE_ID: sulu
+      SEAL_DSN: 'loupe://%kernel.project_dir%/var/indexes'
+      LOCK_DSN: semaphore
+      MAILER_DSN: smtp://mail.test:25?auto_tls=false
+      SULU_ADMIN_EMAIL: noreply@mail.test
+      # The PHP built-in server forks one process per worker; 8 workers keep the
+      # 16-way concurrent acceptance runs from serialising behind one process.
+      PHP_CLI_SERVER_WORKERS: '8'
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - runtime:/app/var
+      - media-cache:/app/public/uploads
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, --noproxy, '*', http://127.0.0.1/en]
+      interval: 5s
+      retries: 60
+      start_period: 180s
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, website]
+      interval: 10s
+      retries: 30
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto:28 }}'
+          gateway: '{{ auto }}'
+volumes:
+  database: {}
+  runtime: {}
+  media-cache: {}

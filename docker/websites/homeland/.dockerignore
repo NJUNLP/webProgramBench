@@ -1,0 +1,44 @@
+**/.git
+**/.gitignore
+**/.DS_Store
+
+# Local bundler/tooling state must not override the build configuration.
+src/.bundle
+
+# dotenv is loaded in production by config/application.rb. Never ship the
+# repository .env (its domain=localhost and admin_emails=admin@admin.com are
+# unsafe); every runtime value comes from compose environment variables.
+src/.env
+src/.env.*
+src/.env.local
+src/app.local.env
+
+# Dependency and runtime output directories.
+src/node_modules
+src/vendor/bundle
+src/log
+src/tmp
+src/public/uploads
+src/public/photo
+src/public/user
+src/public/topics
+src/public/doc
+src/public/assets
+src/public/packs
+src/public/packs-test
+src/coverage
+src/doc
+src/spec
+src/test
+
+# Upstream packaging files and generated nginx configs are not needed in the image.
+src/Dockerfile
+src/Dockerfile-base
+src/docker-compose.yml
+src/Makefile
+src/.dockerignore
+src/config/nginx/nginx.conf
+src/config/nginx/homeland.conf
+
+# The snapshot keeps only the route-less test plugin; do not bake it in.
+src/plugins/*

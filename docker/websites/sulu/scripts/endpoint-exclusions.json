@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/admin/security/openid",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "Single sign-on is not configured in this deployment: config/packages/sulu_security.yaml declares no single_sign_on providers and the access_token firewall in config/packages/security.yaml stays commented out. sulu_security.single_sign_on (SuluSecurityBundle/Resources/config/routing.yaml:11-15) is the native RedirectController stub that redirects to sulu_admin, not experiment business behavior. The route declares no methods, so debug:router reports ANY; the exporter expands ANY to these seven verbs, which is why the rule lists all of them explicitly."
+  },
+  {
+    "path": "/admin/login",
+    "methods": ["GET", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "sulu_admin.login_check (SuluAdminBundle/Resources/config/routing.yaml:17-19) declares only a path, with no controller; it is imported under the /admin prefix by config/routes/sulu_admin.yaml. It is the admin firewall json_login check_path (config/packages/security.yaml), so only POST is handled by the authentication listener. In the reference application of the same Sulu version GET /admin/login returns 404 and the other verbs have no implementation; POST is kept and must be re-checked after the image build."
+  },
+  {
+    "path": "/admin/2fa_check",
+    "methods": ["GET", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "2fa_login_check_admin (config/routes/scheb_2fa.yaml:14-15) declares only a path, with no controller. It is the scheb two-factor check_path of the admin firewall (config/packages/security.yaml, two_factor.check_path), so only POST has business meaning. In the reference application of the same Sulu version GET /admin/2fa_check returns 404; the other verbs are not implemented. POST is kept and must be re-checked after the image build."
+  }
+]

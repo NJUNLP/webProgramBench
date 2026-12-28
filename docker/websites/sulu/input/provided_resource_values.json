@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "Administrator account": {
+      "ADMIN_USERNAME": "admin",
+      "ADMIN_EMAIL": "owner@mail.test",
+      "ADMIN_PASSWORD": "example-website-password"
+    }
+  }
+}

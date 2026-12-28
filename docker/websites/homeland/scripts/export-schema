@@ -1,0 +1,12 @@
+#!/bin/sh
+# Export the PostgreSQL schema through the native system catalogs.
+#
+# pg_dump is not used: the acceptance suite compares tables, columns, primary
+# keys, foreign keys and indexes, which the shared catalog query in
+# endpoint-tools/schema.sql emits as JSON. The session is read-only.
+set -eu
+
+export PGOPTIONS="${PGOPTIONS:+$PGOPTIONS }-c default_transaction_read_only=on"
+SCHEMA_SQL="${WCS_SCHEMA_SQL:-/opt/wcs/endpoint-tools/schema.sql}"
+
+exec psql -XAtq --set=ON_ERROR_STOP=1 --set=website_id="${WCS_WEBSITE_ID:-homeland}" -f "$SCHEMA_SQL"

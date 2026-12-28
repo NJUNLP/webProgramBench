@@ -1,0 +1,10 @@
+project_name: sulu
+languages: [php, typescript]
+read_only: true
+ignored_paths:
+  - vendor/**
+  - node_modules/**
+  - public/build/**
+  - public/uploads/**
+  - var/**
+  - .git/**

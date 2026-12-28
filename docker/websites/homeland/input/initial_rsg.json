@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "AdminAccount",
+        "description": "The startup-seeded active administrator account for Homeland. Homeland has no self-service administrator promotion: the initializer creates this account with state=admin and uses an email listed in the site admin_emails setting.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "permission": {
+            "type": "string",
+            "value": "administrator"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

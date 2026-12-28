@@ -1,0 +1,16 @@
+services:
+  serena:
+    image: wcs/website-sulu-serena:0.1.0
+    init: true
+    volumes:
+      - type: bind
+        source: ./src
+        target: /source
+        read_only: true
+      - serena-state:/var/lib/wcs/serena
+    healthcheck:
+      test: [CMD, /opt/serena/bin/python, -c, "import socket; socket.create_connection(('127.0.0.1',9121)).close()"]
+      interval: 10s
+      retries: 30
+volumes:
+  serena-state: {}

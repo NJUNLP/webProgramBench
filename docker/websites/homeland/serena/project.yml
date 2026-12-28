@@ -1,0 +1,13 @@
+project_name: homeland
+languages: [ruby]
+read_only: true
+ignored_paths:
+  - vendor/**
+  - node_modules/**
+  - public/assets/**
+  - public/packs/**
+  - public/packs-test/**
+  - tmp/**
+  - log/**
+  - .git/**
+  - coverage/**
