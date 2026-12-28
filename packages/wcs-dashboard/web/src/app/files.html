@@ -1,0 +1,159 @@
+<div class="file-toolbar">
+  <h3>{{ 'files.title' | translate }}</h3>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="file-source">
+    <mat-label>{{ 'files.sourceLocation' | translate }}</mat-label>
+    <mat-select [(ngModel)]="source" (selectionChange)="changeSource()">
+      <mat-option value="">{{ 'files.experimentDirectory' | translate }}</mat-option>
+      @for (service of sources(); track service) { <mat-option [value]="service">{{ service }}</mat-option> }
+    </mat-select>
+  </mat-form-field>
+  <nav
+    class="file-breadcrumbs"
+    [attr.aria-label]="'files.location' | translate"
+    [title]="currentDirectory()"
+  >
+    @for (part of breadcrumbs(); track part.path; let last = $last) {
+      @if (!$first && !($index === 1 && rootDirectory() === '/')) {
+        <span aria-hidden="true">/</span>
+      }
+      <button
+        mat-button
+        [attr.aria-current]="last ? 'location' : null"
+        [title]="part.path"
+        (click)="navigate(part.path === rootDirectory() && !source ? '.' : part.path)"
+      >
+        {{ part.name }}
+      </button>
+    }
+  </nav>
+  <button mat-icon-button [attr.aria-label]="'common.refresh' | translate" (click)="refresh()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</div>
+<div class="file-layout" [class.mobile-viewing]="viewing()">
+  <div class="file-sidebar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'files.search' | translate }}</mat-label
+      ><input matInput [(ngModel)]="query" />
+    </mat-form-field>
+    <div #fileList class="file-list" [attr.aria-label]="'files.directoryContents' | translate">
+      @if (currentDirectory() && currentDirectory() !== rootDirectory()) {
+        <button
+          mat-button
+          class="parent-directory"
+          [attr.aria-label]="'files.parent' | translate"
+          (click)="up()"
+        >
+          <mat-icon>folder</mat-icon><span>..</span>
+        </button>
+      }
+      @for (entry of filteredEntries(); track entry.path) {
+        <button
+          mat-button
+          [class.selected]="selected() === entry.path"
+          [title]="entry.name"
+          (click)="open(entry)"
+        >
+          <mat-icon>{{ entry.directory ? 'folder' : 'code' }}</mat-icon><span>{{ entry.name }}</span>
+        </button>
+      } @empty {
+        <p class="calm-empty">{{ 'parameters.noFiles' | translate }}</p>
+      }
+    </div>
+  </div>
+  <div class="file-content">
+    @if (selected()) {
+      <div class="file-preview-toolbar">
+        <button
+          mat-icon-button
+          class="file-return"
+          [attr.aria-label]="'files.browse' | translate"
+          (click)="viewing.set(false)"
+        >
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <b [title]="selected()">{{ basename(selected()) }}</b>
+        <div class="row">
+          @if (source && kind() === 'source') {
+            <button mat-button [attr.aria-pressed]="following()" (click)="toggleFollow()">
+              <mat-icon>{{ following() ? 'pause' : 'vertical_align_bottom' }}</mat-icon>
+              {{ (following() ? 'files.stopFollowing' : 'files.follow') | translate }}
+            </button>
+          }
+          @if (kind() === 'markdown' || kind() === 'html') {
+            <div class="segmented">
+              <button
+                mat-button
+                [class.selected]="!preview()"
+                [attr.aria-pressed]="!preview()"
+                (click)="preview.set(false)"
+              >
+                {{ 'files.source' | translate }}
+              </button>
+              <button
+                mat-button
+                [class.selected]="preview()"
+                [attr.aria-pressed]="preview()"
+                (click)="preview.set(true)"
+              >
+                {{ (kind() === 'html' ? 'files.previewHTML' : 'files.rendered') | translate }}
+              </button>
+            </div>
+          }
+          @if (selected().toLowerCase().endsWith('.json')) {
+            <mat-checkbox [(ngModel)]="raw">{{ 'files.raw' | translate }}</mat-checkbox>
+          }
+          <a
+            mat-icon-button
+            [href]="download()"
+            [attr.aria-label]="'files.downloadOriginal' | translate"
+            [title]="'files.downloadOriginal' | translate"
+            ><mat-icon>download</mat-icon></a>
+        </div>
+      </div>
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <div class="file-preview-body">
+        @if (kind() === 'image') {
+          @defer (on immediate) {
+            <wcs-image-preview [path]="selected()" [url]="artifactUrl(selected())" [name]="basename(selected())" />
+          }
+        } @else if (preview() && kind() === 'html') {
+          <iframe
+            [title]="'files.preview' | translate"
+            sandbox="allow-scripts"
+            [src]="safeUrl()"
+          ></iframe>
+        } @else if (preview() && kind() === 'markdown') {
+          @defer (on immediate) {
+            <wcs-markdown-preview
+              [content]="original()"
+              [path]="selected()"
+              [query]="sourceQuery()"
+              (openFile)="openLinked($event)"
+            />
+          }
+        } @else {
+          @defer (on immediate) {
+            <wcs-source-preview
+              [content]="raw ? original() : content()"
+              [path]="selected()"
+              [label]="'files.textPreview' | translate"
+              [follow]="following()"
+            />
+          }
+        }
+      </div>
+      @if (!following() && next() < size()) {
+        <button mat-button class="more-file" [disabled]="loading()" (click)="more()">
+          {{ 'files.nextChunk' | translate }}
+        </button>
+      }
+    } @else {
+      <div class="file-placeholder">
+        <mat-icon>folder</mat-icon><span>{{ 'files.selectHint' | translate }}</span>
+      </div>
+    }
+  </div>
+</div>

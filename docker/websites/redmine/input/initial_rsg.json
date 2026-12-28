@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialAdministratorAccount",
+        "description": "The startup-seeded Redmine application administrator. Redmine is single-tenant: this is the native users.admin administrator that the installer creates and that first boot converts to the public test credentials. It can administer global settings, users, groups, roles, projects and plugins.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "role": {
+            "type": "string",
+            "value": "administrator"
+          },
+          "admin": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

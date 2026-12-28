@@ -1,0 +1,14 @@
+#!/bin/sh
+# Export the live PostgreSQL schema through the shared system-catalog query.
+#
+# schema.sh opens a read-only session (default_transaction_read_only=on) and
+# renders docker/shared/endpoint-tools/schema.sql, which is installed as
+# /opt/wcs/tools/schema.sql in the image.
+set -eu
+export PGHOST="${DATABASE_HOST:-database}"
+export PGPORT="${DATABASE_PORT:-5432}"
+export PGDATABASE="${DATABASE_NAME:-website}"
+export PGUSER="${DATABASE_USER:-website}"
+export PGPASSWORD="${DATABASE_PASSWORD:-website}"
+export WCS_WEBSITE_ID="${WCS_WEBSITE_ID:-redmine}"
+exec sh /opt/wcs/tools/schema.sh

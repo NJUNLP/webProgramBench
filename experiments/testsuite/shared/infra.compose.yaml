@@ -1,0 +1,15 @@
+services:
+  coredns:
+    environment:
+      WEBSITE_IPV4: "{{ ref:website#/services/target/networks/hub/ipv4_address }}"
+      MAIL_IPV4: "{{ ref:mail#/services/mail/networks/hub/ipv4_address }}"
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+networks:
+  hub:
+    name: "{{ auto }}"
+    ipam:
+      config:
+        - subnet: "{{ auto }}"
+          gateway: "{{ auto }}"

@@ -1,0 +1,215 @@
+@use '@angular/material' as mat;
+wcs-tasks,
+wcs-task-create,
+wcs-task-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  @include mat.form-field-density(-2);
+  > .page-title {
+    flex: none;
+    margin-bottom: 14px;
+  }
+  > .empty-card,
+  > .skeleton-panel {
+    flex: 1;
+  }
+  .task-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+    margin-bottom: 12px;
+  }
+  .task-toolbar mat-form-field {
+    min-width: 0;
+    flex: 1;
+  }
+  .task-grid,
+  .task-experiment-grid {
+    display: grid;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+  }
+  .task-grid {
+    grid-auto-rows: 152px;
+  }
+  .task-grid:has(> .empty-card),
+  .task-experiment-grid:has(> .empty-card) {
+    grid-auto-rows: auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .task-card {
+    margin: 0;
+    padding: 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+  }
+  .task-card h2 {
+    margin: 0;
+    font-size: 20px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .task-card > span {
+    font-size: 13px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+  .task-arrow {
+    position: absolute;
+    bottom: 18px;
+    right: 18px;
+  }
+  .task-create-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  .task-create-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+  .task-create-body h2,
+  .task-create-body p {
+    margin: 0;
+    text-align: center;
+  }
+  .task-create-body mat-form-field {
+    width: min(440px, 100%);
+  }
+  .task-hero {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    color: var(--mat-sys-primary);
+  }
+  .wizard-footer {
+    flex: none;
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .task-associations,
+  .task-files {
+    margin: 0;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .task-associations > .section-heading {
+    flex: none;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .task-associations h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .task-destroy-button:not(:disabled) {
+    color: var(--mat-sys-error);
+  }
+  .task-experiment-grid {
+    grid-auto-rows: 158px;
+  }
+  .task-experiment-card {
+    padding: 12px;
+    min-width: 0;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .task-experiment-card.selected {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-secondary-container);
+  }
+  .task-experiment-card .section-heading {
+    margin: 0;
+    min-width: 0;
+  }
+  .task-experiment-card b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .task-experiment-card h3 {
+    margin: 0;
+    font-size: 17px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .task-experiment-card p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .task-experiment-card .row {
+    margin-top: auto;
+  }
+  .task-binding-notice {
+    margin: 0 0 10px;
+    color: var(--mat-sys-primary);
+    font-size: 12px;
+  }
+  .task-location {
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+  }
+  .task-location code {
+    overflow-wrap: anywhere;
+    font-size: 12px;
+  }
+  wcs-files {
+    flex: 1;
+    min-height: 0;
+  }
+  .tabs {
+    flex: none;
+  }
+}
+@media (max-width: 600px) {
+  wcs-task-detail > .page-title {
+    align-items: center;
+  }
+  wcs-task-detail .task-associations {
+    padding: 12px;
+  }
+  wcs-task-detail .task-associations > .section-heading h2 {
+    flex-basis: 100%;
+  }
+  wcs-task-detail .task-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  wcs-task-detail .task-toolbar mat-form-field {
+    flex-basis: 100%;
+  }
+  wcs-task-create .panel {
+    padding: 16px;
+  }
+}

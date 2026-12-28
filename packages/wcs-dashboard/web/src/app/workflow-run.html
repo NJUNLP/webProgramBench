@@ -1,0 +1,335 @@
+<header class="page-title">
+  <div>
+    <a class="back-link" [routerLink]="context.workflows" [queryParams]="{ directory: directory() }"
+      ><mat-icon>arrow_back</mat-icon>{{ view.title(experiment()) }} ·
+      {{ 'nav.workflows' | translate }}</a
+    >
+    <h1>
+      {{ taskTitle(data(), catalog())
+      }}<span class="badge" [attr.data-tone]="tone(data()?.state_type)">{{
+        state(data()?.state_type)
+      }}</span>
+      @if (data()?.state_type === 'CANCELLED' && !data()?.process_cleanup?.confirmed) {
+        <span class="badge" data-tone="bad">{{ 'workflows.cleanupUnconfirmed' | translate }}</span>
+      }
+    </h1>
+    <p class="subtitle">
+      {{
+        context.kind === 'task'
+          ? ('tasks.workflowContext' | translate)
+          : view.subtitle(experiment())
+      }}
+    </p>
+  </div>
+  <div class="row">
+    @if (
+      ['RUNNING', 'SCHEDULED', 'PENDING', 'CANCELLING'].includes(data()?.state_type) ||
+      (data()?.state_type === 'CANCELLED' && !data()?.process_cleanup?.confirmed)
+    ) {
+      <wcs-action
+        [label]="'workflows.cancel' | translate"
+        [argv]="['workflow', 'cancel', id]"
+        (completed)="refresh()"
+      />
+    }
+    @if (canRerun()) {
+      <button mat-flat-button (click)="retry()">
+        <mat-icon>refresh</mat-icon>{{ 'workflows.retry' | translate }}
+      </button>
+    }
+  </div>
+</header>
+<nav class="tabs">
+  @for (
+    t of [
+      'workflows.progress',
+      context.kind === 'task' ? 'tasks.commands' : 'workflows.jobs',
+      'workflows.logs',
+      'files.title',
+    ];
+    track t
+  ) {
+    <button mat-button [class.selected]="tab() === t" (click)="setTab(t)">
+      {{ t | translate }}
+    </button>
+  }
+  <span class="spacer"></span
+  ><button mat-icon-button [attr.aria-label]="'common.refresh' | translate" (click)="refresh()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</nav>
+@if (['FAILED', 'CRASHED'].includes(data()?.state_type)) {
+  <div class="failure-summary">
+    <mat-icon>warning</mat-icon><b>{{ 'workflows.taskFailed' | translate }}</b
+    ><span [title]="data()?.state_message">{{ data()?.state_message?.split('\n')[0] }}</span
+    ><button mat-button (click)="setTab('workflows.logs')">
+      {{ 'workflows.viewLogs' | translate }}
+    </button>
+  </div>
+}
+<wcs-result [value]="run()?.exit_code ? run() : null" />
+<ng-template #refineDialog let-name>
+  <h2 mat-dialog-title>{{ 'workflows.refineGroup' | translate }} · {{ name }}</h2>
+  <mat-dialog-content>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'workflows.additionalRefineRounds' | translate }}</mat-label>
+      <input matInput type="number" min="1" step="1" required
+        [ngModel]="refineRounds()" (ngModelChange)="refineRounds.set($event)" />
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>{{ 'common.cancel' | translate }}</button>
+    <button mat-flat-button [mat-dialog-close]="refineRounds()" [disabled]="!validRefineRounds()">
+      {{ 'workflows.refineGroup' | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+@if (tab() === 'workflows.progress') {
+  <section class="panel workflow-graph-panel">
+    <div class="section-heading">
+      <h2>{{ 'workflows.executionSteps' | translate }}</h2>
+      @if (groupSummary().total) {
+        <small>{{ 'workflows.groupSummary' | translate: groupSummary() }}</small>
+      }
+      @if (executionTree().length) {
+        <button mat-button class="workflow-tree-toggle" (click)="showTree.set(!showTree())">
+          {{ 'workflows.tree' | translate }}
+        </button>
+        <nav class="workflow-scope-path" [attr.aria-label]="'workflows.tree' | translate">
+          @for (s of scopePath(); track s.id) {
+            <button mat-button (click)="enterScope(s)">{{ view.text(s) }}</button>
+          }
+        </nav>
+      }
+      @if (scopePath().at(-1)?.branch_attempts; as attempts) {
+        @if (scopePath().at(-1)?.retry_branch_id; as retryBranch) {
+          <button mat-stroked-button [disabled]="retryingGroups().has(retryBranch)"
+            (click)="retryGroup(retryBranch)">
+            <mat-icon>refresh</mat-icon>{{ 'workflows.retryGroup' | translate }}
+          </button>
+        }
+        @if (scopePath().at(-1)?.refine_branch_id; as refineBranch) {
+          <button mat-stroked-button [disabled]="retryingGroups().has(refineBranch)"
+            (click)="refineGroup(refineBranch, view.text(scopePath().at(-1)), refineDialog)">
+            <mat-icon>autorenew</mat-icon>{{ 'workflows.refineGroup' | translate }}
+          </button>
+        }
+        @if (attempts.length > 1) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'workflows.groupAttempts' | translate }}</mat-label>
+            <mat-select [value]="activeScope()" (selectionChange)="enterScope({id: $event.value})">
+              @for (attempt of attempts; track attempt.id; let ordinal = $index) {
+                <mat-option [value]="attempt.id">
+                  {{ 'workflows.attempt' | translate: {count: ordinal + 1} }} · {{ state(attempt.state_type) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      }
+    </div>
+    @if (scopedGraph().nodes.length) {
+      <div class="workflow-graph-area">
+        @if (executionTree().length) {
+          <aside class="workflow-execution-tree" [class.tree-open]="showTree()">
+            <wcs-workflow-tree
+              [nodes]="executionTree()"
+              [selectedKey]="selectedTask()?.key || activeScope()"
+              (chosen)="chooseNode($event)"
+            />
+          </aside>
+        }
+        @defer (on immediate) {
+          <wcs-workflow-graph
+            [graph]="scopedGraph()"
+            [retrying]="retryingGroups()"
+            (retryGroup)="retryGroup($event)"
+            (refineGroup)="refineGroup($event.id, $event.name, refineDialog)"
+            (selected)="selectedTask.set($event)"
+            (entered)="enterScope($event)"
+          />
+        }
+        @if (selectedTask(); as task) {
+          <aside class="task-inspector">
+            <div class="section-heading">
+              <h3>{{ view.text(task) }}</h3>
+              <button
+                mat-icon-button
+                [attr.aria-label]="'common.close' | translate"
+                (click)="selectedTask.set(null)"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <span class="badge" [attr.data-tone]="tone(task.state_type)">{{
+              state(task.state_type)
+            }}</span>
+            <p>{{ 'workflows.attempt' | translate: { count: task.run_count } }}</p>
+            @for (p of task.progress; track p.phase) {
+              <div class="inspector-progress">
+                <b>{{ p.phase }}</b
+                ><span>{{ p.label }}</span>
+                @if (p.iteration != null) {
+                  <span>{{
+                    'workflows.loopIteration' | translate: { iteration: p.iteration }
+                  }}</span>
+                  <span>{{
+                    'workflows.loopAttempt'
+                      | translate: { attempt: p.attempt, remaining: p.remaining }
+                  }}</span>
+                }
+                @if (p.total != null) {
+                  <span>{{ p.completed }} / {{ p.total }}</span>
+                }
+                <mat-progress-bar mode="determinate" [value]="p.percent" />
+              </div>
+            }
+            <button mat-button (click)="setTab('workflows.logs')">
+              {{ 'workflows.viewLogs' | translate }}
+            </button>
+          </aside>
+        }
+      </div>
+    } @else {
+      <div class="calm-empty grow">
+        <mat-icon>schedule</mat-icon
+        ><span>{{
+          (data()?.state_type === 'SCHEDULED'
+            ? 'workflows.waitingWorker'
+            : 'workflows.waitingStart'
+          ) | translate
+        }}</span>
+      </div>
+    }
+  </section>
+}
+@if (tab() === 'workflows.jobs' || tab() === 'tasks.commands') {
+  <section class="panel workflow-jobs-panel">
+    <div class="section-heading">
+      <h2>
+        {{
+          selected()
+            ? fileLabel(selected())
+            : ((context.kind === 'task' ? 'tasks.commands' : 'workflows.currentResults')
+              | translate)
+        }}
+      </h2>
+      @if (selected()) {
+        <button mat-button (click)="selected.set('')">{{ 'common.back' | translate }}</button
+        ><a mat-button [href]="'/api/download?path=' + encode(selected())">{{
+          'common.download' | translate
+        }}</a>
+      } @else {
+        <button
+          mat-icon-button
+          [attr.aria-label]="'common.refresh' | translate"
+          (click)="loadJobs()"
+        >
+          <mat-icon>refresh</mat-icon>
+        </button>
+      }
+    </div>
+    @if (selected()) {
+      <div class="workflow-text">
+        @defer (on immediate) {
+          <wcs-source-preview
+            [content]="text()"
+            [path]="selected()"
+            [label]="fileLabel(selected())"
+          />
+        }
+      </div>
+    } @else {
+      <div class="job-counts">
+        @for (s of jobStats(); track s.label) {
+          <span
+            ><b>{{ s.count }}</b> {{ s.label }}</span
+          >
+        }
+      </div>
+      @if (jobs()?.result?.data?.inspection?.success === false) {
+        <div class="inline-error">{{ 'workflows.incompleteJobs' | translate }}</div>
+      }
+      <wcs-result [value]="jobs()?.exit_code ? jobs() : null" />
+      <div class="workflow-jobs-table">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                {{
+                  (context.kind === 'task' ? 'tasks.commandTarget' : 'workflows.target') | translate
+                }}
+              </th>
+              <th>{{ 'workflows.result' | translate }}</th>
+              <th>{{ 'workflows.logsArtifacts' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (job of jobs()?.result?.data?.jobs || []; track job.logs) {
+              <tr>
+                <td>
+                  <b>{{ job.label }}</b>
+                </td>
+                <td>
+                  <span class="badge" [attr.data-tone]="tone(job.status)">{{
+                    state(job.status)
+                  }}</span>
+                  @for (e of job.result?.errors || []; track $index) {
+                    <small class="secondary error">{{ e.message }}</small>
+                  }
+                </td>
+                <td>
+                  @for (f of job.files; track f) {
+                    <button mat-button (click)="inspect(f)">{{ fileLabel(f) }}</button>
+                  }
+                  @for (f of job.artifacts; track f.host) {
+                    <button mat-button (click)="inspect(f.host)">
+                      {{ 'workflows.viewArtifact' | translate }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="empty">
+                  {{
+                    (context.kind === 'task' ? 'tasks.noCommands' : 'workflows.noJobs') | translate
+                  }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
+@if (tab() === 'workflows.logs') {
+  <section class="panel workflow-logs-panel">
+    <div class="section-heading">
+      <h2>{{ 'workflows.logs' | translate }}</h2>
+      <button mat-button [disabled]="logOffset === 0" (click)="logOffset = 0; loadLogs()">
+        {{ 'workflows.latestLogs' | translate }}</button
+      ><button
+        mat-button
+        [disabled]="!logs()?.result?.data?.next_offset"
+        (click)="logOffset = logs().result.data.next_offset; loadLogs()"
+      >
+        {{ 'workflows.olderLogs' | translate }}
+      </button>
+    </div>
+    <wcs-result [value]="logs()?.exit_code ? logs() : null" />
+    <div class="workflow-text">
+      @defer (on immediate) {
+        <wcs-source-preview
+          [content]="logText()"
+          path="prefect.log"
+          [label]="'workflows.logs' | translate"
+        />
+      }
+    </div>
+  </section>
+}
+@if (tab() === 'files.title') {
+  <section class="panel workflow-files-panel"><wcs-files [containers]="context.kind !== 'task'" [directory]="directory()" /></section>
+}

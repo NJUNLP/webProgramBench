@@ -1,0 +1,32 @@
+[project]
+name = "webclonesuitev3"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["wcs-resource-manager", "wcs-recipe", "wcs-exp", "wcs-dashboard", "wcs-baseboard"]
+
+[project.optional-dependencies]
+task = ["wcs-task"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+wcs-task = { workspace = true }
+wcs-baseboard = { workspace = true }
+wcs-dashboard = { workspace = true }
+wcs-exp = { workspace = true }
+wcs-resource-manager = { workspace = true }
+wcs-recipe = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "playwright>=1.50,<2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+norecursedirs = ["__pycache__", ".venv"]
+pythonpath = ["tests"]
+addopts = "--import-mode=importlib -p no:cacheprovider"

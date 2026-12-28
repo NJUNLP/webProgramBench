@@ -1,0 +1,59 @@
+<header class="page-title">
+  <div>
+    <a class="back-link" routerLink="/tasks"
+      ><mat-icon>arrow_back</mat-icon>{{ 'nav.tasks' | translate }}</a
+    >
+    <h1>{{ 'tasks.create' | translate }}</h1>
+  </div>
+</header>
+<section class="panel task-create-panel">
+  <nav class="tabs">
+    <button mat-button [class.selected]="step() === 0" [disabled]="pending()" (click)="step.set(0)">
+      {{ 'tasks.nameStep' | translate }}</button
+    ><button
+      mat-button
+      [class.selected]="step() === 1"
+      [disabled]="!name.trim() || pending()"
+      (click)="step.set(1)"
+    >
+      {{ 'workflows.confirm' | translate }}
+    </button>
+  </nav>
+  <div class="task-create-body">
+    @if (step() === 0) {
+      <mat-icon class="task-hero">assignment</mat-icon>
+      <h2>{{ 'tasks.nameStep' | translate }}</h2>
+      <mat-form-field appearance="outline"
+        ><mat-label>{{ 'tasks.name' | translate }}</mat-label
+        ><input matInput [(ngModel)]="name" required
+      /></mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'tasks.kind' | translate }}</mat-label>
+        <mat-select [(ngModel)]="kind">
+          <mat-option value="general">{{ 'tasks.kind_general' | translate }}</mat-option>
+          <mat-option value="inference">{{ 'tasks.kind_inference' | translate }}</mat-option>
+          <mat-option value="judge">{{ 'tasks.kind_judge' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    } @else {
+      <mat-icon class="task-hero">assignment</mat-icon>
+      <h2>{{ name }}</h2>
+      <p>{{ ('tasks.kind_' + kind) | translate }}</p>
+      <p>{{ 'tasks.createHint' | translate }}</p>
+    }
+    <wcs-result [value]="result()" />
+  </div>
+  <div class="wizard-footer">
+    <a mat-button routerLink="/tasks">{{ 'common.cancel' | translate }}</a
+    ><span class="spacer"></span>
+    @if (step() === 0) {
+      <button mat-flat-button [disabled]="!name.trim()" (click)="step.set(1)">
+        {{ 'common.next' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </button>
+    } @else {
+      <button mat-flat-button [disabled]="pending()" (click)="create()">
+        <mat-icon>add</mat-icon>{{ 'tasks.create' | translate }}
+      </button>
+    }
+  </div>
+</section>

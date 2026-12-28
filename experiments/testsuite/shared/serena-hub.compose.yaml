@@ -1,0 +1,11 @@
+services:
+  serena:
+    dns:
+      - "{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}"
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+networks:
+  hub:
+    external: true
+    name: "{{ ref:infra#/networks/hub/name }}"

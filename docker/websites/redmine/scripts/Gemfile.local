@@ -1,0 +1,2 @@
+# Official packaging requires Puma in production; upstream Gemfile stays pristine.
+gem 'puma'

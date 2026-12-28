@@ -1,0 +1,145 @@
+<header class="page-title">
+  <div>
+    <a class="back-link" [routerLink]="context.detail" [queryParams]="{ directory: directory }"
+      ><mat-icon>arrow_back</mat-icon>{{ view.title(experiment()) }}</a
+    >
+    <h1>{{ 'nav.workflows' | translate }}</h1>
+    <p class="subtitle">
+      {{
+        context.kind === 'task'
+          ? ('tasks.workflowContext' | translate)
+          : view.subtitle(experiment())
+      }}
+    </p>
+  </div>
+  <a
+    mat-flat-button
+    [routerLink]="context.workflows + '/new'"
+    [queryParams]="{ directory: directory }"
+    ><mat-icon>play_arrow</mat-icon>{{ 'workflows.run' | translate }}</a
+  >
+</header>
+<nav class="tabs">
+  <button mat-button [class.selected]="!infrastructureOpen()" (click)="showInfrastructure(false)">
+    {{ 'workflows.runs' | translate }}
+  </button>
+  <button mat-button [class.selected]="infrastructureOpen()" (click)="showInfrastructure(true)">
+    {{ 'workflows.service' | translate }}
+  </button>
+</nav>
+@if (infrastructureOpen()) {
+  <section class="panel workflow-service">
+    <div class="section-heading">
+      <h2>{{ 'workflows.service' | translate }}</h2>
+      <span
+        class="badge"
+        [attr.data-tone]="server()?.result?.data?.api_healthy ? 'good' : 'warn'"
+        >{{
+          (server()?.result?.data?.api_healthy
+            ? 'workflows.connected'
+            : server()?.result?.data?.process_state === 'running'
+              ? 'workflows.starting'
+              : 'workflows.disconnected'
+          ) | translate
+        }}</span
+      >
+    </div>
+    <div class="row">
+      <wcs-action
+        [label]="'prefect.start' | translate"
+        [argv]="['prefect', 'server', 'start', '-d']"
+        (completed)="loadInfrastructure()"
+      /><wcs-action
+        [label]="'workflows.stopService' | translate"
+        [argv]="['prefect', 'server', 'stop']"
+        (completed)="loadInfrastructure()"
+      />
+    </div>
+    <h3>{{ 'workflows.workers' | translate }}</h3>
+    @for (pool of infrastructure()?.result?.data?.pools || []; track pool.name) {
+      <div class="worker-pool">
+        <b>{{ pool.name }}</b
+        ><span>{{
+          'workflows.workerCount'
+            | translate: { online: onlineWorkers(pool), total: pool.workers.length }
+        }}</span>
+      </div>
+    } @empty {
+      <p class="calm-empty">{{ 'workflows.noWorkers' | translate }}</p>
+    }
+    <wcs-result
+      [value]="
+        server()?.exit_code ? server() : infrastructure()?.exit_code ? infrastructure() : null
+      "
+    />
+  </section>
+} @else {
+  <section class="panel workflow-history">
+    <div class="workflow-list-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic"
+        ><mat-label>{{ 'workflows.executionState' | translate }}</mat-label
+        ><mat-select [(ngModel)]="filter" (selectionChange)="page = 0; refresh()"
+          ><mat-option value="">{{ 'workflows.allStates' | translate }}</mat-option>
+          @for (s of ['RUNNING', 'COMPLETED', 'FAILED', 'CANCELLED', 'SCHEDULED']; track s) {
+            <mat-option [value]="s">{{ state(s) }}</mat-option>
+          }
+        </mat-select></mat-form-field
+      ><button mat-icon-button [attr.aria-label]="'common.refresh' | translate" (click)="refresh()">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+    <div
+      class="workflow-run-list"
+      wcsViewport
+      [rowHeight]="70"
+      [columnWidth]="100000"
+      [gap]="0"
+      (capacityChange)="resize($event)"
+    >
+      @for (run of visibleRuns(); track run.run_id) {
+        <a
+          class="workflow-run-row"
+          [routerLink]="[context.workflows + '/runs', run.run_id]"
+          [queryParams]="{ directory: directory }"
+          ><mat-icon>play_arrow</mat-icon
+          ><span class="run-identity"
+            ><b>{{ taskTitle(run, catalog()) }}</b
+            ><small>{{ when(run.created) }}</small></span
+          ><span class="badge" [attr.data-tone]="tone(run.state_type)">{{
+            state(run.state_type)
+          }}</span>
+          @if (run.state_type === 'CANCELLED' && !run.process_cleanup?.confirmed) {
+            <span class="badge" data-tone="bad">{{
+              'workflows.cleanupUnconfirmed' | translate
+            }}</span>
+          }
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon></a
+        >
+      } @empty {
+        <div class="calm-empty">
+          {{
+            (!runs()
+              ? 'workflows.loadingRuns'
+              : runs()?.exit_code
+                ? 'workflows.disconnected'
+                : 'workflows.noRuns'
+            ) | translate
+          }}
+        </div>
+      }
+    </div>
+    <div class="workflow-pagination">
+      <button mat-button [disabled]="page === 0" (click)="page = page - 1; refresh()">
+        {{ 'common.previousPage' | translate }}</button
+      ><span>{{ 'common.page' | translate }} {{ page + 1 }}</span
+      ><button
+        mat-button
+        [disabled]="!runs()?.result?.data?.next_offset"
+        (click)="page = page + 1; refresh()"
+      >
+        {{ 'common.nextPage' | translate }}
+      </button>
+    </div>
+    <wcs-result [value]="runs()?.exit_code ? runs() : null" />
+  </section>
+}

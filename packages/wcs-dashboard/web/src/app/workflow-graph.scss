@@ -1,0 +1,160 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  min-width: 0;
+}
+:host(:fullscreen) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  background: var(--mat-sys-surface);
+}
+.graph-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 4px 10px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.graph-node-picker {
+  width: 200px;
+}
+.workflow-group-surface {
+  fill: var(--mat-sys-surface-container-high);
+  stroke: none;
+}
+.workflow-group-frame {
+  fill: none;
+  stroke: var(--mat-sys-outline-variant);
+  stroke-width: 1.5px;
+}
+.workflow-group-body {
+  fill: none;
+  stroke: var(--mat-sys-outline);
+  stroke-width: 1px;
+  stroke-dasharray: 9 6;
+}
+.workflow-group[data-state='RUNNING'] > .workflow-group-frame {
+  stroke: var(--mat-sys-primary);
+  stroke-width: 3px;
+}
+.workflow-group:is([data-state='NOT_STARTED'], [data-state='PENDING'], [data-state='SCHEDULED']) {
+  > .workflow-group-surface { fill: var(--mat-sys-surface-container-low); }
+  .workflow-group-header { opacity: .5; }
+}
+.workflow-group[data-state='FAILED'] > .workflow-group-frame,
+.workflow-group[data-state='CRASHED'] > .workflow-group-frame { stroke: var(--mat-sys-error); }
+.workflow-group-header { color: var(--mat-sys-on-surface); background: transparent; }
+.workflow-group-header h3 { font-size: 15px; }
+.group-parameters { max-width: 360px; }
+.workflow-control {
+  box-sizing: border-box;
+  width: 160px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1px solid var(--mat-sys-outline);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  font-size: 13px;
+}
+.workflow-control header { display: flex; align-items: center; gap: 8px; }
+.workflow-condition { width: 300px; border: 2px solid var(--mat-sys-primary); border-radius: 24px; }
+.workflow-condition p { margin: 12px 0 0; line-height: 1.6; }
+vflow {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+  overflow: hidden;
+}
+.parameter-node {
+  width: 360px;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  box-sizing: border-box;
+  box-shadow: 0 2px 5px #0002;
+}
+.parameter-node-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: grab;
+}
+.parameter-node-header > div {
+  flex: 1;
+  min-width: 0;
+}
+.parameter-node-header h3 {
+  font-size: 14px;
+  margin: 0;
+}
+.parameter-node-header small {
+  font-size: 11px;
+  color: var(--mat-sys-on-surface-variant);
+}
+.parameter-node-fields {
+  margin-top: 12px;
+}
+.parameter-node-review {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+.parameter-node-review dt {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 11px;
+}
+.parameter-node-review dd {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.parameter-node wcs-workflow-tasks {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+.runtime-workflow[data-state='RUNNING'] {
+  border-color: var(--mat-sys-primary);
+  box-shadow: inset 0 0 0 1px var(--mat-sys-primary);
+}
+.runtime-workflow:is([data-state='NOT_STARTED'], [data-state='PENDING'], [data-state='SCHEDULED']) {
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface-variant);
+  .parameter-node-header { opacity: .5; }
+}
+.runtime-workflow[data-state='FAILED'],
+.runtime-workflow[data-state='CRASHED'] {
+  border-color: var(--mat-sys-error);
+}
+.runtime-workflow .parameter-node-header {
+  cursor: default;
+}
+.workflow-loop-condition {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding-inline-start: 8px;
+  border-inline-start: 2px dashed var(--mat-sys-primary);
+  color: var(--mat-sys-primary);
+  font-size: 0.85rem;
+}
+.workflow-loop-condition mat-icon { flex-shrink: 0; }
+.workflow-progress { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-block: 8px; }
+.workflow-progress mat-progress-bar { grid-column: 1 / -1; }

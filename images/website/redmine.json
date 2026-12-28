@@ -1,0 +1,4 @@
+{
+  "wcs/website-redmine:0.1.0": "ghcr.io/njunlp/wcs/website-redmine@sha256:6945f8e5c15ca7033368cbac8bf6e5e90bebcdcae7bef87c22088912de729384",
+  "postgres:17-bookworm": "docker.io/library/postgres@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7"
+}

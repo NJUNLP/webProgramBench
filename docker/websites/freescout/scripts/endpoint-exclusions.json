@@ -1,0 +1,46 @@
+[
+  {
+    "path": "/install",
+    "reason": "The Web installer is not reachable after startup: storage/.installed exists, so canInstall redirects to the dashboard (installedAlreadyAction=route)."
+  },
+  {
+    "path": "/install/*",
+    "reason": "The Web installer is not reachable after startup: storage/.installed exists, so canInstall redirects to the dashboard (installedAlreadyAction=route)."
+  },
+  {
+    "path": "/update",
+    "reason": "The database upgrade wizard is disabled by the upstream default installer.updaterEnabled='false', so canUpdate answers 404. Unrelated to APP_DISABLE_UPDATING."
+  },
+  {
+    "path": "/update/*",
+    "reason": "The database upgrade wizard is disabled by the upstream default installer.updaterEnabled='false', so canUpdate answers 404; update/final is kept inside the same middleware group."
+  },
+  {
+    "path": "/mailbox/oauth",
+    "reason": "Mailbox OAuth needs Microsoft 365 or Google Workspace as an external authorization server. APP_SHOW_MAILBOX_OAUTH=false also returns 404 from the controller."
+  },
+  {
+    "path": "/mailbox/oauth/*",
+    "reason": "Mailbox OAuth needs Microsoft 365 or Google Workspace as an external authorization server. APP_SHOW_MAILBOX_OAUTH=false also returns 404 from the controller."
+  },
+  {
+    "path": "/mailbox/oauth-disconnect/*",
+    "reason": "Mailbox OAuth needs Microsoft 365 or Google Workspace as an external authorization server. APP_SHOW_MAILBOX_OAUTH=false also returns 404 from the controller."
+  },
+  {
+    "path": "/modules/list",
+    "reason": "The module catalogue and license checks call api.freescout.net. APP_SHOW_MODULES=false also makes ModulesController answer 404 before the catalogue is requested."
+  },
+  {
+    "path": "/modules/ajax",
+    "reason": "The module catalogue, license checks and module downloads call api.freescout.net. APP_SHOW_MODULES=false also makes ModulesController answer 404."
+  },
+  {
+    "path": "/translations/send",
+    "reason": "Publishing translations emails the archive to the upstream support address. APP_SHOW_TRANSLATION_SEND=false also makes TranslateController::postSend answer 404."
+  },
+  {
+    "path": "/system/cron/{hash}",
+    "reason": "The unauthenticated Web-cron trigger requires an application-key-derived hash and duplicates the container scheduler; scheduling is handled at runtime instead."
+  }
+]

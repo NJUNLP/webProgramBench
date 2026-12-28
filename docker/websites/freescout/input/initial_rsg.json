@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "Bootstrap administrator account",
+        "description": "Startup-seeded active administrator account (role=admin, invite state activated), authorized to manage users, mailboxes and system settings.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string",
+            "value": "admin"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

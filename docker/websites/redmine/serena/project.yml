@@ -1,0 +1,12 @@
+project_name: redmine
+languages:
+  - ruby
+read_only: true
+ignored_paths:
+  - .git/**
+  - vendor/**
+  - public/assets/**
+  - tmp/**
+  - log/**
+  - files/**
+  - coverage/**

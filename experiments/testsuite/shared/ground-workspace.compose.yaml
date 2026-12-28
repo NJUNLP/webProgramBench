@@ -1,0 +1,25 @@
+services:
+  ground:
+    user: "{{ auto }}"
+    command: [python3, /opt/wcs/start-ground.py]
+    environment:
+      HOME: /workspace
+      TMPDIR: /tmp
+      XDG_CACHE_HOME: /workspace/.cache
+      XDG_CONFIG_HOME: /workspace/.config
+    volumes:
+      - type: bind
+        source: "{{ auto:workspace }}"
+        target: /workspace
+      - type: bind
+        source: ./ground/opencode.json
+        target: /opt/wcs/opencode.json
+        read_only: true
+      - type: bind
+        source: ./ground/start-ground.py
+        target: /opt/wcs/start-ground.py
+        read_only: true
+      - type: bind
+        source: ./ground/start-browser.sh
+        target: /opt/wcs/start-browser.sh
+        read_only: true

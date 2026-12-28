@@ -1,0 +1,70 @@
+<header class="page-title">
+  <div>
+    <p class="eyebrow">{{ 'experiments.workspace' | translate }}</p>
+    <h1>{{ 'nav.tasks' | translate }}</h1>
+  </div>
+  @if (inventory()?.available) {
+    <a mat-flat-button routerLink="/tasks/new"
+      ><mat-icon>add</mat-icon>{{ 'tasks.create' | translate }}</a
+    >
+  }
+</header>
+@if (inventory() && !inventory().available) {
+  <section class="empty-card">
+    <mat-icon>extension</mat-icon>
+    <h2>{{ 'tasks.notInstalled' | translate }}</h2>
+    <code>uv sync --extra task</code>
+    <p>{{ 'tasks.restart' | translate }}</p>
+  </section>
+} @else if (!inventory()) {
+  <div class="skeleton-panel">{{ 'tasks.loading' | translate }}</div>
+} @else {
+  <div class="task-toolbar">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic"
+      ><mat-label>{{ 'tasks.search' | translate }}</mat-label
+      ><input matInput [(ngModel)]="query" (ngModelChange)="page = 0"
+    /></mat-form-field>
+    <button mat-icon-button [attr.aria-label]="'common.refresh' | translate" (click)="refresh()">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </div>
+  <div
+    class="task-grid"
+    wcsViewport
+    #cards="wcsViewport"
+    [rowHeight]="152"
+    [columnWidth]="270"
+    (capacityChange)="size.set($event)"
+    [style.grid-template-columns]="'repeat(' + cards.columns() + ',minmax(0,1fr))'"
+  >
+    @for (task of paged(); track task.directory) {
+      <a
+        class="panel task-card"
+        routerLink="/tasks/detail"
+        [queryParams]="{ directory: task.directory }"
+      >
+        <mat-icon>{{ task.error ? 'warning' : task.kind === 'inference' ? 'view_list' : task.kind === 'judge' ? 'fact_check' : 'assignment' }}</mat-icon>
+        <h2 [title]="task.title">{{ task.title }}</h2>
+        <span>{{
+          (task.error ? 'tasks.invalid' : task.kind === 'general' || !task.kind ? 'tasks.count' : 'tasks.kind_' + task.kind)
+            | translate: { count: Object.keys(task.experiments).length }
+        }}</span>
+        <mat-icon class="task-arrow">arrow_forward</mat-icon>
+      </a>
+    } @empty {
+      <div class="empty-card span-all">
+        <mat-icon>assignment</mat-icon>
+        <h2>{{ (query ? 'tasks.noMatches' : 'tasks.first') | translate }}</h2>
+        @if (!query) {
+          <a mat-flat-button routerLink="/tasks/new">{{ 'tasks.create' | translate }}</a>
+        }
+      </div>
+    }
+  </div>
+  <wcs-pager
+    [total]="filtered().length"
+    [size]="size()"
+    [page]="currentPage"
+    (pageChange)="page = $event"
+  />
+}

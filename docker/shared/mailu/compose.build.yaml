@@ -1,0 +1,65 @@
+# Native Compose named build contexts retain Mailu's upstream build graph.
+x-proxy-args: &proxy-args
+  HTTP_PROXY:
+  HTTPS_PROXY:
+  NO_PROXY:
+  http_proxy:
+  https_proxy:
+  no_proxy:
+services:
+  base:
+    image: wcs/mailu-base:2024.06.58
+    build:
+      context: ./src/core/base
+      args: *proxy-args
+  assets:
+    image: wcs/mailu-assets:2024.06.58
+    build:
+      context: ./src/core/admin/assets
+      args: *proxy-args
+  mail:
+    image: wcs/mailu-front:0.1.1
+    build:
+      context: ./src/core/nginx
+      additional_contexts:
+        base: service:base
+      args:
+        <<: *proxy-args
+        VERSION: 2024.06.58-wcs-v3
+  admin:
+    image: wcs/mailu-admin:0.1.0
+    build:
+      context: ./src/core/admin
+      additional_contexts:
+        base: service:base
+        assets: service:assets
+      args:
+        <<: *proxy-args
+        VERSION: 2024.06.58-wcs-v3
+  imap:
+    image: wcs/mailu-imap:0.1.0
+    build:
+      context: ./src/core/dovecot
+      additional_contexts:
+        base: service:base
+      args:
+        <<: *proxy-args
+        VERSION: 2024.06.58-wcs-v3
+  smtp:
+    image: wcs/mailu-smtp:0.1.0
+    build:
+      context: ./src/core/postfix
+      additional_contexts:
+        base: service:base
+      args:
+        <<: *proxy-args
+        VERSION: 2024.06.58-wcs-v3
+  resolver:
+    image: wcs/mailu-resolver:0.1.0
+    build:
+      context: ./src/optional/unbound
+      additional_contexts:
+        base: service:base
+      args:
+        <<: *proxy-args
+        VERSION: 2024.06.58-wcs-v3

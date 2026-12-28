@@ -1,0 +1,35 @@
+projects:
+  infra:
+    - ../../../docker/shared/coredns/compose.yaml
+    - ../shared/infra.compose.yaml
+    - ../shared/serena-dns.compose.yaml
+  mail:
+    - ../../../docker/shared/mailu/compose.yaml
+    - ../shared/mailu-hub.compose.yaml
+  website:
+    - ../../../docker/websites/plane/compose.yaml
+    - ../shared/website-hub.compose.yaml
+    - ../../../docker/websites/plane/compose.api-hub.yaml
+    - ../shared/database-inspect.compose.yaml
+  analysis:
+    - ../../../docker/websites/plane/compose.serena.yaml
+    - ../shared/serena-hub.compose.yaml
+  ground:
+    - ../../../docker/ground/testsuite/compose.yaml
+    - ../../../docker/websites/plane/compose.ground-source.yaml
+    - ../shared/ground-hub.compose.yaml
+    - ../shared/ground-workspace.compose.yaml
+    - ../shared/ground-display.compose.yaml
+  display:
+    - ../../../docker/shared/vnc/compose.yaml
+    - ../shared/vnc-hub.compose.yaml
+
+models:
+  - deepseek-think
+  - deepseek-direct
+
+metadata:
+  website: plane
+  purpose: generate
+  title: Plane
+  description: Website adaptation and Testsuite generation environment.

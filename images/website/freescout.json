@@ -1,0 +1,4 @@
+{
+  "wcs/website-freescout:0.1.0": "ghcr.io/njunlp/wcs/website-freescout@sha256:ff91b90e30fccffb48d9065793f1d2113b51b20eb638cab26c611545a68eff67",
+  "postgres:16-bookworm": "docker.io/library/postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+}

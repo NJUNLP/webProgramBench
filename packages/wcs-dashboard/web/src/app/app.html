@@ -1,0 +1,110 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/"
+      ><span class="brand-mark">W</span><span>{{ 'app.title' | translate }}</span></a
+    >
+    <nav [attr.aria-label]="'app.navigation' | translate">
+      @for (item of nav; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+          ><mat-icon>{{ item.icon }}</mat-icon>{{ item.label | translate }}</a
+        >
+      }
+    </nav>
+    <div class="sidebar-bottom">{{ 'app.tagline' | translate }}</div>
+  </aside>
+  <div class="main-column">
+    <div class="topbar">
+      <details class="workspace-location">
+        <summary>{{ 'app.workspace' | translate }}</summary>
+        <div class="location-popover">
+          <p>
+            <b>{{ context()?.identity?.user }}</b>
+          </p>
+          <code>{{ context()?.directory }}</code>
+          <p class="muted">UID {{ context()?.identity?.uid }}</p>
+        </div>
+      </details>
+      <button
+        mat-button
+        [matMenuTriggerFor]="languages"
+        [attr.aria-label]="'language.choose' | translate"
+        data-testid="language-switch"
+      >
+        {{ 'language.' + i18n.locale() | translate }}</button
+      ><mat-menu #languages="matMenu">
+        @for (lang of i18n.languages; track lang) {
+          <button
+            mat-menu-item
+            (click)="i18n.use(lang)"
+            [attr.lang]="lang.replace('_', '-')"
+            [attr.aria-current]="i18n.locale() === lang ? 'true' : null"
+          >
+            {{ 'language.' + lang | translate }}
+          </button>
+        }</mat-menu
+      ><button mat-button [attr.aria-label]="'app.theme' | translate" (click)="toggleTheme()">
+        <mat-icon>dark_mode</mat-icon>{{
+          theme() === 'dark'
+            ? ('app.dark' | translate)
+            : theme() === 'light'
+              ? ('app.light' | translate)
+              : ('app.system' | translate)
+        }}
+      </button>
+    </div>
+    <main><router-outlet /></main>
+    @if (api.message()) {
+      <div class="notification" role="status">
+        <span>{{ api.notice() }}</span
+        ><button mat-button (click)="api.message.set('')">{{ 'common.close' | translate }}</button>
+      </div>
+    }
+    @if (api.command() || api.log() || api.last()) {
+      <div class="command-console">
+        <div class="console-heading">
+          <button mat-button (click)="consoleOpen.set(!consoleOpen())">
+            <mat-icon>terminal</mat-icon>{{
+              consoleOpen() ? ('app.collapse' | translate) : ('app.executionLog' | translate)
+            }}</button
+          ><span
+            class="badge"
+            [attr.data-tone]="api.busy() ? 'good' : api.last()?.exit_code ? 'bad' : 'completed'"
+            >{{
+              api.busy()
+                ? ('common.working' | translate)
+                : api.last()?.exit_code
+                  ? ('common.failed' | translate)
+                  : ('common.done' | translate)
+            }}</span
+          >
+        </div>
+        @if (consoleOpen()) {
+          <div class="console-body">
+            <div class="row">
+              <mat-checkbox [checked]="follow()" (change)="follow.set($event.checked)">{{
+                'app.followLogs' | translate
+              }}</mat-checkbox
+              ><input
+                [attr.aria-label]="'app.filterLogs' | translate"
+                [(ngModel)]="logQuery"
+                [placeholder]="'app.searchLogs' | translate"
+              />
+            </div>
+            <pre #tail [scrollTop]="follow() ? tail.scrollHeight : tail.scrollTop">{{
+              visibleLog()
+            }}</pre>
+            <wcs-result [value]="api.last()" />
+            <details>
+              <summary>{{ 'common.details' | translate }}</summary>
+              <code>{{ api.command() }}</code>
+              <pre>{{ api.last()?.result | json }}</pre>
+            </details>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

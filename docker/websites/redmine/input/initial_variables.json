@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_LOGIN",
+      "type": "string",
+      "description": "Login used to sign in to the startup-seeded Redmine administrator account.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9_.@-]{1,60}$",
+      "example": "redmine_admin"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_EMAIL",
+      "type": "string",
+      "description": "Email address of the startup-seeded Redmine administrator account; password reset and activation mail is delivered to the experiment mail domain.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9._%+\\-]{0,63}@[A-Za-z0-9][A-Za-z0-9.\\-]{0,190}\\.[A-Za-z]{2,63}$",
+      "example": "redmine-admin@mail.test"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password used to sign in to the startup-seeded Redmine administrator account.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{10,128}$",
+      "example": "example-redmine-admin-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_LOGIN",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

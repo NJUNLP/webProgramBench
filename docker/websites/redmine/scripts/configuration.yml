@@ -1,0 +1,19 @@
+# Redmine 7.0.0 outgoing mail configuration.
+#
+# Redmine evaluates this file as ERB and merges the "default" block into the
+# current environment. Mailu's internal MTA accepts plaintext SMTP on port 25
+# without authentication; authentication/user_name/password must stay absent
+# and STARTTLS must stay disabled, otherwise delivery fails silently
+# (production sets raise_delivery_errors=false).
+#
+# Setting.mail_from and Setting.host_name live in the database and are seeded
+# by scripts/initialize.rb, not here.
+default:
+  email_delivery:
+    delivery_method: :smtp
+    smtp_settings:
+      address: "<%= ENV.fetch('SMTP_ADDRESS', 'mail.test') %>"
+      port: <%= Integer(ENV.fetch('SMTP_PORT', '25')) %>
+      domain: "<%= ENV.fetch('SMTP_DOMAIN', 'mail.test') %>"
+      enable_starttls_auto: false
+  attachments_storage_path: /usr/src/redmine/files

@@ -1,0 +1,19 @@
+[project]
+name = "wcs-baseboard"
+version = "0.1.0"
+description = "Operate shared local infrastructure independently of WCS workflows"
+requires-python = ">=3.12,<3.13"
+dependencies = ["python-dotenv>=1.1,<2", "rich>=13.9,<15", "ruamel.yaml>=0.18.6,<0.20", "sqlalchemy>=2,<3", "wcs-cli[docker]"]
+
+[tool.uv.sources]
+wcs-cli = { workspace = true }
+
+[project.scripts]
+wcs-baseboard = "wcs_baseboard.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wcs_baseboard"]

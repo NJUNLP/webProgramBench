@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="50" viewBox="0 0 520 50">
+  <title>webProgramBench (ICLR 2027)</title>
+  <style>
+    text { fill: #1f2328; font: 700 32px Arial, Helvetica, sans-serif }
+    tspan { fill: #7c3aed }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #f0f6fc }
+      tspan { fill: #b794ff }
+    }
+  </style>
+  <text x="260" y="36" text-anchor="middle"><tspan>web</tspan>ProgramBench (ICLR 2027)</text>
+</svg>

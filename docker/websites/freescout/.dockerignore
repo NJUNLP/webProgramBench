@@ -1,0 +1,5 @@
+.git
+src/.git
+exports
+node_modules
+src/node_modules

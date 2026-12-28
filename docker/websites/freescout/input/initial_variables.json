@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "Bootstrap administrator account",
+      "name": "BOOTSTRAP_ADMIN_EMAIL",
+      "type": "string",
+      "description": "Email address of the bootstrap administrator account, entered into the login form.",
+      "secret": false,
+      "regex": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "Bootstrap administrator account",
+      "name": "BOOTSTRAP_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password of the bootstrap administrator account, verified by the login form.",
+      "secret": true,
+      "regex": "^.{8,128}$",
+      "example": "example-website-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "Bootstrap administrator account",
+      "variable": "BOOTSTRAP_ADMIN_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "Bootstrap administrator account",
+      "variable": "BOOTSTRAP_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

@@ -1,0 +1,34 @@
+projects:
+  infra:
+    - ../../../docker/shared/coredns/compose.yaml
+    - ../shared/infra.compose.yaml
+    - ../shared/serena-dns.compose.yaml
+  mail:
+    - ../../../docker/shared/mailu/compose.yaml
+    - ../shared/mailu-hub.compose.yaml
+  website:
+    - ../../../docker/websites/freescout/compose.yaml
+    - ../shared/website-hub.compose.yaml
+    - ../shared/database-inspect.compose.yaml
+  analysis:
+    - ../../../docker/websites/freescout/compose.serena.yaml
+    - ../shared/serena-hub.compose.yaml
+  ground:
+    - ../../../docker/ground/testsuite/compose.yaml
+    - ../../../docker/websites/freescout/compose.ground-source.yaml
+    - ../shared/ground-hub.compose.yaml
+    - ../shared/ground-workspace.compose.yaml
+    - ../shared/ground-display.compose.yaml
+  display:
+    - ../../../docker/shared/vnc/compose.yaml
+    - ../shared/vnc-hub.compose.yaml
+
+models:
+  - deepseek-think
+  - deepseek-direct
+
+metadata:
+  website: freescout
+  purpose: adapt
+  title: FreeScout
+  description: Website adaptation and Testsuite generation environment.

@@ -1,0 +1,360 @@
+<header class="page-title">
+  <div>
+    <a class="back-link" routerLink="/tasks/detail" [queryParams]="{ directory }">
+      <mat-icon>arrow_back</mat-icon>{{ task() || ('nav.tasks' | translate) }}
+    </a>
+    <div class="heading-line">
+      <h1>{{ 'judging.title' | translate }}</h1>
+      @if (limit() !== null) {
+        <span class="capacity-status">{{ 'inference.capacityUsage' | translate: { active: reserved(), limit: limit() } }}</span>
+      }
+    </div>
+  </div>
+  <div class="judging-header-actions">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'inference.concurrency' | translate }}</mat-label>
+      <input matInput type="number" min="1" [ngModel]="limitDraft()" (ngModelChange)="limitDraft.set($event)"
+        (keydown.enter)="updateCapacity()" [disabled]="limit() === null || savingLimit()" />
+      <button mat-icon-button matSuffix [attr.aria-label]="'inference.applyCapacity' | translate"
+        [matTooltip]="'inference.applyCapacity' | translate" [disabled]="!limitChanged() || savingLimit()"
+        (click)="updateCapacity()"><mat-icon>check</mat-icon></button>
+    </mat-form-field>
+    <button mat-flat-button [disabled]="!task() || submitting()" (click)="open(wizard)">
+      <mat-icon>add</mat-icon>{{ 'judging.new' | translate }}
+    </button>
+  </div>
+</header>
+
+@if (submitted(); as result) {
+  <section class="judging-notice" role="status">
+    <div>
+      <strong>{{ 'judging.submitted' | translate: { count: result.accepted } }}</strong>
+      @for (error of result.errors; track $index) {
+        <p>{{ error.label }} · {{ error.message }}</p>
+      }
+    </div>
+    <button mat-icon-button [attr.aria-label]="'common.close' | translate" (click)="submitted.set(null)">
+      <mat-icon>close</mat-icon>
+    </button>
+  </section>
+}
+
+<div class="judging-controls">
+  <nav class="tabs" [attr.aria-label]="'judging.statusFilter' | translate">
+    @for (item of filters; track item.key) {
+      <button mat-button [class.selected]="filter() === item.key" [attr.aria-pressed]="filter() === item.key"
+        (click)="setFilter(item.key)">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        {{ 'judging.filter.' + item.key | translate }} <strong>{{ counts()[item.key] }}</strong>
+      </button>
+    }
+  </nav>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ 'judging.search' | translate }}</mat-label>
+    <input matInput [ngModel]="query()" (ngModelChange)="query.set($event); page.set(0)" />
+  </mat-form-field>
+  <button mat-icon-button [disabled]="loading()" [attr.aria-label]="'common.refresh' | translate"
+    (click)="refresh(true); refreshGroups()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</div>
+
+<div class="judge-workspace" [class.has-detail]="focused()">
+<section class="panel judging-results">
+  @if (filtered().length) {
+    <div class="judging-row judging-columns" aria-hidden="true">
+      <span>{{ 'judging.target' | translate }}</span><span>{{ 'judging.status' | translate }}</span>
+      <span>{{ 'judging.scoreColumn' | translate }}</span><span></span>
+    </div>
+  }
+  <div class="judging-list" wcsViewport [rowHeight]="80" [columnWidth]="10000" [gap]="0"
+    (capacityChange)="size.set($event)">
+    @for (run of visible(); track run.id) {
+      <article class="judging-row" [class.focused-row]="activeRun() === run.id">
+        <button type="button" class="judging-target" (click)="openRun(run)" [attr.aria-expanded]="activeRun() === run.id">
+          <mat-icon>{{ run.target === 'golden' ? 'language' : 'deployed_code' }}</mat-icon>
+          <div>
+            <strong [title]="run.image ?? ''">{{ title(run) }}</strong>
+            <span [title]="imageName(run)">
+              {{ run.runner_image || run.generation || run.website }}@if (run.harness) { · {{ run.harness }} } · {{ view.when(run.created) }}
+            </span>
+            @if (run.source_model) {
+              <span class="judging-image" [title]="run.image ?? ''">{{ imageName(run) }}</span>
+            }
+          </div>
+        </button>
+        <div class="judging-state">
+          <span class="badge" [attr.data-tone]="tone(run.state)">{{ view.state(run.state) }}</span>
+          @if (run.groups.total) {
+            @if (run.state === 'SCHEDULED') {
+              <span>{{ 'judging.requiredCapacity' | translate: { count: run.groups.total } }}</span>
+            } @else {
+              <span>{{ 'judging.groups' | translate: run.groups }}</span>
+            }
+            @if (run.groups.failed) {
+              <span>{{ 'judging.groupFailures' | translate: { count: run.groups.failed } }}</span>
+            }
+          }
+        </div>
+        <div class="judging-score" [matTooltip]="'judging.score' | translate">
+          @if (run.score && run.score.score !== null) {
+            <b>{{ run.score.score | percent: '1.0-1' }}</b>
+            <span>{{ run.score.perfect }} / {{ run.score.total }}</span>
+          } @else {
+            <span>{{ 'judging.unscored' | translate }}</span>
+          }
+        </div>
+        <div class="judging-actions">
+          <button mat-icon-button (click)="openRun(run)" [attr.aria-expanded]="activeRun() === run.id"
+            [attr.aria-label]="'judging.details' | translate" [matTooltip]="'judging.details' | translate">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+          @if (run.report || canCancel(run)) {
+            <button mat-icon-button [matMenuTriggerFor]="actions" [attr.aria-label]="'judging.actions' | translate">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #actions="matMenu">
+              @if (run.report) {
+                <a mat-menu-item [href]="download(run.report)">
+                  <mat-icon>download</mat-icon>{{ 'judging.report' | translate }}
+                </a>
+              }
+              @if (canCancel(run)) {
+                <button mat-menu-item [disabled]="!!cancelling()" (click)="cancel(run)">
+                  <mat-icon>stop_circle</mat-icon>{{ 'workflows.cancel' | translate }}
+                </button>
+              }
+            </mat-menu>
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="empty-card">
+        <mat-icon>{{ failed() ? 'warning' : 'fact_check' }}</mat-icon>
+        <h2>{{ (failed() ? 'judging.unavailable' : loading() ? 'tasks.loading' :
+          runs().length ? 'judging.noMatches' : 'judging.empty') | translate }}</h2>
+      </div>
+    }
+  </div>
+  @if (filtered().length) {
+    <wcs-pager [total]="filtered().length" [size]="size()" [page]="current()" (pageChange)="page.set($event)" />
+  }
+</section>
+
+@if (focused(); as run) {
+  <aside class="panel judge-detail" [attr.aria-label]="'judging.details' | translate">
+    <header class="detail-heading">
+      <div>
+        <small>{{ run.website }}@if (run.harness) { · {{ run.harness }} }</small>
+        <h2>{{ title(run) }}</h2>
+        <span class="badge" [attr.data-tone]="tone(run.state)">{{ view.state(run.state) }}</span>
+      </div>
+      <div class="judging-actions">
+        <a mat-icon-button [routerLink]="['/tasks/workflows/runs', run.id]" [queryParams]="{ directory }"
+          [attr.aria-label]="'judging.openWorkflow' | translate" [matTooltip]="'judging.openWorkflow' | translate">
+          <mat-icon>account_tree</mat-icon>
+        </a>
+        <button mat-icon-button [disabled]="deleting()" (click)="openRun(null)"
+          [attr.aria-label]="'common.close' | translate"><mat-icon>close</mat-icon></button>
+      </div>
+    </header>
+    <div class="group-toolbar">
+      <mat-checkbox [checked]="allSelected()" [indeterminate]="selected().size > 0 && !allSelected()"
+        [disabled]="!canDelete() || deleting() || !groups().length" (change)="selectAll($event.checked)">
+        {{ (selected().size ? 'judging.selectedGroups' : 'judging.selectAllGroups') | translate: { count: selected().size } }}
+      </mat-checkbox>
+      <button mat-stroked-button class="delete-groups" [disabled]="!selected().size || !canDelete() || deleting()"
+        (click)="deleteSelected(confirmDeletion)">
+        <mat-icon>delete</mat-icon>{{ 'judging.deleteGroups' | translate }}
+      </button>
+    </div>
+    @if (groups().length && !canDelete()) {
+      <small class="legacy-removal">{{ 'judging.legacyRemoval' | translate }}</small>
+    }
+    @if (deleting() || (groupsLoading() && !groups().length)) { <mat-progress-bar mode="indeterminate" /> }
+    <div class="group-list" wcsViewport [rowHeight]="72" [columnWidth]="10000" [gap]="0"
+      (capacityChange)="groupSize.set($event)">
+      @for (group of visibleGroups(); track group.role) {
+        <article class="group-row" [class.selected-row]="selected().has(group.role)">
+          <mat-checkbox [checked]="selected().has(group.role)" [disabled]="!canDelete() || deleting()"
+            [aria-label]="'judging.selectGroup' | translate: { group: group.role }"
+            (change)="select([group.role], $event.checked)" />
+          <div class="group-name">
+            <strong>{{ group.role }}</strong>
+            @if (group.publication) { <small [title]="group.publication">{{ group.publication }}</small> }
+          </div>
+          <div class="group-status">
+            <span class="badge" [attr.data-tone]="tone(group.state)">{{ group.removing ?
+              ('judging.removingGroup' | translate) : view.state(group.state) }}</span>
+            @if (group.progress; as progress) {
+              <mat-progress-bar mode="determinate" [value]="100 * progress.completed / (progress.total || 1)"
+                [attr.aria-label]="'judging.testProgress' | translate: progress" />
+              <small>{{ progress.completed }} / {{ progress.total }}</small>
+            }
+          </div>
+          <div class="group-score" [matTooltip]="(group.provisional ? 'judging.provisionalScore' : 'judging.score') | translate">
+            @if (group.score?.score !== null && group.score; as score) {
+              <strong>{{ score.score | percent: '1.0-1' }}</strong>
+              <small>@if (group.provisional) { {{ 'judging.provisional' | translate }} · }{{ score.perfect }}/{{ score.total }}</small>
+            } @else { <span>—</span> }
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-card">
+          <mat-icon>{{ groupsFailed() ? 'warning' : 'list_alt' }}</mat-icon>
+          <strong>{{ (groupsFailed() ? 'judging.groupsUnavailable' : groupsLoading() ? 'tasks.loading' :
+             'judging.noGroups') | translate }}</strong>
+        </div>
+      }
+    </div>
+    @if (groupsFailed() && groups().length) { <small role="status">{{ 'judging.groupsUnavailable' | translate }}</small> }
+    @if (groups().length) {
+      <wcs-pager [total]="groups().length" [size]="groupSize()" [page]="groupIndex()"
+        (pageChange)="groupPage.set($event)" />
+    }
+  </aside>
+}
+</div>
+
+<ng-template #confirmDeletion let-count>
+  <h2 mat-dialog-title>{{ 'judging.deleteGroups' | translate }}</h2>
+  <mat-dialog-content>{{ 'judging.confirmDeleteGroups' | translate: { count } }}</mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>{{ 'common.cancel' | translate }}</button>
+    <button mat-flat-button class="delete-groups" [mat-dialog-close]="true">
+      <mat-icon>delete</mat-icon>{{ 'judging.deleteGroups' | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #wizard let-dialog="dialogRef">
+  <h2 mat-dialog-title>{{ 'judging.new' | translate }}</h2>
+  <mat-dialog-content>
+    @if (loadingOptions()) {
+      <mat-progress-bar mode="indeterminate" />
+    } @else if (step() === 0) {
+      <div class="judging-inputs">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'judging.runnerImage' | translate }}</mat-label>
+          <mat-select [value]="runner()" (selectionChange)="selectRunner($event.value)">
+            @for (item of runners(); track item.value) {
+              <mat-option [value]="item" [title]="item.value">{{ item.label }}</mat-option>
+            } @empty {
+              <mat-option disabled>{{ 'judging.noRunnerImages' | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'fields.execution_model' | translate }}</mat-label>
+          <mat-select [value]="model()" (selectionChange)="model.set($event.value)" [disabled]="!runner()">
+            <mat-option value="">{{ 'judging.automatic' | translate }}</mat-option>
+            @for (item of models(); track item.value) {
+              <mat-option [value]="item.value">{{ item.label }} · {{ item.provider }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      @if (runner()) {
+        <div class="judging-pickers">
+          <section class="judging-picker" aria-labelledby="judge-publications-title">
+            <header>
+              <h3 id="judge-publications-title">{{ 'judging.publications' | translate }}</h3>
+              <span>{{ selectedPackages().length }}</span>
+            </header>
+            @if (loadingPublications()) {
+              <mat-progress-bar mode="indeterminate" />
+            } @else if (publications().length) {
+              <div class="judging-choices">
+                @for (group of publications(); track group.experiment) {
+                  <div class="judging-choice-group">
+                    @for (version of group.versions; track version.package) {
+                      <mat-checkbox class="judging-choice publication-choice"
+                        [checked]="chosenPackages().includes(version.package)"
+                        (change)="selectPublication(version, $event.checked)">
+                        <strong [title]="version.experiment">{{ version.experiment }}</strong>
+                        <small>{{ version.published_at | date: 'yyyy-MM-dd HH:mm:ss' }}
+                          @if ($first && group.versions.length > 1) { · {{ 'judging.latest' | translate }} }
+                        </small>
+                      </mat-checkbox>
+                    }
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="judging-picker-empty">{{ 'judging.noPublications' | translate }}</p>
+            }
+          </section>
+          <section class="judging-picker" aria-labelledby="judge-images-title">
+            <header>
+              <h3 id="judge-images-title">{{ 'judging.images' | translate }}</h3>
+              <span>{{ chosen().length }} / {{ compatible().length }}</span>
+            </header>
+            @if (compatible().length) {
+              <mat-checkbox class="judging-select-all" [checked]="chosen().length === compatible().length"
+                [indeterminate]="chosen().length > 0 && chosen().length < compatible().length"
+                (change)="chosen.set($event.checked ? imageValues() : [])">
+                {{ 'judging.selectAllImages' | translate }}
+              </mat-checkbox>
+              <div class="judging-choices">
+                @for (image of compatible(); track image.value) {
+                  <mat-checkbox class="judging-choice image-choice" [checked]="chosen().includes(image.value)"
+                    (change)="selectImage(image, $event.checked)">
+                    @if (image.model) {
+                      <strong [title]="image.value">{{ image.model }}@if (image.harness) { · {{ image.harness }} }</strong>
+                      <small [title]="image.value">{{ image.label }}</small>
+                    } @else {
+                      <strong [title]="image.value">{{ image.label }}</strong>
+                    }
+                  </mat-checkbox>
+                }
+              </div>
+            } @else {
+              <p class="judging-picker-empty">{{ 'judging.noImages' | translate }}</p>
+            }
+            @if (runner()?.reference) {
+              <mat-checkbox class="judging-reference" [checked]="reference()" (change)="reference.set($event.checked)">
+                {{ 'judging.includeReference' | translate }}
+              </mat-checkbox>
+            }
+          </section>
+        </div>
+      }
+    } @else {
+      <div class="judging-review">
+        <strong>{{ runner()?.label }} · {{ model() || ('judging.automatic' | translate) }}</strong>
+        <details>
+          <summary>{{ 'judging.packageCount' | translate: { count: selectedPackages().length } }}</summary>
+          <ul>
+            @for (version of selectedPackages(); track version.package) {
+              <li>{{ version.experiment }} · {{ version.published_at | date: 'yyyy-MM-dd HH:mm:ss' }}</li>
+            }
+          </ul>
+        </details>
+        <ul>
+          @for (image of targets(); track image.value) {
+            <li>{{ image.label }}</li>
+          }
+          @if (reference()) { <li>{{ 'judging.reference' | translate }}</li> }
+        </ul>
+        <span>{{ 'judging.batchCapacity' | translate: {
+          total: selectedPackages().length * (targets().length + (reference() ? 1 : 0)), groups: selectedPackages().length
+        } }}</span>
+        @if (submitting()) { <mat-progress-bar mode="indeterminate" /> }
+      </div>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button [mat-dialog-close]="false" [disabled]="submitting()">{{ 'common.cancel' | translate }}</button>
+    @if (step() === 0) {
+      <button mat-flat-button (click)="step.set(1)"
+        [disabled]="!selectedPackages().length || !(targets().length || reference())">
+        {{ 'common.next' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </button>
+    } @else {
+      <button mat-button (click)="step.set(0)" [disabled]="submitting()">{{ 'common.back' | translate }}</button>
+      <button mat-flat-button (click)="submit(dialog)" [disabled]="submitting()">
+        <mat-icon>play_arrow</mat-icon>{{ 'judging.submit' | translate }}
+      </button>
+    }
+  </mat-dialog-actions>
+</ng-template>

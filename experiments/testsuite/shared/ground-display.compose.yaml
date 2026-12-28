@@ -1,0 +1,4 @@
+services:
+  ground:
+    environment:
+      DISPLAY: vnc:0

@@ -1,0 +1,112 @@
+[
+  {
+    "path": "/oauth/*",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "Doorkeeper registers these routes unconditionally, but the deployment keeps rest_api_enabled=0: config/initializers/30-redmine.rb denies both authenticators, so /oauth/applications returns 403 and no OAuth application exists. The Applications menu, the /my/account authorized-applications link and the API-key sidebar are hidden by Setting.rest_api_enabled?."
+  },
+  {
+    "path": "/webhooks",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "WebhooksController#check_enabled renders 403 while Webhook.enabled? is false; webhooks_enabled defaults to 0 and the deployment does not enable it. The /my/account link is hidden by the same native switch."
+  },
+  {
+    "path": "/webhooks/*",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "new/create/edit/update/destroy of the same WebhooksController pass through check_enabled, so every action is 403 with webhooks_enabled=0."
+  },
+  {
+    "path": "/sys/projects",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "SysController#check_enabled requires Setting.sys_api_enabled and a matching key; sys_api_enabled is 0 and sys_api_key is empty in the deployment. No front-end entry exists."
+  },
+  {
+    "path": "/sys/projects/:id/repository",
+    "methods": ["POST", "HEAD", "OPTIONS"],
+    "reason": "The only registered method is SysController#create_project_repository behind the same sys API gate; sys_api_enabled=0 in the deployment."
+  },
+  {
+    "path": "/sys/fetch_changesets",
+    "methods": ["GET", "POST", "HEAD", "OPTIONS"],
+    "reason": "Same SysController#check_enabled gate; sys_api_enabled=0 in the deployment. No front-end entry exists."
+  },
+  {
+    "path": "/mail_handler",
+    "methods": ["GET", "POST", "HEAD", "OPTIONS"],
+    "reason": "MailHandlerController#check_credential requires Setting.mail_handler_api_enabled and a matching key; both are at their defaults (0/empty), and incoming mail is outside the experiment."
+  },
+  {
+    "path": "/account/twofa*",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "The deployment keeps twofa=0. AccountController rejects the two-factor actions when the setting is off, and the entry points are hidden by Setting.twofa?."
+  },
+  {
+    "path": "/my/twofa*",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "TwofaController and TwofaBackupCodesController activation, deactivation and backup-code actions are unreachable with twofa=0, and the UI entry points are hidden by Setting.twofa?."
+  },
+  {
+    "path": "/users/:user_id/twofa/deactivate",
+    "methods": ["POST", "HEAD", "OPTIONS"],
+    "reason": "Administrator action that deactivates a user's two-factor authentication; it is gated by twofa=0 and hidden in users/_form.html.erb by Setting.twofa?."
+  },
+  {
+    "path": "/account/activate",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "self_registration stays at '2' (e-mail confirmation by an administrator); a register token is only created in mode '1', so this action only redirects home. Registration itself (/account/register) is retained."
+  },
+  {
+    "path": "/account/activation_email",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "activation_email requires session[:registered_user_id] and Setting.self_registration=='1'; mode '2' never creates that session and has no UI entry."
+  },
+  {
+    "path": "/cable",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "The runtime inventory contains a /cable entry without a verb or controller/action. config/application.rb only requires action_cable/engine; the source has no app/channels or config/cable.yml and no ActionCable mount, so there is no business message behaviour. The path is excluded as a framework remnant (the exporter assigns all methods to verb-less entries)."
+  },
+  {
+    "path": "/up",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "Rails health#show route used as a liveness probe, not a business operation."
+  },
+  {
+    "path": "/robots.:format",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "welcome#robots only renders a robots.txt body based on login_required and project visibility; it is not a business operation."
+  },
+  {
+    "path": "/settings/plugin/:id",
+    "methods": ["GET", "POST", "HEAD", "OPTIONS"],
+    "reason": "SettingsController#plugin renders 404 for an unknown plugin; plugins/ contains only a README, so the deployment has zero plugins and every /settings/plugin/:id request is a 404."
+  },
+  {
+    "path": "/users/:user_id/memberships",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "resources :memberships registers index, but PrincipalMembershipsController only implements new/create/edit/update/destroy. Only GET is removed; POST create is retained."
+  },
+  {
+    "path": "/users/:user_id/memberships/:id",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "The same resources declaration registers show, which PrincipalMembershipsController does not implement. PATCH/PUT update and DELETE destroy are retained."
+  },
+  {
+    "path": "/groups/:group_id/memberships",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "Group memberships map to the same PrincipalMembershipsController, which has no index. Only GET is removed; POST create is retained."
+  },
+  {
+    "path": "/groups/:group_id/memberships/:id",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "The same controller has no show action; PATCH/PUT and DELETE are retained."
+  },
+  {
+    "path": "/custom_fields/:custom_field_id/enumerations/:id",
+    "methods": ["PATCH", "PUT", "HEAD", "OPTIONS"],
+    "reason": "resources :enumerations registers update, but CustomFieldEnumerationsController only implements index/create/update_each/destroy. The collection PUT /custom_fields/:custom_field_id/enumerations (update_each) and DELETE are retained."
+  },
+  {
+    "path": "/auth_sources/:id",
+    "methods": ["GET", "HEAD", "OPTIONS"],
+    "reason": "resources :auth_sources registers show, but AuthSourcesController only implements index/new/create/edit/update/test_connection/destroy. PATCH/PUT/DELETE and the LDAP configuration endpoints are retained."
+  }
+]

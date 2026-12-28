@@ -1,0 +1,7 @@
+# Optional trusted generation/evaluation access for direct database assertions.
+services:
+  database:
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+        gw_priority: 1

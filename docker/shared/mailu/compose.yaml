@@ -1,0 +1,138 @@
+x-mailu-environment: &mailu-environment
+  TZ: UTC
+  DOMAIN: mail.test
+  HOSTNAMES: mail.test
+  POSTMASTER: postmaster
+  SECRET_KEY: example-mailu-secret-for-isolated-experiments
+  TLS_FLAVOR: notls
+  PORTS: "25,80,110,143,587,4190"
+  ADMIN: "true"
+  WEB_ADMIN: /admin
+  WEB_WEBMAIL: /webmail
+  WEB_API: /api
+  WEBROOT_REDIRECT: /admin
+  WEBMAIL: none
+  WEBDAV: none
+  ANTIVIRUS: none
+  SCAN_MACROS: "false"
+  FULL_TEXT_SEARCH: "off"
+  DISABLE_STATISTICS: "true"
+  HACKER_ENABLED: "true"
+  HACKER_DISABLE_SCANNING: "true"
+  DEFAULT_QUOTA: "0"
+  MESSAGE_SIZE_LIMIT: "0"
+  AUTH_RATELIMIT_EXEMPTION: "0.0.0.0/0,::/0"
+  REJECT_UNLISTED_RECIPIENT: "yes"
+  FRONT_ADDRESS: mail
+  SUBNET: "{{ ref:mail#/networks/private/ipam/config/0/subnet }}"
+  NO_PROXY: localhost,127.0.0.1,.test,mail,admin,imap,smtp,redis,resolver
+  no_proxy: localhost,127.0.0.1,.test,mail,admin,imap,smtp,redis,resolver
+
+x-mailu-worker-environment: &mailu-worker-environment
+  <<: *mailu-environment
+  CPU_COUNT: "1"
+
+x-backend: &backend
+  environment: *mailu-environment
+  dns:
+    - "{{ ref:mail#/services/resolver/networks/private/ipv4_address }}"
+
+services:
+  mail:
+    image: wcs/mailu-front:0.1.1
+    environment: *mailu-worker-environment
+    volumes:
+      - type: tmpfs
+        target: /certs
+      - type: tmpfs
+        target: /overrides
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+  resolver:
+    image: wcs/mailu-resolver:0.1.0
+    environment:
+      <<: *mailu-environment
+      LOCAL_DNS: "true"
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD-SHELL, "dig @127.0.0.1 mail.test A +short | grep -qE '^[0-9]+([.][0-9]+){3}$$'"]
+      interval: 10s
+      start_period: 10s
+      start_interval: 2s
+      retries: 30
+  redis:
+    <<: *backend
+    image: redis:7-alpine
+    volumes:
+      - redis:/data
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+  admin:
+    <<: *backend
+    image: wcs/mailu-admin:0.1.0
+    environment:
+      <<: *mailu-environment
+      LOCAL_DNS: "true"
+      INITIAL_ADMIN_ACCOUNT: admin
+      INITIAL_ADMIN_DOMAIN: mail.test
+      INITIAL_ADMIN_PW: example-mailu-admin-password
+      INITIAL_ADMIN_MODE: ifmissing
+    volumes:
+      - admin:/data
+      - dkim:/dkim
+    healthcheck:
+      start_period: 30s
+      start_interval: 2s
+    depends_on:
+      resolver:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+  imap:
+    <<: *backend
+    image: wcs/mailu-imap:0.1.0
+    environment: *mailu-worker-environment
+    volumes:
+      - messages:/mail
+    healthcheck:
+      start_period: 30s
+      start_interval: 2s
+    depends_on:
+      admin:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+  smtp:
+    <<: *backend
+    image: wcs/mailu-smtp:0.1.0
+    volumes:
+      - queue:/queue
+    depends_on:
+      admin:
+        condition: service_healthy
+      imap:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+networks:
+  private:
+    name: "{{ auto }}"
+    ipam:
+      config:
+        - subnet: "{{ auto }}"
+          gateway: "{{ auto }}"
+volumes:
+  redis: {}
+  admin: {}
+  dkim: {}
+  messages: {}
+  queue: {}

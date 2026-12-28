@@ -1,0 +1,212 @@
+<header class="page-title">
+  <div>
+    <a class="back-link" routerLink="/tasks"
+      ><mat-icon>arrow_back</mat-icon>{{ 'nav.tasks' | translate }}</a
+    >
+    <h1>{{ task()?.title || ('nav.tasks' | translate) }}</h1>
+  </div>
+  @if (task()?.kind === 'inference') {
+    <a mat-flat-button routerLink="/tasks/inference" [queryParams]="{ directory }"
+      ><mat-icon>view_list</mat-icon>{{ 'inference.link' | translate }}</a
+    >
+  } @else if (task()?.kind === 'judge') {
+    <a mat-flat-button routerLink="/tasks/judging" [queryParams]="{ directory }"
+      ><mat-icon>fact_check</mat-icon>{{ 'judging.title' | translate }}</a
+    >
+  } @else if (task()) {
+    <a mat-flat-button routerLink="/tasks/workflows/new" [queryParams]="{ directory }"
+      ><mat-icon>play_arrow</mat-icon>{{ 'workflows.run' | translate }}</a
+    >
+  }
+</header>
+<nav class="tabs">
+  <button mat-button [class.selected]="tab() === 'experiments'" (click)="tab.set('experiments')">
+    {{ 'tasks.experiments' | translate }}
+  </button>
+  <a mat-button routerLink="/tasks/workflows" [queryParams]="{ directory }">{{
+    'workflows.runs' | translate
+  }}</a>
+  <button mat-button [class.selected]="tab() === 'files'" (click)="tab.set('files')">
+    {{ 'files.title' | translate }}
+  </button>
+  <span class="spacer"></span
+  ><button mat-icon-button [attr.aria-label]="'common.refresh' | translate" (click)="refresh()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</nav>
+@if (error()) {
+  <section class="empty-card">
+    <mat-icon>warning</mat-icon>
+    <h2>{{ 'tasks.unavailable' | translate }}</h2>
+    <button mat-button (click)="refresh()">{{ 'common.refresh' | translate }}</button>
+  </section>
+} @else if (!task()) {
+  <div class="skeleton-panel">{{ 'tasks.loading' | translate }}</div>
+} @else if (tab() === 'files') {
+  <section class="panel task-files"><wcs-files [directory]="directory" [containers]="false" /></section>
+} @else {
+  <section class="panel task-associations">
+    <div class="section-heading">
+      <h2>{{ (binding() ? 'tasks.selectExperiment' : 'tasks.experiments') | translate }}</h2>
+      <span class="spacer"></span>
+      @if (!binding()) {
+        <button mat-stroked-button [disabled]="!!pending()" (click)="beginBinding()">
+          <mat-icon>link</mat-icon>{{ 'tasks.bind' | translate }}
+        </button>
+        <a mat-button routerLink="/experiments/new" [queryParams]="{ task_directory: directory }"
+          ><mat-icon>add</mat-icon>{{ 'experiments.create' | translate }}</a
+        >
+        @if (experimentCount()) {
+          <button mat-button [disabled]="!!pending()" (click)="manageExperiments('stop')">
+            <mat-icon>stop</mat-icon>{{
+              (pending() === 'stop' ? 'tasks.stoppingExperiments' : 'tasks.stopExperiments') | translate
+            }}
+          </button>
+          <button mat-button class="task-destroy-button" [disabled]="!!pending()" (click)="confirmDestroy(destroyDialog)">
+            <mat-icon>delete_forever</mat-icon>{{
+              (pending() === 'destroy' ? 'tasks.destroyingExperiments' : 'tasks.destroyExperiments') | translate
+            }}
+          </button>
+        }
+      }
+    </div>
+    <div class="task-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic"
+        ><mat-label>{{ 'experiments.search' | translate }}</mat-label
+        ><input matInput [(ngModel)]="query" (ngModelChange)="page = 0"
+      /></mat-form-field>
+      @if (binding()) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"
+          ><mat-label>{{ 'tasks.role' | translate }}</mat-label
+          ><input matInput [(ngModel)]="role" required
+        /></mat-form-field>
+      }
+    </div>
+    @if (binding() && task().experiments[role.trim()]) {
+      <p class="task-binding-notice">{{ 'tasks.replace' | translate }}</p>
+    }
+    <div
+      class="task-experiment-grid"
+      wcsViewport
+      #grid="wcsViewport"
+      [rowHeight]="158"
+      [columnWidth]="270"
+      (capacityChange)="size.set($event)"
+      [style.grid-template-columns]="'repeat(' + grid.columns() + ',minmax(0,1fr))'"
+    >
+      @for (item of paged(); track item.directory + ':' + item.role) {
+        <article
+          class="task-experiment-card"
+          [class.selected]="binding() && selected === item.directory"
+        >
+          <div class="section-heading">
+            <b>{{ item.role || view.purpose(item.experiment?.purpose) }}</b
+            ><span class="spacer"></span>
+            <span
+              class="badge"
+              [attr.data-tone]="
+                tone(itemState(item))
+              "
+              >{{
+                state(itemState(item))
+              }}</span
+            >
+          </div>
+          <h3>
+            {{
+              item.experiment
+                ? view.title(item.experiment)
+                : ((!inventory() ? 'tasks.loading' : 'tasks.unavailableExperiment') | translate)
+            }}
+          </h3>
+          <p>
+            {{
+              item.experiment
+                ? view.subtitle(item.experiment)
+                : ((!inventory() ? 'tasks.loadingExperiments' : 'tasks.keptAssociation') | translate)
+            }}
+          </p>
+          <div class="row">
+            @if (binding()) {
+              <button mat-button (click)="choose(item)">
+                <mat-icon>{{
+                  selected === item.directory ? 'check_circle' : 'radio_button_unchecked'
+                }}</mat-icon
+                >{{ 'parameters.select' | translate }}
+              </button>
+            } @else {
+              <a
+                mat-button
+                routerLink="/experiments/detail"
+                [queryParams]="{ directory: item.directory }"
+                >{{ 'tasks.manageExperiment' | translate
+                }}<mat-icon iconPositionEnd>arrow_forward</mat-icon></a
+              >
+            }
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-card span-all">
+          <mat-icon>science</mat-icon>
+          <h3>
+            {{
+              (binding() ? 'tasks.noExisting' : query ? 'tasks.noMatches' : 'tasks.noExperiments')
+                | translate
+            }}
+          </h3>
+          @if (!binding() && !query) {
+            <button mat-button (click)="beginBinding()">{{ 'tasks.bind' | translate }}</button>
+          }
+        </div>
+      }
+    </div>
+    <wcs-pager
+      [total]="items().length"
+      [size]="size()"
+      [page]="currentPage"
+      (pageChange)="page = $event"
+    />
+    @if (binding()) {
+      <div class="wizard-footer">
+        <button mat-button [disabled]="!!pending()" (click)="cancelBinding()">
+          {{ 'common.cancel' | translate }}</button
+        ><span class="spacer"></span
+        ><button
+          mat-flat-button
+          [disabled]="!!pending() || !selected || !role.trim()"
+          (click)="bind()"
+        >
+          <mat-icon>link</mat-icon>{{ 'tasks.confirmBind' | translate }}
+        </button>
+      </div>
+    }
+    @if (batchSummary(); as summary) {
+      <p class="task-binding-notice" role="status">
+        {{ summary.key | translate: summary.data }}
+        @if (summary.data.skipped) {
+          {{ 'tasks.skippedReleasedExperiments' | translate: summary.data }}
+        }
+      </p>
+    }
+    <wcs-result [value]="result()?.exit_code ? result() : null" />
+  </section>
+  <div class="task-location">
+    <button mat-button (click)="showLocation = !showLocation">
+      <mat-icon>folder_open</mat-icon>{{ 'tasks.location' | translate }}
+    </button>
+    @if (showLocation) {
+      <code>{{ directory }}</code>
+    }
+  </div>
+}
+
+<ng-template #destroyDialog>
+  <h2 mat-dialog-title>{{ 'tasks.destroyExperiments' | translate }}</h2>
+  <mat-dialog-content>
+    {{ 'tasks.destroyConfirmation' | translate: { count: experimentCount() } }}
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button [mat-dialog-close]="false">{{ 'common.cancel' | translate }}</button>
+    <button mat-flat-button [mat-dialog-close]="true">{{ 'tasks.confirmDestroy' | translate }}</button>
+  </mat-dialog-actions>
+</ng-template>

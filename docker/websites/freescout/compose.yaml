@@ -1,0 +1,73 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-freescout:0.1.0
+    init: true
+    environment:
+      WCS_WEBSITE_ID: freescout
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: http://website.test
+      APP_KEY: 'base64:ZXhhbXBsZS1mcmVlc2NvdXQtb25seS1rZXktMDAwMTE='
+      APP_TIMEZONE: UTC
+      APP_LOG: daily
+      APP_LOG_LEVEL: error
+      APP_DISABLE_UPDATING: 'true'
+      APP_SHOW_MODULES: 'false'
+      APP_SHOW_TRANSLATION_SEND: 'false'
+      APP_SHOW_MAILBOX_OAUTH: 'false'
+      APP_SHOW_WEB_CRON: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: database
+      DB_PORT: '5432'
+      DB_DATABASE: website
+      DB_USERNAME: website
+      DB_PASSWORD: website
+      CACHE_DRIVER: file
+      SESSION_DRIVER: file
+      QUEUE_DRIVER: database
+      MAIL_DRIVER: smtp
+      MAIL_HOST: mail.test
+      MAIL_PORT: '25'
+      MAIL_ENCRYPTION: ''
+      MAIL_FROM_ADDRESS: noreply@mail.test
+      MAIL_FROM_NAME: FreeScout
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      # TrustHosts rejects a bare 127.0.0.1 host, so probe with the public host.
+      test: [CMD-SHELL, "curl -fsS -H 'Host: website.test' http://127.0.0.1/login"]
+      interval: 5s
+      retries: 30
+    volumes:
+      - storage:/var/www/html/storage
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: website
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, website]
+      interval: 2s
+      retries: 60
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto:28 }}'
+          gateway: '{{ auto }}'
+volumes:
+  database: {}
+  storage: {}

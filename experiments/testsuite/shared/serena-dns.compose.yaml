@@ -1,0 +1,4 @@
+services:
+  coredns:
+    environment:
+      SERENA_IPV4: "{{ ref:analysis#/services/serena/networks/hub/ipv4_address }}"

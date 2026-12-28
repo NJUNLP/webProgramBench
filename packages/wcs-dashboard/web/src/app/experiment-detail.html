@@ -1,0 +1,354 @@
+<header class="page-title">
+  <div>
+    <a class="back-link" routerLink="/experiments"
+      ><mat-icon>arrow_back</mat-icon>{{ 'nav.experiments' | translate }}</a
+    >
+    <h1>
+      {{ view.title(info()) }}
+      <span class="badge" [attr.data-tone]="tone(environment())">{{ state(environment()) }}</span>
+    </h1>
+    <p class="subtitle">{{ view.subtitle(info()) }}</p>
+  </div>
+  <div class="row">
+    @if (status() && environment() !== 'released') {
+      @if (['prepared', 'stopped', 'unknown'].includes(environment())) {
+        <wcs-action
+          [label]="'experiments.start' | translate"
+          [argv]="['up', directory]"
+          (completed)="refresh()"
+        />
+      }
+    }
+    <a mat-flat-button routerLink="/experiments/workflows" [queryParams]="{ directory: directory }"
+      ><mat-icon>account_tree</mat-icon>{{ 'nav.workflows' | translate }}</a
+    >
+    @for (d of displays(); track d.url) {
+      <button mat-stroked-button [disabled]="openingDesktop()" (click)="openDesktop(d)"
+        ><mat-icon>web</mat-icon>{{ (openingDesktop() ? 'experiments.openingDesktop' : 'experiments.openDesktop') | translate }}</button
+      >
+    }
+  </div>
+</header>
+<nav class="tabs">
+  @for (t of ['experiments.overview', 'experiments.files', 'experiments.results', 'experiments.maintenance']; track t) {
+    <button mat-button [class.selected]="tab() === t" (click)="setTab(t)">
+      {{ t | translate }}
+    </button>
+  }
+</nav>
+@if (tab() === 'experiments.overview') {
+  <div class="experiment-overview">
+    <section class="panel environment-panel">
+      <div class="section-heading">
+        <h2>{{ 'experiments.services' | translate }}</h2>
+        <div class="row">
+          @if (['running', 'partial', 'unhealthy'].includes(environment())) {
+            <wcs-action
+              [label]="'experiments.stop' | translate"
+              [argv]="['stop', directory]"
+              (completed)="refresh()"
+            />
+          }
+          <button
+            mat-icon-button
+            [attr.aria-label]="'experiments.refresh' | translate"
+            (click)="refresh()"
+          >
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </div>
+      </div>
+      @if (status()?.exit_code) {
+        <wcs-result [value]="status()" />
+      } @else if (selectedProject(); as p) {
+        <div class="project-heading">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>{{ 'experiments.component' | translate }}</mat-label
+            ><mat-select [ngModel]="p.group" (ngModelChange)="group = $event; servicePage = 0">
+              @for (project of projects(); track project.group) {
+                <mat-option [value]="project.group"
+                  >{{ groupName(project.group) }} · {{ state(componentState(project)) }}</mat-option
+                >
+              }
+            </mat-select></mat-form-field
+          ><span class="badge component-status" [attr.data-tone]="tone(componentState(p))">{{
+            state(componentState(p))
+          }}</span
+          ><small>{{
+            'experiments.runningServices'
+              | translate: { running: runningCount(p), total: p.services.length }
+          }}</small>
+        </div>
+        <div
+          class="service-grid"
+          wcsViewport
+          #serviceGrid="wcsViewport"
+          [rowHeight]="62"
+          [columnWidth]="230"
+          [gap]="10"
+          (capacityChange)="serviceSize.set($event)"
+          [style.grid-template-columns]="'repeat(' + serviceGrid.columns() + ',minmax(0,1fr))'"
+        >
+          @for (s of pagedServices(); track s.service) {
+            <div class="service-item">
+              <mat-icon>{{ p.group === 'mail' ? 'mail' : 'dns' }}</mat-icon><b [title]="s.service">{{
+                serviceName(s.service)
+              }}</b
+              ><span
+                class="badge"
+                [attr.data-tone]="
+                  tone(
+                    !s.container_id ? 'prepared' : s.health === 'unhealthy' ? 'unhealthy' : s.completed ? 'COMPLETED' : s.state
+                  )
+                "
+                >{{
+                  state(
+                    !s.container_id ? 'prepared' : s.health === 'unhealthy' ? 'unhealthy' : s.completed ? 'COMPLETED' : s.state
+                  )
+                }}</span
+              >
+            </div>
+          }
+        </div>
+        <wcs-pager
+          [total]="projectServices().length"
+          [size]="serviceSize()"
+          [page]="currentServicePage"
+          (pageChange)="servicePage = $event"
+        />
+      }
+    </section>
+    <section class="panel configuration-panel">
+      <div class="section-heading">
+        <h2 class="configuration-title">{{ 'experiments.configuration' | translate }}</h2>
+        <button
+          mat-button
+          class="configuration-toggle"
+          [attr.aria-expanded]="configExpanded"
+          (click)="configExpanded = !configExpanded"
+        >
+          <mat-icon>settings</mat-icon>{{ 'experiments.configuration' | translate }}
+        </button>
+        <a mat-button routerLink="/experiments/new" [queryParams]="{ copy: directory }">{{
+          'experiments.editConfiguration' | translate
+        }}</a>
+      </div>
+      <div class="configuration-body" [class.expanded]="configExpanded">
+        <dl class="review-list">
+          <dt>{{ 'experiments.analysisModel' | translate }}</dt>
+          <dd>
+            @if (models().length) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{ 'experiments.inspectModels' | translate }}</mat-label
+                ><mat-select [ngModel]="model()?.value" (ngModelChange)="selectedModel = $event">
+                  @for (m of models(); track m.value) {
+                    <mat-option [value]="m.value">{{ m.provider }} / {{ m.label }}</mat-option>
+                  }
+                </mat-select></mat-form-field
+              >
+            } @else {
+              <span class="muted">{{ 'common.notYetConfigured' | translate }}</span>
+            }
+          </dd>
+        </dl>
+        <div class="configuration-actions">
+          <a mat-button routerLink="/experiments/workflows" [queryParams]="{ directory: directory }"
+            >{{ 'experiments.viewRuns' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon></a
+          ><button mat-button (click)="showLocation = !showLocation">
+            {{ 'experiments.fileLocation' | translate }}
+          </button>
+        </div>
+        @if (showLocation) {
+          <mat-form-field appearance="outline" class="wide" subscriptSizing="dynamic"
+            ><mat-label>{{ 'experiments.fileLocation' | translate }}</mat-label
+            ><input matInput readonly [value]="directory" [title]="directory"
+          /></mat-form-field>
+        }
+      </div>
+    </section>
+  </div>
+}
+@if (filesOpened) {
+  <section class="panel files-panel" [class.inactive]="tab() !== 'experiments.files'">
+    <wcs-files [directory]="directory" [active]="tab() === 'experiments.files'" />
+  </section>
+}
+@if (tab() === 'experiments.maintenance') {
+  <section class="panel maintenance-panel">
+    <div class="maintenance-toolbar">
+      @if (tool !== 'cleanup') {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic"
+          ><mat-label>{{ 'experiments.service' | translate }}</mat-label
+          ><mat-select [(ngModel)]="service">
+            @for (s of services(); track s.value) {
+              <mat-option [value]="s.value">{{ s.label }}</mat-option>
+            }
+          </mat-select></mat-form-field
+        >
+      }
+      <nav class="operation-tabs" [attr.aria-label]="'experiments.maintenance' | translate">
+        @for (
+          item of [
+            { key: 'exec', label: 'experiments.exec' },
+            { key: 'copy', label: 'experiments.copyFiles' },
+            { key: 'cleanup', label: 'experiments.cleanup' },
+          ];
+          track item.key
+        ) {
+          <button mat-button [class.selected]="tool === item.key" (click)="tool = item.key">
+            {{ item.label | translate }}
+          </button>
+        }
+      </nav>
+    </div>
+    <div class="maintenance-body">
+      @if (tool === 'exec') {
+        <div class="section-heading">
+          <h2>{{ 'experiments.exec' | translate }}</h2>
+          <mat-checkbox [(ngModel)]="shell">{{ 'experiments.shell' | translate }}</mat-checkbox>
+        </div>
+        @if (shell) {
+          <mat-form-field appearance="outline" class="wide command-field" subscriptSizing="dynamic"
+            ><mat-label>{{ 'experiments.command' | translate }}</mat-label
+            ><textarea
+              matInput
+              rows="5"
+              [(ngModel)]="command"
+              [placeholder]="'experiments.commandHint' | translate"
+            ></textarea>
+          </mat-form-field>
+        } @else {
+          <div
+            class="arguments-grid"
+            wcsViewport
+            #argumentGrid="wcsViewport"
+            [rowHeight]="70"
+            [columnWidth]="220"
+            (capacityChange)="argumentSize.set($event)"
+            [style.grid-template-columns]="'repeat(' + argumentGrid.columns() + ',minmax(0,1fr))'"
+          >
+            @for (arg of pagedArguments(); track arg.index) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{
+                  arg.index === 0
+                    ? ('experiments.program' | translate)
+                    : ('experiments.argument' | translate: { index: arg.index })
+                }}</mat-label
+                ><input matInput [(ngModel)]="argv[arg.index]"
+              /></mat-form-field>
+            }
+          </div>
+          <div class="arguments-footer">
+            <button mat-button (click)="addArgument()">
+              {{ 'experiments.addArgument' | translate }}</button
+            ><wcs-pager
+              [total]="argv.length"
+              [size]="argumentSize()"
+              [page]="currentArgumentPage"
+              (pageChange)="argumentPage = $event"
+            />
+          </div>
+        }
+        <div class="tool-footer">
+          <button mat-flat-button (click)="execute()">
+            {{ 'experiments.execute' | translate }}
+          </button>
+        </div>
+      }
+      @if (tool === 'copy') {
+        <h2>{{ 'experiments.copyFiles' | translate }}</h2>
+        <div class="form-grid">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>{{ 'experiments.hostPath' | translate }}</mat-label
+            ><input
+              matInput
+              [(ngModel)]="hostPath"
+              [placeholder]="'experiments.hostPathHint' | translate" /></mat-form-field
+          ><mat-form-field appearance="outline" subscriptSizing="dynamic"
+            ><mat-label>{{ 'experiments.containerPath' | translate }}</mat-label
+            ><input
+              matInput
+              [(ngModel)]="remotePath"
+              [placeholder]="'experiments.containerPathHint' | translate"
+          /></mat-form-field>
+        </div>
+        <div class="tool-footer">
+          <wcs-action
+            [label]="'experiments.copyIn' | translate"
+            [argv]="['copy', 'in', directory, service, hostPath, remotePath]"
+          /><wcs-action
+            [label]="'experiments.copyOut' | translate"
+            [argv]="['copy', 'out', directory, service, remotePath, hostPath]"
+          />
+        </div>
+      }
+      @if (tool === 'cleanup') {
+        <div class="cleanup-content">
+          <mat-icon>delete</mat-icon>
+          <h2>{{ 'experiments.cleanup' | translate }}</h2>
+          <p>{{ 'experiments.cleanupDescription' | translate }}</p>
+          <div class="row">
+            <wcs-action
+              [label]="'experiments.destroy' | translate"
+              [argv]="['destroy', directory]"
+              (completed)="refresh()"
+            /><wcs-action
+              [label]="'experiments.release' | translate"
+              package="wcs-resource-manager"
+              [argv]="['compose', 'release', directory]"
+              (completed)="refresh()"
+            />
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+}
+
+@if (tab() === 'experiments.results') {
+  <section class="panel evidence-panel">
+    <div class="row">
+      <h2>{{ 'experiments.results' | translate }}</h2>
+      <span class="spacer"></span>
+      @if (evaluations().length) {
+        <mat-form-field subscriptSizing="dynamic"><mat-label>{{ 'experiments.evaluations' | translate }}</mat-label>
+          <mat-select [ngModel]="evaluation()?.flow_run_id" (ngModelChange)="selectedEvaluation = $event">
+            @for (item of evaluations(); track item.flow_run_id) {
+              <mat-option [value]="item.flow_run_id">{{ item.source_model }} · {{ view.when(item.created_at) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+    <div class="evidence-columns">
+      <div>
+        @if (evaluation(); as item) {
+          <div class="row"><h3>{{ item.source_model }}</h3><span class="badge" [attr.data-tone]="tone(artifactState(item))">{{ state(artifactState(item)) }}</span></div>
+          @if (item.score?.task_score?.score != null) {
+            <dl class="review-list">
+              <dt>{{ 'experiments.allScore' | translate }}</dt><dd>{{ item.score.task_score.score * 100 | number:'1.0-2' }}%</dd>
+            </dl>
+          }
+          <a mat-stroked-button routerLink="/experiments/detail" [queryParams]="{directory:item.rendered}"><mat-icon>deployed_code</mat-icon>{{ 'experiments.openRuntime' | translate }}</a>
+          <p><a mat-button routerLink="/experiments/detail" [queryParams]="{directory:item.infer_directory}">{{ 'fields.infer_directory' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon></a></p>
+        }
+        @for (commit of artifacts()?.result?.data?.commits || []; track commit.image_id) {
+          <h3>{{ 'experiments.submission' | translate }}</h3>
+          <p>{{ commit.service }} · {{ view.when(commit.created_at) }}</p>
+          <code [title]="commit.image_id">{{ commit.image_id.slice(0, 23) }}</code>
+        }
+      </div>
+      <div>
+        <h3>{{ 'experiments.dependencies' | translate }}</h3>
+        @for (dependency of dependencies(); track dependency.alias) {
+          <p><a mat-button routerLink="/experiments/detail" [queryParams]="{directory:dependency.directory}"><mat-icon>link</mat-icon>{{ dependency.alias }}</a>
+          <span class="badge" [attr.data-tone]="tone(dependency.reservation_state)">{{ state(dependency.reservation_state) }}</span></p>
+        }
+        <h3>{{ 'experiments.consumers' | translate }}</h3>
+        @for (consumer of consumers(); track consumer) {
+          <p><a mat-button routerLink="/experiments/detail" [queryParams]="{directory:consumer}"><mat-icon>account_tree</mat-icon>{{ 'experiments.openRuntime' | translate }}</a></p>
+        }
+      </div>
+    </div>
+  </section>
+}

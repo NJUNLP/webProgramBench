@@ -1,0 +1,68 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-redmine:0.1.0
+    init: true
+    environment:
+      RAILS_ENV: production
+      RACK_ENV: production
+      RAILS_SERVE_STATIC_FILES: "true"
+      RAILS_LOG_TO_STDOUT: "true"
+      TZ: UTC
+      LANG: C.UTF-8
+      # Explicit PostgreSQL connection; the entrypoint writes database.yml.
+      DATABASE_HOST: database
+      DATABASE_PORT: "5432"
+      DATABASE_NAME: website
+      DATABASE_USER: website
+      DATABASE_PASSWORD: website
+      SECRET_KEY_BASE: example-redmine-only-not-a-production-secret-key
+      WCS_WEBSITE_ID: redmine
+      # Mailu: plaintext SMTP on 25, no SMTP AUTH, no STARTTLS.
+      SMTP_ADDRESS: mail.test
+      SMTP_PORT: "25"
+      SMTP_DOMAIN: mail.test
+      SMTP_FROM: noreply@mail.test
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - files:/usr/src/redmine/files
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/login]
+      interval: 10s
+      timeout: 10s
+      # First boot runs 327 migrations plus redmine:load_default_data; later
+      # starts are fast. Failures during start_period do not count.
+      start_period: 300s
+      retries: 60
+  database:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, website]
+      interval: 2s
+      retries: 30
+networks:
+  private:
+    name: "{{ auto }}"
+    internal: true
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"
+volumes:
+  files: {}
+  database: {}

@@ -1,0 +1,92 @@
+<header class="page-title">
+  <div>
+    <a class="back-link" [routerLink]="context.workflows" [queryParams]="{ directory: directory }"
+      ><mat-icon>arrow_back</mat-icon> {{ view.title(experiment()) }} ·
+      {{ 'nav.workflows' | translate }}</a
+    >
+    <h1>{{ retry ? ('workflows.retryTask' | translate) : ('workflows.run' | translate) }}</h1>
+  </div>
+</header>
+<div class="wizard-layout">
+  <nav class="wizard-steps" [attr.aria-label]="'workflows.steps' | translate">
+    @for (
+      label of ['workflows.chooseTask', 'workflows.parameters', 'workflows.confirm'];
+      track label;
+      let i = $index
+    ) {
+      <button
+        [class.current]="step() === i"
+        [disabled]="i > step() || pending()"
+        (click)="step.set(i)"
+      >
+        <span>
+          @if (step() > i) {
+            <mat-icon>check</mat-icon>
+          } @else {
+            {{ i + 1 }}
+          }</span
+        >{{ label | translate }}
+      </button>
+    }
+  </nav>
+  <section class="panel wizard-content">
+    <div class="workflow-wizard-body" [class.workflow-parameter-canvas]="step() > 0">
+      @if (step() === 0) {
+        <h2>{{ 'workflows.chooseTask' | translate }}</h2>
+        @if (context.kind === 'task' && catalog() && !catalog().tasks.length) {
+          <div class="calm-empty">
+            <mat-icon>account_tree</mat-icon>
+            <h3>{{ 'tasks.noWorkflows' | translate }}</h3>
+            <p>{{ 'tasks.noWorkflowsHint' | translate }}</p>
+          </div>
+        }
+        <div class="workflow-definition-picker">
+          <wcs-workflow-tree
+            [nodes]="catalog()?.tasks || []"
+            [selectedKey]="inspected()?.key || ''"
+            (chosen)="select($event)"
+          />
+          @if (inspected(); as definition) {
+            <aside class="definition-summary">
+              <span class="badge">{{
+                (definition.kind === 'flow' ? 'workflows.flow' : 'workflows.task') | translate
+              }}</span>
+              <h3>{{ view.text(definition) }}</h3>
+              <p>{{ view.text(definition, 'description') }}</p>
+            </aside>
+          }
+        </div>
+      }
+      @if (step() > 0) {
+        <h2>{{ view.title(selected) }}</h2>
+        @defer (on immediate) {
+          <wcs-workflow-graph
+            [graph]="plan"
+            [mode]="step() === 1 ? 'edit' : 'review'"
+            [values]="parameters"
+            (valuesChange)="parametersChanged($event)"
+            [directory]="directory"
+            [models]="models()"
+            [services]="services()"
+            [options]="inputOptions()"
+          />
+        }
+        <wcs-result [value]="result()" />
+      }
+    </div>
+    <div class="wizard-footer">
+      <button mat-button [disabled]="step() === 0 || pending()" (click)="step.update(back)">
+        <mat-icon>arrow_back</mat-icon> {{ 'common.back' | translate }}</button
+      ><span class="spacer"></span>
+      @if (step() < 2) {
+        <button mat-flat-button [disabled]="!canNext()" (click)="step.update(next)">
+          {{ 'common.next' | translate }} <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </button>
+      } @else {
+        <button mat-flat-button [disabled]="pending()" (click)="submit()">
+          {{ pending() ? ('workflows.submitting' | translate) : ('workflows.start' | translate) }}
+        </button>
+      }
+    </div>
+  </section>
+</div>

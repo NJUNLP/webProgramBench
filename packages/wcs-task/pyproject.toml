@@ -1,0 +1,22 @@
+[project]
+name = "wcs-task"
+version = "0.1.0"
+description = "Optional persistent task contexts for existing WCS experiments and workflows"
+requires-python = ">=3.12,<3.13"
+dependencies = ["wcs-cli", "wcs-recipe", "wcs-resource-manager", "wcs-exp", "rich>=13.9,<15"]
+
+[tool.uv.sources]
+wcs-cli = { workspace = true }
+wcs-recipe = { workspace = true }
+wcs-resource-manager = { workspace = true }
+wcs-exp = { workspace = true }
+
+[project.scripts]
+wcs-task = "wcs_task.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wcs_task"]

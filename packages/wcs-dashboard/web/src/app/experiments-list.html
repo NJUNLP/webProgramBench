@@ -1,0 +1,94 @@
+<header class="page-title">
+  <div>
+    <p class="eyebrow">{{ 'experiments.workspace' | translate }}</p>
+    <h1>{{ 'nav.experiments' | translate }}</h1>
+  </div>
+  <a mat-flat-button routerLink="/experiments/new"
+    ><mat-icon>add</mat-icon>{{ 'experiments.create' | translate }}</a
+  >
+</header>
+<div class="filter-bar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic"
+    ><mat-label>{{ 'experiments.search' | translate }}</mat-label
+    ><input
+      matInput
+      [(ngModel)]="query"
+      (ngModelChange)="page = 0"
+      [placeholder]="'experiments.searchHint' | translate"
+  /></mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic"
+    ><mat-label>{{ 'experiments.environmentState' | translate }}</mat-label
+    ><mat-select [(ngModel)]="filter" (selectionChange)="page = 0"
+      ><mat-option value="all">{{ 'overview.currentExperiments' | translate }}</mat-option
+      ><mat-option value="running">{{ 'states.RUNNING' | translate }}</mat-option
+      ><mat-option value="prepared">{{ 'overview.readyStopped' | translate }}</mat-option
+      ><mat-option value="attention">{{ 'overview.attention' | translate }}</mat-option
+      ><mat-option value="released">{{ 'states.released' | translate }}</mat-option></mat-select
+    ></mat-form-field
+  >
+  <button mat-icon-button [attr.aria-label]="'common.refresh' | translate" (click)="refresh()">
+    <mat-icon>refresh</mat-icon>
+  </button>
+</div>
+@if (!inventory()) {
+  <div class="skeleton-panel">{{ 'overview.loadingExperiments' | translate }}</div>
+} @else if (inventory()?.exit_code) {
+  <div class="empty-card">
+    <mat-icon>warning</mat-icon>
+    <h2>{{ 'experiments.unavailable' | translate }}</h2>
+    <button mat-button (click)="refresh()">{{ 'experiments.queryAgain' | translate }}</button>
+  </div>
+} @else {
+  <div
+    class="experiment-grid"
+    wcsViewport
+    #cards="wcsViewport"
+    [rowHeight]="164"
+    [columnWidth]="265"
+    (capacityChange)="pageSize.set($event)"
+    [style.grid-template-columns]="'repeat(' + cards.columns() + ',minmax(0,1fr))'"
+  >
+    @for (e of paged(); track e.directory) {
+      <a
+        class="experiment-card"
+        routerLink="/experiments/detail"
+        [queryParams]="{ directory: e.directory }"
+      >
+        <div class="section-heading">
+          <span class="site-avatar">{{ view.title(e).slice(0, 1) }}</span
+          ><span class="badge" [attr.data-tone]="tone(environment(e, actual()))">{{
+            state(environment(e, actual()))
+          }}</span>
+        </div>
+        <h2 [title]="view.title(e)">{{ view.title(e) }}</h2>
+        <p [title]="view.subtitle(e)">{{ view.subtitle(e) }}</p>
+        <div class="card-bottom">
+          <span>{{
+            'experiments.serviceCount' | translate: { count: e.expected_containers || '—' }
+          }}</span
+          ><mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </div>
+      </a>
+    } @empty {
+      <div class="empty-card span-all">
+        <mat-icon>science</mat-icon>
+        <h2>
+          {{
+            (filter === 'all' && !query ? 'experiments.first' : 'experiments.noMatches') | translate
+          }}
+        </h2>
+        @if (filter === 'all' && !query) {
+          <a mat-flat-button routerLink="/experiments/new">{{
+            'experiments.chooseAndStart' | translate
+          }}</a>
+        }
+      </div>
+    }
+  </div>
+  <wcs-pager
+    [total]="filtered().length"
+    [size]="pageSize()"
+    [page]="currentPage"
+    (pageChange)="page = $event"
+  />
+}

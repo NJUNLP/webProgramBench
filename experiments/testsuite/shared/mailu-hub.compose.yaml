@@ -1,0 +1,22 @@
+services:
+  mail:
+    dns:
+      - "{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}"
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+        gw_priority: 1
+  smtp:
+    environment:
+      RELAYNETS: "{{ ref:infra#/networks/hub/ipam/config/0/subnet }}"
+  resolver:
+    environment:
+      DNS_FORWARDER: "{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}"
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+        gw_priority: 1
+networks:
+  hub:
+    external: true
+    name: "{{ ref:infra#/networks/hub/name }}"

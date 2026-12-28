@@ -1,0 +1,191 @@
+# Shared model definitions. Experiments reference model keys, without provider prefixes.
+providers:
+  mz-gpt:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_GPT_API_KEY
+    api: responses
+    models:
+      gpt-6.1-sol-high:
+        modelID: 'gpt-6.1-sol/azure_L/qwb'
+        metadata_model: openai/gpt-6.1-sol
+        body:
+          reasoning:
+            effort: high
+      gpt-6.1-sol-think:
+        modelID: 'gpt-6.1-sol/azure_L/qwb'
+        metadata_model: openai/gpt-6.1-sol
+        body:
+          reasoning:
+            effort: xhigh
+      gpt-6.1-sol-direct:
+        modelID: 'gpt-6.1-sol/azure_L/qwb'
+        metadata_model: openai/gpt-6.1-sol
+        body:
+          reasoning:
+            effort: low
+  mz-ds:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_DEEPSEEK_API_KEY
+    api: chat
+    models:
+      deepseek-think:
+        modelID: 'deepseek-v4.1-flash-1017/zijian_L/sfb'
+        metadata_model: deepseek/deepseek-v4.1-flash-1017
+        body:
+          temperature: 1
+          thinking:
+            type: enabled
+          reasoning_effort: max
+      deepseek-direct:
+        modelID: 'deepseek-v4.1-flash-1017/zijian_L/sfb'
+        metadata_model: deepseek/deepseek-v4.1-flash-1017
+        body:
+          temperature: 0.1
+          thinking:
+            type: disabled
+      deepseek-direct-1214:
+        modelID: 'deepseek-v4.1-flash-1214/deepseek_L/sfb'
+        metadata_model: deepseek/deepseek-v4.1-flash-1214
+        body:
+          temperature: 0
+          thinking:
+            type: disabled
+      deepseek-v4.1-flash-high:
+        modelID: 'deepseek-v4.1-flash-1214/deepseek_L/sfb'
+        metadata_model: deepseek/deepseek-v4.1-flash-1214
+        body:
+          thinking:
+            type: enabled
+          reasoning_effort: high
+  mz-gemini:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_GEMINI_API_KEY
+    api: chat
+    models:
+      gemini-3.1-pro-preview-high:
+        modelID: 'gemini-3.1-pro-preview/vertex_L/sfb'
+        metadata_model: google/gemini-3.1-pro-preview
+        body:
+          reasoning_effort: high
+      gemini-3.5-flash:
+        modelID: 'gemini-3.5-flash/vertex_L/sfb'
+        metadata_model: google/gemini-3.5-flash
+      gemini-4-neon-high:
+        modelID: 'gemini-4-neon/vertex_S/sfe'
+        metadata_model: google/gemini-4-neon
+        body:
+          reasoning_effort: high
+  mz-glm:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_GLM_API_KEY
+    api: chat
+    models:
+      glm-5.4-high:
+        modelID: 'glm-5.4/zai_L/zai'
+        metadata_model: z-ai/glm-5.4
+        body:
+          thinking:
+            type: enabled
+          reasoning_effort: high
+      glm-5.4:
+        modelID: 'glm-5.4/zai_L/zai'
+        metadata_model: z-ai/glm-5.4
+  mz-bailian:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_BAILIAN_API_KEY
+    api: chat
+    models:
+      glm-5.2-high:
+        modelID: 'glm-5.2/bailian_L/bailian'
+        metadata_model: z-ai/glm-5.2
+        body:
+          enable_thinking: true
+          reasoning_effort: high
+  mz-claude:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_CLAUDE_API_KEY
+    api: anthropic
+    models:
+      claude-sonnet-5.5:
+        modelID: 'claude-sonnet-5-5/awsb_L/sfa'
+        metadata_model: anthropic/claude-sonnet-5.5
+        body:
+          max_tokens: 128000
+      claude-opus-5.5-high:
+        modelID: 'claude-opus-5-5/awsb_L/sfa'
+        metadata_model: anthropic/claude-opus-5.5
+        body:
+          max_tokens: 128000
+          thinking:
+            type: adaptive
+          output_config:
+            effort: high
+          cache_control:
+            type: ephemeral
+  mz-kimi:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_KIMI_API_KEY
+    api: chat
+    models:
+      kimi-k3.1-pro-high:
+        modelID: 'kimi-k3.1-pro/kimi_L/sfe'
+        metadata_model: moonshotai/kimi-k3.1-pro
+        body:
+          reasoning_effort: high
+  mz-multiple-models:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_MULTIMODEL_API_KEY
+    api: chat
+    models:
+      qwen4-max-high:
+        modelID: 'qwen4-max/bailian_L/sfb'
+        metadata_model: qwen/qwen4-max
+        body:
+          enable_thinking: true
+          reasoning_effort: high
+      gemini-4-argon-high:
+        modelID: 'gemini-4-argon/vertex_S/sfe'
+        metadata_model: google/gemini-4-argon
+        body:
+          reasoning_effort: high
+      gemini-4-neon-multi-high:
+        modelID: 'gemini-4-neon/vertex_S/sfe'
+        metadata_model: google/gemini-4-neon
+        body:
+          reasoning_effort: high
+          stream_options:
+            include_usage: true
+      minimax-m4-high:
+        modelID: 'MiniMax-M4/minimax_L/sfa'
+        metadata_model: minimax/minimax-m4
+        body:
+          reasoning_effort: high
+  mz-multiple-models-anthropic:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_MULTIMODEL_API_KEY
+    api: anthropic
+    models:
+      claude-opus-5-high:
+        modelID: 'claude-opus-5/awsb_L/sfa'
+        metadata_model: anthropic/claude-opus-5
+        body:
+          max_tokens: 128000
+          thinking:
+            type: adaptive
+          output_config:
+            effort: high
+          cache_control:
+            type: ephemeral
+          stream_options:
+            include_usage: true
+  mz-multiple-models-responses:
+    base_url_env: MZ_BASE_URL
+    api_key_env: MZ_MULTIMODEL_API_KEY
+    api: responses
+    models:
+      gpt-6.3-astra-high:
+        modelID: 'gpt-6.3-astra/openai_L/sfa'
+        metadata_model: openai/gpt-6.3-astra
+        body:
+          reasoning:
+            effort: high

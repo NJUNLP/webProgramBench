@@ -1,0 +1,274 @@
+<header class="page-title">
+  <div>
+    <a class="back-link" routerLink="/experiments"
+      ><mat-icon>arrow_back</mat-icon> {{ 'nav.experiments' | translate }}</a
+    >
+    <h1>{{ copy ? ('experiments.edit' | translate) : ('experiments.create' | translate) }}</h1>
+  </div>
+</header>
+<div class="wizard-layout">
+  <nav class="wizard-steps" [attr.aria-label]="'experiments.creationSteps' | translate">
+    @for (
+      label of [
+        'experiments.chooseWebsite',
+        'experiments.purposeAndName',
+        'experiments.modelConnections',
+        'experiments.confirmCreate',
+      ];
+      track label;
+      let i = $index
+    ) {
+      <button
+        [class.current]="step() === i"
+        [class.done]="step() > i"
+        [attr.aria-current]="step() === i ? 'step' : null"
+        [disabled]="i > step() || pending()"
+        (click)="step.set(i)"
+      >
+        <span>@if (step() > i) { <mat-icon>check</mat-icon> } @else { {{ i + 1 }} }</span
+        >{{ label | translate }}
+      </button>
+    }
+  </nav>
+  <section class="wizard-content panel">
+    @if (!catalog()) {
+      <div class="skeleton-panel">{{ 'experiments.loadingWebsites' | translate }}</div>
+    } @else {
+      <div class="wizard-body">
+        @if (step() === 0) {
+          @if (!website()) {
+            <h2>{{ 'experiments.chooseWebsiteTitle' | translate }}</h2>
+            <mat-form-field appearance="outline" class="site-search" subscriptSizing="dynamic"
+              ><mat-label>{{ 'experiments.searchWebsite' | translate }}</mat-label
+              ><input matInput [(ngModel)]="siteQuery" (ngModelChange)="sitePage = 0"
+            /></mat-form-field>
+            <div
+              class="choice-grid website-choices"
+              wcsViewport
+              #sitesGrid="wcsViewport"
+              [rowHeight]="108"
+              [columnWidth]="230"
+              (capacityChange)="siteSize.set($event)"
+              [style.grid-template-columns]="'repeat(' + sitesGrid.columns() + ',minmax(0,1fr))'"
+            >
+              @for (site of pagedSites(); track site.key) {
+                <button
+                  class="choice-card"
+                  (click)="selectWebsite(site)"
+                >
+                  <span class="site-avatar">{{ view.title(site.identity).slice(0, 1) }}</span>
+                  <h3>{{ view.title(site.identity) }}</h3>
+                  <p>{{ sitePurposes(site) || ('experiments.previousDefinitions' | translate) }}</p>
+                  <mat-icon class="website-chevron">chevron_right</mat-icon>
+                </button>
+              } @empty {
+                <div class="empty-card">
+                  {{
+                    (catalog().recipes.length
+                      ? 'experiments.noMatchingWebsites'
+                      : 'experiments.noWebsites'
+                    ) | translate
+                  }}
+                </div>
+              }
+            </div>
+            <wcs-pager
+              [total]="sites().length"
+              [size]="siteSize()"
+              [page]="currentSitePage"
+              (pageChange)="sitePage = $event"
+            />
+          } @else {
+            <div class="website-heading">
+              <button mat-icon-button (click)="previous()" [attr.aria-label]="'experiments.allWebsites' | translate">
+                <mat-icon>arrow_back</mat-icon>
+              </button>
+              <span class="site-avatar">{{ view.title(website()!.identity).slice(0, 1) }}</span>
+              <h2>{{ view.title(website()!.identity) }}</h2>
+            </div>
+            <div class="definition-picker">
+              @if (definitions().length && !historyShown) {
+                <div class="definition-section current-definitions">
+                  <h3>{{ 'experiments.chooseDefinition' | translate }}</h3>
+                  <ng-container *ngTemplateOutlet="definitionChoices; context: {history: false}" />
+                </div>
+              }
+              @if (definitions(true).length) {
+                <div class="definition-history" [class.expanded]="historyShown">
+                  <button mat-button class="definition-history-toggle" (click)="historyShown = !historyShown"
+                    [attr.aria-expanded]="historyShown" aria-controls="previous-definitions">
+                    <mat-icon>{{ historyShown ? 'expand_less' : 'expand_more' }}</mat-icon>
+                    {{ 'experiments.previousDefinitions' | translate }}
+                    <span class="definition-count">{{ definitions(true).length }}</span>
+                    @if (selected && isHistory(selected)) { <mat-icon iconPositionEnd>check_circle</mat-icon> }
+                  </button>
+                  @if (historyShown) {
+                    <div class="definition-section" id="previous-definitions">
+                      <ng-container *ngTemplateOutlet="definitionChoices; context: {history: true}" />
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+        @if (step() === 1) {
+          <h2>{{ 'experiments.whatFor' | translate }}</h2>
+          @if (taskDirectory) {
+            <mat-form-field appearance="outline" class="wide">
+              <mat-label>{{ 'tasks.role' | translate }}</mat-label>
+              <input matInput [(ngModel)]="taskRole" required />
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline" class="wide">
+            <mat-label>{{ 'experiments.purpose' | translate }}</mat-label>
+            <mat-select [(ngModel)]="purpose">
+              @for (value of purposes; track value) {
+                <mat-option [value]="value">{{ view.purpose(value) }}</mat-option>
+              }
+              @if (selected?.purpose && !purposes.includes(selected.purpose)) {
+                <mat-option [value]="selected.purpose">{{ selected.purpose }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="wide"
+            ><mat-label>{{ 'experiments.note' | translate }}</mat-label
+            ><input matInput [(ngModel)]="note" [placeholder]="'experiments.noteHint' | translate"
+          /></mat-form-field>
+          <div class="name-preview">
+            <span>{{ 'experiments.name' | translate }}</span
+            ><strong
+              >{{ view.title(selected) }} ·
+              {{ view.purpose(purpose) }}{{ note ? ' · ' + note : '' }}</strong
+            >
+          </div>
+        }
+        @if (step() === 2) {
+          <h2>{{ 'experiments.modelConnections' | translate }}</h2>
+          <mat-checkbox [(ngModel)]="configureModels">{{
+            'experiments.configureModels' | translate
+          }}</mat-checkbox>
+          @if (configureModels) {
+            <wcs-model-selection
+              [value]="models"
+              (valueChange)="models = $event"
+              [options]="catalog().models || []"
+            />
+          } @else {
+            <div class="calm-empty">{{ 'experiments.modelsLater' | translate }}</div>
+          }
+        }
+        @if (step() === 3) {
+          <h2>
+            {{
+              copy
+                ? ('experiments.createModified' | translate)
+                : ('experiments.confirmConfiguration' | translate)
+            }}
+          </h2>
+          <div class="review-identity">
+            <span class="site-avatar large">{{ view.title(selected).slice(0, 1) }}</span>
+            <div>
+              <h2>{{ view.title(selected) }}</h2>
+              <p>
+                {{ view.purpose(purpose) }}{{ note ? ' · ' + note : '' }}
+              </p>
+            </div>
+          </div>
+          <dl class="review-list">
+            <dt>{{ 'experiments.components' | translate }}</dt>
+            <dd>
+              <div class="chip-row">
+                @for (c of view.components(selected); track c) {
+                  <span class="chip">{{ c }}</span>
+                }
+              </div>
+            </dd>
+            <dt>{{ 'experiments.models' | translate }}</dt>
+            <dd>
+              @if (configureModels && reviewModels().length) {
+                <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                  ><mat-label>{{ 'experiments.inspectModels' | translate }}</mat-label
+                  ><mat-select
+                    [ngModel]="reviewModel || reviewModels()[0]"
+                    (ngModelChange)="reviewModel = $event"
+                  >
+                    @for (m of reviewModels(); track m) {
+                      <mat-option [value]="m">{{ m }}</mat-option>
+                    }
+                  </mat-select></mat-form-field
+                >
+              } @else {
+                {{ 'experiments.configureLater' | translate }}
+              }
+            </dd>
+            <dt>{{ 'experiments.afterCreation' | translate }}</dt>
+            <dd>
+              <mat-checkbox [(ngModel)]="start">{{
+                'experiments.startAfterCreation' | translate
+              }}</mat-checkbox>
+            </dd>
+          </dl>
+          @if (pending()) {
+            <div class="creation-progress">
+              <mat-progress-bar mode="indeterminate" /><span>{{ phase() | translate }}</span>
+            </div>
+          }
+          <wcs-result [value]="result()" />
+          @if (result()?.result?.data?.rendered) {
+            <a
+              mat-stroked-button
+              routerLink="/experiments/detail"
+              [queryParams]="{ directory: result()?.result?.data?.directory }"
+              >{{ 'experiments.openCreated' | translate }}</a
+            >
+          }
+        }
+      </div>
+      <div class="wizard-footer">
+        <button mat-button [disabled]="(step() === 0 && !website()) || pending()" (click)="previous()">
+          <mat-icon>arrow_back</mat-icon> {{ 'common.back' | translate }}</button
+        ><span class="spacer"></span>
+        @if (step() < 3) {
+          <button mat-flat-button [disabled]="!canNext()" (click)="step.update(next)">
+            {{ 'common.next' | translate }} <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+          </button>
+        } @else {
+          <button mat-flat-button [disabled]="pending()" (click)="create()">
+            {{
+              pending()
+                ? ('experiments.creating' | translate)
+                : start
+                  ? ('experiments.createAndStart' | translate)
+                  : ('experiments.create' | translate)
+            }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<ng-template #definitionChoices let-history="history">
+  <div class="definition-choices" wcsViewport #definitionsGrid="wcsViewport"
+    [rowHeight]="104" [columnWidth]="260" [gap]="10"
+    (capacityChange)="sizeDefinitions(history, $event)"
+    [style.grid-template-columns]="'repeat(' + definitionsGrid.columns() + ',minmax(0,1fr))'">
+    @for (recipe of pagedDefinitions(history); track recipe.recipe) {
+      <button class="choice-card definition-card" [class.selected]="selected?.recipe === recipe.recipe"
+        [attr.aria-pressed]="selected?.recipe === recipe.recipe" [title]="recipe.recipe"
+        (click)="select(recipe)">
+        <mat-icon class="definition-icon">{{ purposeIcon(recipe.purpose) }}</mat-icon>
+        <div class="definition-copy">
+          <h3>{{ recipe.purpose ? view.purpose(recipe.purpose) : view.title(recipe) }}</h3>
+          @if (definitionSummary(recipe)) { <p [title]="definitionSummary(recipe)">{{ definitionSummary(recipe) }}</p> }
+          @if (history) { <p class="definition-filename">{{ recipe.recipe.split('/').at(-1) }}</p> }
+          @else if (!definitionSummary(recipe)) { <p>{{ view.components(recipe).join(' · ') }}</p> }
+        </div>
+        @if (selected?.recipe === recipe.recipe) { <mat-icon class="definition-check">check_circle</mat-icon> }
+      </button>
+    }
+  </div>
+  <wcs-pager [total]="definitions(history).length" [size]="definitionSizes()[+history]"
+    [page]="definitionPage(history)" (pageChange)="definitionPages[+history] = $event" />
+</ng-template>

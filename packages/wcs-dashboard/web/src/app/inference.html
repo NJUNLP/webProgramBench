@@ -1,0 +1,676 @@
+<header class="infer-header">
+  <div>
+    <a class="back-link" routerLink="/tasks/detail" [queryParams]="{ directory }">
+      <mat-icon>arrow_back</mat-icon>{{ task() || ('nav.tasks' | translate) }}
+    </a>
+    <div class="heading-line">
+      <h1>{{ 'inference.title' | translate }}</h1>
+      @if (limit() !== null) {
+        <span class="capacity-status">{{
+          'inference.capacityUsage' | translate: { active: workCount(), limit: limit() }
+        }}</span>
+      }
+    </div>
+  </div>
+  <div class="infer-header-actions">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'inference.concurrency' | translate }}</mat-label>
+      <input
+        matInput
+        type="number"
+        min="1"
+        [ngModel]="limitDraft()"
+        (ngModelChange)="limitDraft.set($event)"
+        (keydown.enter)="updateCapacity()"
+        [disabled]="limit() === null || savingLimit()"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        [attr.aria-label]="'inference.applyCapacity' | translate"
+        [matTooltip]="'inference.applyCapacity' | translate"
+        [disabled]="!limitChanged || savingLimit()"
+        (click)="updateCapacity()"
+      >
+        <mat-icon>check</mat-icon>
+      </button>
+    </mat-form-field>
+    <button
+      mat-flat-button
+      [disabled]="pendingBatch() || !models().length || !recipes().length"
+      (click)="openWizard(batchWizard)"
+    >
+      <mat-icon>add</mat-icon>{{ 'inference.newBatch' | translate }}
+    </button>
+  </div>
+</header>
+
+<div class="infer-stats" [attr.aria-label]="'inference.statusFilters' | translate">
+  @for (option of statusOptions; track option.key) {
+    <button
+      type="button"
+      class="infer-stat"
+      [attr.data-tone]="option.tone"
+      [attr.aria-pressed]="status() === option.key"
+      (click)="selectStatus(option.key)"
+    >
+      <span class="stat-symbol"
+        ><mat-icon>{{ option.icon }}</mat-icon></span
+      >
+      <span
+        ><span class="stat-title">{{ 'inference.state.' + option.key | translate }}</span>
+        <strong>{{ counts()[option.key] | number }}</strong></span
+      >
+      @if (status() === option.key) {
+        <mat-icon class="stat-selected">check</mat-icon>
+      }
+    </button>
+  }
+</div>
+
+@if (error()) {
+  <div class="action-notice" role="alert">
+    <mat-icon>warning_amber</mat-icon>{{ 'inference.unavailable' | translate }}
+    <button mat-button (click)="refresh()">{{ 'common.refresh' | translate }}</button>
+  </div>
+}
+<div class="infer-results" [class.with-detail]="focused()" [class.with-log-preview]="focused() && detailTab() === 'logs'">
+  <div class="infer-panel">
+    <div class="infer-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'inference.batch' | translate }}</mat-label>
+        <mat-select [value]="batch()" (selectionChange)="batch.set($event.value); page.set(0)">
+          <mat-option value="active">{{ 'inference.activeBatches' | translate }}</mat-option>
+          <mat-option value="all">{{ 'inference.allBatches' | translate }}</mat-option>
+          @for (item of batches(); track item.id) {
+            <mat-option [value]="item.id">{{
+              item.site_title + ' / ' + batchTitle(item)
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'inference.model' | translate }}</mat-label>
+        <mat-select [value]="model()" (selectionChange)="model.set($event.value); page.set(0)">
+          <mat-option value="">{{ 'inference.allModels' | translate }}</mat-option>
+          @for (name of models(); track name.value) {
+            <mat-option [value]="name.value">{{ name.label }} · {{ name.provider }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="infer-search" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'inference.search' | translate }}</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [ngModel]="query()" (ngModelChange)="query.set($event); page.set(0)" />
+        @if (query()) {
+          <button
+            mat-icon-button
+            matSuffix
+            [attr.aria-label]="'inference.clearSearch' | translate"
+            (click)="query.set(''); page.set(0)"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (selected().size) {
+      <div class="selection-bar">
+        <strong role="status">{{
+          'inference.selected' | translate: { count: selected().size }
+        }}</strong>
+        <div class="selection-actions">
+          @if (selectedRows().length === 1 && selectedRows()[0].attempt) {
+            <button mat-button (click)="previewLogs(selectedRows()[0])">
+              <mat-icon>subject</mat-icon>{{ 'inference.previewLogs' | translate }}
+            </button>
+          }
+          @for (action of actions; track action) {
+            @if (actionCounts()[action]) {
+              <button mat-button (click)="doAction(action, confirmAction)">
+                <mat-icon>{{ actionIcons[action] }}</mat-icon>
+                {{ 'inference.operation.' + action | translate }}
+                <span class="action-count">{{ actionCounts()[action] }}</span>
+              </button>
+            }
+          }
+          <button
+            mat-icon-button
+            (click)="clearSelection()"
+            [matTooltip]="'inference.clearSelection' | translate"
+            [attr.aria-label]="'inference.clearSelection' | translate"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+  }
+  @if (notice(); as message) {
+      <div class="action-notice" role="status">
+        <mat-icon>info_outline</mat-icon>
+        {{ 'inference.notice.' + message.key | translate: { count: message.count } }}
+        <button
+          mat-icon-button
+          [attr.aria-label]="'common.close' | translate"
+          (click)="notice.set(null)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    }
+
+    <div class="result-table">
+      <div class="column-head" matSort (matSortChange)="sort.set($event); page.set(0)">
+        <div class="column-select">
+          <mat-checkbox
+            [aria-label]="'inference.selectPage' | translate"
+            [disabled]="!shown().length"
+            [checked]="!!shown().length && selectedOnPage() === shown().length"
+            [indeterminate]="selectedOnPage() > 0 && selectedOnPage() < shown().length"
+            (change)="select(shown(), $event.checked)"
+          />
+          <button
+            mat-icon-button
+            class="select-menu"
+            [matMenuTriggerFor]="selectMenu"
+            [attr.aria-label]="'inference.selectionOptions' | translate"
+          >
+            <mat-icon>arrow_drop_down</mat-icon>
+          </button>
+          <mat-menu #selectMenu="matMenu">
+            <button
+              mat-menu-item
+              [disabled]="!filtered().length"
+              (click)="select(filtered(), true)"
+            >
+              {{ 'inference.selectFiltered' | translate: { count: filtered().length } }}
+            </button>
+            <button mat-menu-item [disabled]="!selected().size" (click)="clearSelection()">
+              {{ 'inference.clearSelection' | translate }}
+            </button>
+          </mat-menu>
+        </div>
+        <span class="site-col">{{ 'inference.siteBatch' | translate }}</span>
+        <span mat-sort-header="model">{{ 'inference.model' | translate }}</span>
+        <span class="harness-col">{{ 'inference.harness' | translate }}</span>
+        <span>{{ 'inference.progress' | translate }}</span>
+        <span class="elapsed-col" mat-sort-header="minutes">{{
+          'inference.elapsed' | translate
+        }}</span>
+        <span></span>
+      </div>
+
+      <div
+        class="run-rows"
+        wcsViewport
+        [rowHeight]="59"
+        [columnWidth]="5000"
+        [gap]="0"
+        (capacityChange)="size.set($event)"
+        [attr.aria-label]="'inference.runs' | translate"
+      >
+        @for (run of shown(); track run.id) {
+          <article
+            class="run-row"
+            [class.selected-row]="selected().has(run.id)"
+            [class.focused-row]="activeRun() === run.id"
+          >
+            <div class="column-select">
+              <mat-checkbox
+                [aria-label]="
+                  'inference.selectRun' | translate: { model: run.model, ordinal: run.repetition }
+                "
+                [checked]="selected().has(run.id)"
+                (change)="select([run], $event.checked)"
+              />
+            </div>
+            <div class="site-col">
+              <strong>{{ run.batch.site_title }}</strong
+              ><small>{{ batchTitle(run.batch) }}</small>
+            </div>
+            <button type="button" class="run-title" (click)="openRun(run)">
+              <strong [title]="run.model">{{ run.model }}</strong>
+              <small
+                ><span class="compact-context">{{ run.batch.site_title }} · </span
+                >{{ 'inference.repetition' | translate: { count: run.repetition } }}</small
+              >
+            </button>
+            <span class="harness-col">{{ run.harness }}</span>
+            <div class="row-progress">
+              <ng-container *ngTemplateOutlet="stateBadge; context: { $implicit: run }" />
+              @if (run.state === 'running') {
+                <small>{{ 'inference.stage.' + stages[run.stage] | translate }}</small>
+              }
+            </div>
+            <span class="elapsed-col time-value">
+              @let minutes = elapsed(run);
+              {{
+                run.started
+                  ? minutes < 60
+                    ? ('inference.minutes' | translate: { minutes })
+                    : ('inference.duration'
+                      | translate
+                        : { hours: (minutes - (minutes % 60)) / 60, minutes: minutes % 60 })
+                  : '—'
+              }}
+            </span>
+            <button
+              mat-icon-button
+              (click)="openRun(run)"
+              [attr.aria-label]="'inference.openDetail' | translate"
+              [matTooltip]="'inference.openDetail' | translate"
+            >
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </article>
+        } @empty {
+          <div class="infer-empty">
+            <mat-icon>search_off</mat-icon>
+            <strong>{{
+              (batches().length ? 'inference.noMatches' : 'inference.noBatches') | translate
+            }}</strong>
+            <button
+              mat-button
+              (click)="
+                batch.set('active'); model.set(''); query.set(''); status.set('all'); page.set(0)
+              "
+            >
+              {{ 'inference.clearFilters' | translate }}
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="infer-footer">
+      @if (status() !== 'all') {
+        <button mat-button (click)="selectStatus(status())">
+          <mat-icon>close</mat-icon>{{ 'inference.clearStatus' | translate }}
+        </button>
+      }
+      <wcs-pager
+        [total]="filtered().length"
+        [size]="size()"
+        [page]="pageIndex()"
+        (pageChange)="page.set($event)"
+      />
+    </div>
+  </div>
+
+  @if (focused(); as run) {
+    <aside class="infer-detail" [attr.aria-label]="'inference.detail' | translate">
+      <header>
+        <div>
+          <p>{{ run.batch.site_title }} / {{ batchTitle(run.batch) }}</p>
+          <h2>{{ run.model }}</h2>
+          <small
+            >{{ run.harness }} ·
+            {{ 'inference.repetition' | translate: { count: run.repetition } }}</small
+          >
+        </div>
+        <button
+          mat-icon-button
+          [attr.aria-label]="'common.close' | translate"
+          (click)="activeRun.set(null)"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+      <nav class="detail-tabs" [attr.aria-label]="'inference.detail' | translate">
+        @for (tab of detailTabs; track tab) {
+          <button mat-button [attr.aria-pressed]="detailTab() === tab" (click)="openTab(tab)">
+            {{ 'inference.tab.' + tab | translate }}
+          </button>
+        }
+      </nav>
+      <div class="detail-body" [class.log-body]="detailTab() === 'logs'">
+        @switch (detailTab()) {
+          @case ('progress') {
+            <ng-container *ngTemplateOutlet="stateBadge; context: { $implicit: run }" />
+            @if (run.state === 'failed' || run.state === 'cleanup') {
+              <div class="detail-error" [attr.data-tone]="states[run.state].tone">
+                <mat-icon>{{ states[run.state].icon }}</mat-icon>
+                <span>{{ run.error || ('inference.message.' + run.state | translate) }}</span>
+              </div>
+            }
+            @if (run.manually_committed && run.state === 'completed') {
+              <p class="muted">{{ 'inference.message.committed' | translate }}</p>
+            }
+            <ol class="stage-list">
+              @for (stage of stages; track stage; let i = $index) {
+                @let info = stageInfo(run, i);
+                <li [attr.data-tone]="info.tone">
+                  <mat-icon>{{ info.icon }}</mat-icon>
+                  {{ 'inference.stage.' + stage | translate }}
+                </li>
+              }
+            </ol>
+            @if (run.attempt) {
+              <a
+                mat-button
+                [routerLink]="['/tasks/workflows/runs', run.attempt]"
+                [queryParams]="{ directory }"
+              >
+                <mat-icon>account_tree</mat-icon>{{ 'inference.openWorkflow' | translate }}
+              </a>
+            }
+          }
+          @case ('logs') {
+            <nav class="log-controls" [attr.aria-label]="'inference.tab.logs' | translate">
+              <button mat-button [attr.aria-pressed]="logSource() === 'harness'" (click)="showLogSource('harness')">
+                {{ 'inference.harnessLogs' | translate }}
+              </button>
+              <button mat-button [attr.aria-pressed]="logSource() === 'workflow'" (click)="showLogSource('workflow')">
+                {{ 'inference.workflowLogs' | translate }}
+              </button>
+            </nav>
+            @if (logSource() === 'harness') {
+              @let log = harnessLog();
+              <div class="log-controls log-pages">
+                @if ((log?.sessions?.length ?? 0) > 1) {
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>{{ 'inference.harnessCalls' | translate }}</mat-label>
+                    <mat-select [value]="log?.session" (selectionChange)="loadHarnessLog($event.value)">
+                      @for (call of log?.sessions; track call.id) {
+                        <mat-option [value]="call.id">{{ 'inference.harnessCall' | translate: { count: call.ordinal } }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                }
+                @if (log?.older_end || log?.newer_end) {
+                  <button mat-icon-button [disabled]="!log?.older_end || logLoading()"
+                    (click)="loadHarnessLog(log?.session, log?.older_end)"
+                    [attr.aria-label]="'inference.olderLog' | translate" [matTooltip]="'inference.olderLog' | translate">
+                    <mat-icon>keyboard_arrow_up</mat-icon>
+                  </button>
+                  <button mat-icon-button [disabled]="!log?.newer_end || logLoading()"
+                    (click)="loadHarnessLog(log?.session, log?.newer_end)"
+                    [attr.aria-label]="'inference.newerLog' | translate" [matTooltip]="'inference.newerLog' | translate">
+                    <mat-icon>keyboard_arrow_down</mat-icon>
+                  </button>
+                }
+                <button mat-icon-button [disabled]="logLoading() || !logId()" (click)="loadHarnessLog(log?.session)"
+                  [attr.aria-label]="'common.refresh' | translate" [matTooltip]="'common.refresh' | translate">
+                  <mat-icon>refresh</mat-icon>
+                </button>
+              </div>
+              @if (logLoading()) { <mat-progress-bar mode="indeterminate" /> }
+              @if (log?.content) {
+                <pre #logOutput tabindex="0">{{ log?.content }}</pre>
+              } @else if (!logLoading()) {
+                <p class="muted">{{ 'inference.noHarnessLogs' | translate }}</p>
+              }
+            } @else {
+              <pre tabindex="0">{{ currentLog() || ('inference.noLogs' | translate) }}</pre>
+            }
+          }
+          @case ('artifacts') {
+            @if (run.image) {
+              <div class="artifact-row">
+                <mat-icon>inventory_2</mat-icon>
+                <div>
+                  <strong>{{ (run.manually_committed ? 'inference.manualImage' : 'inference.image') | translate }}</strong>
+                  <code>{{ run.image }}</code>
+                </div>
+              </div>
+            }
+            @if (run.trajectory) {
+              <div class="artifact-row">
+                <mat-icon>description</mat-icon>
+                <div>
+                  <strong>Trajectory</strong><code>{{ run.trajectory }}</code>
+                </div>
+              </div>
+            }
+            @if (run.directory) {
+              <a
+                mat-button
+                routerLink="/experiments/detail"
+                [queryParams]="{ directory: run.directory }"
+              >
+                <mat-icon>folder_open</mat-icon>{{ 'tasks.manageExperiment' | translate }}
+              </a>
+            }
+            @if (!run.image && !run.trajectory) {
+              <p class="muted">{{ 'inference.noArtifacts' | translate }}</p>
+            }
+          }
+          @case ('attempts') {
+            <ol class="attempt-list">
+              @for (
+                attempt of [...run.attempts, { id: run.attempt, state: run.state }];
+                track $index
+              ) {
+                <li>
+                  <button mat-button (click)="openLogs(attempt.id)" [disabled]="!attempt.id">
+                    {{ 'inference.attempt' | translate: { count: $index + 1 } }}
+                  </button>
+                  <span class="state-label" [attr.data-tone]="states[attempt.state].tone">
+                    <mat-icon>{{ states[attempt.state].icon }}</mat-icon
+                    >{{ 'inference.state.' + attempt.state | translate }}
+                  </span>
+                </li>
+              }
+            </ol>
+          }
+        }
+      </div>
+    </aside>
+  }
+</div>
+
+<ng-template #stateBadge let-run>
+  <span class="state-label" [attr.data-tone]="stateInfo(run.state).tone">
+    <mat-icon>{{ stateInfo(run.state).icon }}</mat-icon
+    >{{ 'inference.state.' + run.state | translate }}
+  </span>
+</ng-template>
+
+<ng-template #confirmAction>
+  @if (pendingAction(); as action) {
+    <h2 mat-dialog-title>{{ 'inference.operation.' + action | translate }}</h2>
+    <mat-dialog-content>{{
+      'inference.confirm.' + action | translate: { count: pendingActionCount() }
+    }}</mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button [mat-dialog-close]="false">{{ 'common.cancel' | translate }}</button>
+      <button mat-flat-button [mat-dialog-close]="true">
+        {{ 'inference.operation.' + action | translate }}
+      </button>
+    </mat-dialog-actions>
+  }
+</ng-template>
+
+<ng-template #batchWizard>
+  <h2 mat-dialog-title>{{ 'inference.newBatch' | translate }}</h2>
+  <mat-dialog-content class="batch-dialog-content">
+    <div class="batch-steps">
+      <span [class.active]="wizardStep() === 1">{{ 'inference.configure' | translate }}</span>
+      <mat-icon>chevron_right</mat-icon>
+      <span [class.active]="wizardStep() === 2">{{ 'inference.review' | translate }}</span>
+    </div>
+    @if (wizardStep() === 1) {
+      <div class="draft-grid">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'inference.site' | translate }}</mat-label>
+          <mat-select [value]="draftRecipe" (selectionChange)="selectRecipe($event.value)">
+            @for (recipe of recipes(); track recipe.recipe) {
+              <mat-option [value]="recipe.recipe">{{ recipe.title }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'inference.batchName' | translate }}</mat-label>
+          <input matInput [(ngModel)]="draftName" />
+        </mat-form-field>
+      </div>
+      <div class="preset-columns">
+        <section class="preset-panel" aria-labelledby="preset-editor-heading">
+          <header class="preset-heading">
+            <h3 id="preset-editor-heading">{{ 'inference.presets' | translate }}</h3>
+            <button mat-button (click)="editPreset()" [disabled]="savingPreset()">
+              <mat-icon>add</mat-icon>{{ 'inference.newPreset' | translate }}
+            </button>
+          </header>
+          @if (presets().length) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'inference.selectPreset' | translate }}</mat-label>
+              <mat-select [value]="presetDraft.id" (selectionChange)="editPreset($event.value)"
+                [disabled]="savingPreset()">
+                @for (preset of presets(); track preset.id) {
+                  <mat-option [value]="preset.id">{{ preset.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'inference.presetName' | translate }}</mat-label>
+            <input matInput [(ngModel)]="presetDraft.name" [disabled]="savingPreset()" />
+          </mat-form-field>
+          <div class="preset-models">
+            @for (model of presetDraft.models; track model; let index = $index) {
+              <div class="preset-model">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{ 'inference.model' | translate }}</mat-label>
+                  <mat-select [(ngModel)]="model.model" [disabled]="savingPreset()">
+                    @for (name of models(); track name.value) {
+                      <mat-option [value]="name.value">{{ name.label }} · {{ name.provider }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{ 'inference.repetitions' | translate }}</mat-label>
+                  <input matInput type="number" min="1" step="1" [(ngModel)]="model.repetitions"
+                    [disabled]="savingPreset()" />
+                </mat-form-field>
+                <button mat-icon-button (click)="removePresetModel(index)"
+                  [disabled]="presetDraft.models.length < 2 || savingPreset()"
+                  [attr.aria-label]="'inference.removePresetModel' | translate">
+                  <mat-icon>remove_circle_outline</mat-icon>
+                </button>
+              </div>
+            }
+            <button mat-button (click)="addPresetModel()" [disabled]="savingPreset()">
+              <mat-icon>add</mat-icon>{{ 'inference.addPresetModel' | translate }}
+            </button>
+          </div>
+          <div class="preset-actions">
+            @if (presetDraft.id) {
+              <button mat-icon-button (click)="deletePreset()" [disabled]="savingPreset()"
+                [matTooltip]="'inference.deletePreset' | translate"
+                [attr.aria-label]="'inference.deletePreset' | translate">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            }
+            <span class="preset-spacer"></span>
+            <button mat-button (click)="savePreset()"
+              [disabled]="!validPreset || !presetChanged || savingPreset()">
+              {{ 'inference.savePreset' | translate }}
+            </button>
+            <button mat-stroked-button (click)="savePreset(true)" [disabled]="!validPreset || savingPreset()">
+              {{ (presetChanged ? 'inference.saveAndEnablePreset' : 'inference.enablePreset') | translate }}
+              <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </section>
+        <section class="preset-panel" aria-labelledby="active-presets-heading">
+          <header class="preset-heading">
+            <h3 id="active-presets-heading">{{ 'inference.activePresets' | translate }}</h3>
+            @if (enabledPresets().length) {
+              <span class="preset-count">{{ 'inference.batchRunCount' | translate: { count: draftCount } }}</span>
+            }
+          </header>
+          @for (selection of enabledPresets(); track selection) {
+            @if (findPreset(selection.preset); as preset) {
+              <div class="active-preset">
+                <div class="active-preset-name">
+                  <strong>{{ preset.name }}</strong>
+                  <small>{{ 'inference.presetModelCount' | translate: { count: preset.models.length } }}</small>
+                </div>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>{{ 'inference.harness' | translate }}</mat-label>
+                  <mat-select [(ngModel)]="selection.harness">
+                    @for (name of harnesses(); track name) {
+                      <mat-option [value]="name">{{ name }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <button mat-icon-button (click)="disablePreset(selection)"
+                  [attr.aria-label]="'inference.disablePreset' | translate"
+                  [matTooltip]="'inference.disablePreset' | translate">
+                  <mat-icon>remove_circle_outline</mat-icon>
+                </button>
+              </div>
+            }
+          } @empty {
+            <div class="preset-empty">{{ 'inference.noActivePresets' | translate }}</div>
+          }
+        </section>
+      </div>
+      <div class="draft-contracts">
+        <h3>{{ 'inference.contracts' | translate }}</h3>
+        <mat-checkbox [(ngModel)]="draftIncludeEndpoints">{{ 'inference.includeEndpoints' | translate }}</mat-checkbox>
+        <mat-checkbox [(ngModel)]="draftIncludeDatabaseContracts">{{ 'inference.includeDatabaseContracts' | translate }}</mat-checkbox>
+        <mat-checkbox [(ngModel)]="draftIncludeLiveReference">{{ 'inference.includeLiveReference' | translate }}</mat-checkbox>
+      </div>
+      <div class="draft-grid limits">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'inference.timeout' | translate }}</mat-label>
+          <input matInput type="number" min="1" max="24" [(ngModel)]="draftHours" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'inference.maxRetries' | translate }}</mat-label>
+          <input matInput type="number" min="0" step="1" [(ngModel)]="draftMaxRetries" />
+        </mat-form-field>
+      </div>
+    } @else {
+      <dl class="draft-review">
+        <div>
+          <dt>{{ 'inference.site' | translate }}</dt>
+          <dd>{{ draftSite }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'inference.totalRuns' | translate }}</dt>
+          <dd>{{ draftCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'inference.timeout' | translate }}</dt>
+          <dd>{{ draftHours }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'inference.maxRetries' | translate }}</dt>
+          <dd>{{ draftMaxRetries }}</dd>
+        </div>
+      </dl>
+      <div class="draft-contracts review-contracts">
+        <h3>{{ 'inference.contracts' | translate }}</h3>
+        <mat-checkbox [checked]="draftIncludeEndpoints" disabled>{{ 'inference.includeEndpoints' | translate }}</mat-checkbox>
+        <mat-checkbox [checked]="draftIncludeDatabaseContracts" disabled>{{ 'inference.includeDatabaseContracts' | translate }}</mat-checkbox>
+        <mat-checkbox [checked]="draftIncludeLiveReference" disabled>{{ 'inference.includeLiveReference' | translate }}</mat-checkbox>
+      </div>
+      <ul class="draft-review-combos">
+        @for (combo of draftCombinations; track $index) {
+          <li>
+            <strong>{{ combo.model }}</strong
+            ><span>{{ combo.harness }}</span
+            ><span>× {{ combo.repetitions }}</span>
+          </li>
+        }
+      </ul>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    @if (wizardStep() === 1) {
+      <button mat-button mat-dialog-close>{{ 'common.cancel' | translate }}</button>
+      <button mat-flat-button [disabled]="!validDraft || savingPreset()" (click)="wizardStep.set(2)">
+        {{ 'inference.review' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+      </button>
+    } @else {
+      <button mat-button (click)="wizardStep.set(1)">{{ 'common.back' | translate }}</button>
+      <button mat-flat-button (click)="submitBatch()" [disabled]="pendingBatch()">
+        <mat-icon>play_arrow</mat-icon
+        >{{ 'inference.submitRuns' | translate: { count: draftCount } }}
+      </button>
+    }
+  </mat-dialog-actions>
+</ng-template>

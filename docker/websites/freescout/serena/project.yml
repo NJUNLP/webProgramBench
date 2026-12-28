@@ -1,0 +1,10 @@
+project_name: freescout
+languages: [php]
+read_only: true
+ignored_paths:
+  - vendor/**
+  - overrides/**
+  - storage/**
+  - public/**
+  - Modules/**
+  - node_modules/**

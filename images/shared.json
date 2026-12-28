@@ -1,0 +1,10 @@
+{
+  "wcs/mailu-resolver:0.1.0": "ghcr.io/njunlp/wcs/mailu-resolver@sha256:a9d82a2e795ce8e5c3b64880478b1c5690251f3f05229db12daf82816a4db1f0",
+  "wcs/mailu-admin:0.1.0": "ghcr.io/njunlp/wcs/mailu-admin@sha256:e7e4bd3e5141cb9b7091763c9022d849a3156f0ea67af75f2abe0af89ffb6b98",
+  "wcs/mailu-smtp:0.1.0": "ghcr.io/njunlp/wcs/mailu-smtp@sha256:dd5d0a8eb37319b7394577a87b2943b3f7aa6390577cc8ee1fb2af39cc43078d",
+  "wcs/mailu-imap:0.1.0": "ghcr.io/njunlp/wcs/mailu-imap@sha256:0b08612222491c726741066a37c13a3f46bd0af94c3449ff76c6bf07c9274e04",
+  "wcs/mailu-front:0.1.1": "ghcr.io/njunlp/wcs/mailu-front@sha256:b781d9c57c167f335a22deb19490a2832ab3a5605c2214cea5cd4e9883c2be6b",
+  "wcs/vnc:0.1.0": "ghcr.io/njunlp/wcs/vnc@sha256:4f108a0ad45637f10e852d4a13461ef9a812b25c559b6455a3367aa52535ae80",
+  "wcs/coredns:0.1.0": "ghcr.io/njunlp/wcs/coredns@sha256:19239eaaabc8006e54e85cb8a82da808f549e82335ccbe7c48674e6b0b961e27",
+  "redis:7-alpine": "docker.io/library/redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+}

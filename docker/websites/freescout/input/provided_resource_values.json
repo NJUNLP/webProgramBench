@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "Bootstrap administrator account": {
+      "BOOTSTRAP_ADMIN_EMAIL": "owner@mail.test",
+      "BOOTSTRAP_ADMIN_PASSWORD": "example-website-password"
+    }
+  }
+}

@@ -1,0 +1,213 @@
+@if (!response()) {
+  <div class="calm-empty">{{ 'common.loadingEllipsis' | translate }}</div>
+} @else if (response().exit_code) {
+  <wcs-result [value]="response()" />
+} @else {
+  <section class="allocation-surface" data-testid="allocation-map">
+    <div class="allocation-toolbar">
+      <div class="kind-switch" role="group" [attr.aria-label]="'allocation.kind' | translate">
+        <button
+          mat-button
+          [class.selected]="kind() === 'ip'"
+          [attr.aria-pressed]="kind() === 'ip'"
+          (click)="switchKind('ip')"
+        >
+          {{ 'allocation.ip' | translate }}
+        </button>
+        <button
+          mat-button
+          [class.selected]="kind() === 'port'"
+          [attr.aria-pressed]="kind() === 'port'"
+          (click)="switchKind('port')"
+        >
+          {{ 'allocation.port' | translate }}
+        </button>
+      </div>
+      <mat-form-field subscriptSizing="dynamic" class="pool-select"
+        ><mat-label>{{ 'allocation.pool' | translate }}</mat-label>
+        <mat-select [ngModel]="pool()?.key" (ngModelChange)="poolKey.set($event); changePool()">
+          @for (p of pools(); track p.key) {
+            <mat-option [value]="p.key">{{ p.key }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @if (kind() === 'port') {
+        <mat-form-field subscriptSizing="dynamic" class="protocol-select"
+          ><mat-label>{{ 'allocation.protocol' | translate }}</mat-label>
+          <mat-select [ngModel]="protocol()" (ngModelChange)="protocol.set($event); changePool()">
+            @for (p of ['tcp', 'udp']; track p) {
+              <mat-option [value]="p">{{ p.toUpperCase() }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      <mat-form-field subscriptSizing="dynamic" class="experiment-select"
+        ><mat-label>{{ 'allocation.highlight' | translate }}</mat-label>
+        <mat-select [ngModel]="experiment()" (ngModelChange)="highlight($event)">
+          <mat-option value="">{{ 'workflows.allExperiments' | translate }}</mat-option>
+          @for (e of experiments(); track e.directory) {
+            <mat-option [value]="e.directory"
+              >{{ view.title(e) }} · {{ view.subtitle(e) }}</mat-option
+            >
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <div class="matrix-legend" [attr.aria-label]="'allocation.legend' | translate">
+      @for (state of states; track state) {
+        <button
+          class="legend-item"
+          (click)="locateState(state)"
+          [disabled]="!counts()[state]"
+          [attr.data-state]="state"
+        >
+          <span class="swatch" [attr.data-state]="state"></span><span>{{ stateLabel(state) }}</span
+          ><b>{{ counts()[state] | number }}</b>
+        </button>
+      }
+    </div>
+    @if (data()?.errors?.length || data()?.warnings?.length) {
+      <div class="map-warning" role="status">
+        <mat-icon>warning</mat-icon>{{ 'allocation.incomplete' | translate }}
+        <details>
+          <summary>{{ 'common.details' | translate }}</summary>
+          @for (e of data()?.errors || []; track $index) {
+            <p>{{ e.source }}: {{ e.message }}</p>
+          }
+          @for (e of data()?.warnings || []; track $index) {
+            <p>{{ e.message }}</p>
+          }
+        </details>
+      </div>
+    }
+    @if (pool()) {
+      <div class="matrix-meta">
+        <span>{{ label(start()) }} <span aria-hidden="true">→</span> {{ label(end()) }}</span
+        ><span>{{
+          (kind() === 'ip' ? 'allocation.ipScope' : 'allocation.portScope') | translate
+        }}</span>
+      </div>
+      <div class="matrix-board" #board (wheel)="wheel($event)" (mouseleave)="resetWheel()">
+        <div
+          class="matrix-grid"
+          role="grid"
+          [attr.aria-label]="'allocation.matrix' | translate"
+          [attr.aria-rowcount]="Math.ceil(cells().length / dimensions().columns)"
+          [attr.aria-colcount]="dimensions().columns"
+          (pointermove)="hover($event)"
+          (click)="pick($event)"
+        >
+          <canvas #canvas class="matrix-canvas" aria-hidden="true"></canvas>
+          <span #ink class="canvas-ink" aria-hidden="true"></span>
+          @if (activeCell(); as cell) {
+            <div
+              class="matrix-row"
+              role="row"
+              [attr.aria-rowindex]="Math.floor((cell.value - start()) / dimensions().columns) + 1"
+            >
+              <button
+                role="gridcell"
+                class="matrix-cell"
+                [attr.data-state]="cell.state"
+                [attr.data-value]="cell.value"
+                [class.dimmed]="!!experiment() && !cell.highlighted"
+                [class.highlighted]="!!experiment() && cell.highlighted"
+                [class.chosen]="selected() === cell.value"
+                [attr.aria-colindex]="((cell.value - start()) % dimensions().columns) + 1"
+                [attr.aria-label]="cell.ariaLabel"
+                [attr.aria-selected]="selected() === cell.value"
+                [title]="cell.ariaLabel"
+                [style.left.px]="activePosition().x"
+                [style.top.px]="activePosition().y"
+                [style.width.px]="dimensions().square"
+                [style.height.px]="dimensions().square"
+                (keydown)="keyboard($event)"
+                (click)="choose(cell); $event.stopPropagation()"
+              ></button>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="matrix-navigation">
+        <span>{{
+          'allocation.onePerCell'
+            | translate: { unit: kind() === 'ip' ? 'IP' : ('allocation.portUnit' | translate) }
+        }}</span>
+        <div class="pager">
+          <button
+            mat-icon-button
+            [disabled]="currentPage() === 0"
+            [attr.aria-label]="'common.previousPage' | translate"
+            (click)="setPage(currentPage() - 1)"
+          >
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <label class="page-number"
+            ><span>{{ 'allocation.page' | translate }}</span
+            ><input
+              type="number"
+              [attr.aria-label]="'allocation.page' | translate"
+              [ngModel]="currentPage() + 1"
+              (ngModelChange)="setPage($event - 1)"
+              min="1"
+              [max]="pages()"
+            /><span>/ {{ pages() | number }}</span></label
+          >
+          <button
+            mat-icon-button
+            [disabled]="currentPage() + 1 >= pages()"
+            [attr.aria-label]="'common.nextPage' | translate"
+            (click)="setPage(currentPage() + 1)"
+          >
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
+      <section
+        class="cell-inspector"
+        [attr.aria-label]="'allocation.details' | translate"
+        aria-live="polite"
+      >
+        @if (selectedCell(); as cell) {
+          <div class="inspector-heading">
+            <strong
+              >{{ label(cell.value) }}
+              @if (kind() === 'port') {
+                <small>{{ protocol().toUpperCase() }}</small>
+              }</strong
+            ><span class="status-label"
+              ><span class="swatch" [attr.data-state]="cell.state"></span
+              >{{ stateLabel(cell.state) }}</span
+            >
+          </div>
+          <div class="evidence-grid">
+            <div>
+              <span class="evidence-caption">{{ 'allocation.reservation' | translate }}</span
+              ><span [title]="ownerNames(cell.reservations)">{{
+                ownerNames(cell.reservations) ||
+                  (data()?.sources?.ledger
+                    ? ('common.none' | translate)
+                    : ('allocation.states.unknown' | translate))
+              }}</span>
+            </div>
+            <div>
+              <span class="evidence-caption">{{ 'allocation.observation' | translate }}</span
+              ><span [title]="evidence(cell.occupied)">{{
+                evidence(cell.occupied) ||
+                  (cell.state === 'unknown'
+                    ? ('allocation.states.unknown' | translate)
+                    : ('common.none' | translate))
+              }}</span>
+            </div>
+          </div>
+        } @else {
+          <div class="inspector-placeholder">
+            <mat-icon>search</mat-icon><span>{{ 'allocation.inspectHint' | translate }}</span>
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="calm-empty">{{ 'resources.notConfigured' | translate }}</div>
+    }
+  </section>
+}
