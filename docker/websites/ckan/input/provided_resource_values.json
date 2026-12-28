@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "InitialAdministratorAccount": {
+      "INITIAL_ADMIN_USERNAME": "wcs_owner",
+      "INITIAL_ADMIN_EMAIL": "owner@mail.test",
+      "INITIAL_ADMIN_PASSWORD": "example-website-password"
+    }
+  }
+}

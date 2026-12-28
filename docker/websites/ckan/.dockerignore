@@ -1,0 +1,26 @@
+# Version-control metadata, local secrets and runtime artifacts never enter
+# the build context. Everything the application needs to build (source,
+# templates, static assets, requirement locks) stays in.
+.git
+src/.git
+**/.git
+**/.gitignore
+.env
+.env.*
+**/*.key
+**/*.pem
+
+# Python and test artifacts.
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.pytest_cache
+**/.mypy_cache
+
+# Dependency caches (never committed, restored by the image build).
+src/node_modules
+
+# Local adaptation outputs, if any are produced next to this file.
+exports
+output
+workspace

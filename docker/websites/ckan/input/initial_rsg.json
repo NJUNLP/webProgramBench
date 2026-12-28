@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialAdministratorAccount",
+        "description": "The startup-seeded CKAN site administrator. It can sign in through the native login form, manage users and organizations, create and administer datasets and resources, and reach the site administration pages.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "role": {
+            "type": "string",
+            "value": "sysadmin"
+          },
+          "sysadmin": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

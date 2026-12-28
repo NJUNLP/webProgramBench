@@ -1,0 +1,6 @@
+.git
+src/.git
+**/node_modules
+**/dist
+**/dist-migration
+exports

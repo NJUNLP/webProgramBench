@@ -1,0 +1,8 @@
+services:
+  api:
+    dns:
+      - '{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}'
+    networks:
+      hub:
+        ipv4_address: '{{ auto }}'
+        gw_priority: 1

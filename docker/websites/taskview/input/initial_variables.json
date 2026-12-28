@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialUserAccount",
+      "name": "INITIAL_USER_LOGIN",
+      "type": "string",
+      "description": "Login name of the startup-provisioned active ordinary TaskView member.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9._-]{3,64}$",
+      "example": "owner"
+    },
+    {
+      "resource": "InitialUserAccount",
+      "name": "INITIAL_USER_EMAIL",
+      "type": "string",
+      "description": "Email address used to sign in to the startup-provisioned active ordinary TaskView member and to receive its mail.",
+      "secret": false,
+      "regex": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "InitialUserAccount",
+      "name": "INITIAL_USER_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password of the startup-provisioned active ordinary TaskView member.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{6,128}$",
+      "example": "example-website-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialUserAccount",
+      "variable": "INITIAL_USER_LOGIN",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialUserAccount",
+      "variable": "INITIAL_USER_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialUserAccount",
+      "variable": "INITIAL_USER_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

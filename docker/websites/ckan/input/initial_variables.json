@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_USERNAME",
+      "type": "string",
+      "description": "Username used to sign in to the startup-seeded CKAN sysadmin account. CKAN user names allow letters, digits, underscores and hyphens.",
+      "secret": false,
+      "regex": "^[a-zA-Z0-9_\\-]{3,255}$",
+      "example": "wcs_owner"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_EMAIL",
+      "type": "string",
+      "description": "Mailu address assigned to the startup-seeded CKAN sysadmin account and used by the password-reset workflow.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9._%+\\-]{0,63}@[A-Za-z0-9][A-Za-z0-9.\\-]{0,190}\\.[A-Za-z]{2,63}$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password used to sign in to the startup-seeded CKAN sysadmin account.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{8,128}$",
+      "example": "example-website-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_USERNAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

@@ -1,0 +1,6 @@
+{
+  "wcs/website-taskview:0.1.0": "ghcr.io/njunlp/wcs/website-taskview@sha256:3a7ec7769c5a6cd27180aaf2fb512613c228467f2de3a4445d85e6c3386f46ad",
+  "wcs/website-taskview-api:0.1.0": "ghcr.io/njunlp/wcs/website-taskview-api@sha256:d029ca92e1cbf28999f06303de7cd97a151ff379b5d2dfd9802524efe5750352",
+  "wcs/website-taskview-migration:0.1.0": "ghcr.io/njunlp/wcs/website-taskview-migration@sha256:8eaf817c499bc498895d718c32f0b70c680a9f50b2ecf1249f4f0b08ec3c0042",
+  "postgres:16-alpine": "docker.io/library/postgres@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6"
+}

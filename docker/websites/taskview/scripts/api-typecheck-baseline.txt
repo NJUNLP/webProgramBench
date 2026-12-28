@@ -1,0 +1,35 @@
+# Type errors present in the upstream TaskView 1.56.0 API source.
+#
+# `pnpm run type-check` (tsc --noEmit, strict) is a complete check of the API
+# source plus the WCS adapter entry points in wcs/. Upstream 1.56.0 does not
+# compile cleanly under the versions pinned in its own pnpm-lock.yaml: the
+# errors below are reproducible from a pristine snapshot with no local edits
+# (git diff api/ is empty). They come from three upstream problems:
+#
+#   - src/migrations/migrate.ts patches PoolClient.query/release and reads
+#     client.lastQuery, which @types/pg 8.16.0 does not declare;
+#   - several $logger.error("message", contextObject) calls do not match the
+#     logger overloads in src/modules/logget.ts;
+#   - drizzle insert types expect `amount: string` while the caller passes a
+#     number, and RecurrenceGenerator narrows `outcome.ended` too late.
+#
+# The build therefore runs the full type check in strict mode and fails on any
+# error that is not listed here. Entries are normalized to
+# `path(line,col): error TScode`, so line shifts caused by edits also fail the
+# build and force a review of this file. Do not add entries for WCS adapter
+# code (wcs/**): those must type-check cleanly, and the script rejects them
+# regardless of this list.
+src/migrations/migrate.ts(71,71): error TS2339
+src/migrations/migrate.ts(75,9): error TS2322
+src/migrations/migrate.ts(75,25): error TS7019
+src/migrations/migrate.ts(77,20): error TS2339
+src/migrations/migrate.ts(79,40): error TS2345
+src/tv-modules/auth/AuthModel.ts(146,53): error TS2769
+src/tv-modules/auth/AuthModel.ts(170,67): error TS2769
+src/tv-modules/auth/AuthModel.ts(255,55): error TS2769
+src/tv-modules/auth/AuthModel.ts(268,85): error TS2769
+src/tv-modules/collaboration/CollaborationManager.ts(93,21): error TS2578
+src/tv-modules/recurrence/RecurrenceGenerator.ts(161,25): error TS18048
+src/tv-modules/recurrence/RecurrenceGenerator.ts(162,25): error TS18048
+src/tv-modules/tasks/TasksRepository.ts(662,95): error TS2769
+src/utils/api.ts(8,28): error TS2769

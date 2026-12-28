@@ -1,0 +1,124 @@
+services:
+  target:
+    image: wcs/website-taskview:0.1.0
+    init: true
+    environment:
+      # Written to /usr/share/nginx/html/config.js at container start. Must be the
+      # same origin the browser uses, otherwise the SPA falls back to the vendor API.
+      TASKVIEW_API_URL: http://website.test
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/]
+      interval: 5s
+      retries: 30
+
+  api:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-taskview-api:0.1.0
+    init: true
+    environment:
+      NODE_ENV: production
+      APP_PORT: '1401'
+      APP_URL: http://website.test
+      WCS_WEBSITE_ID: taskview
+      DB_HOST: database
+      DB_PORT: '5432'
+      DB_NAME: website
+      DB_USER: website
+      DB_PASSWORD: website
+      DB_POOL_MAX: '10'
+      PM2_INSTANCES: '1'
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      JWT_ALG: HS256
+      JWT_SIGN: example-taskview-only-not-for-production
+      ACCESS_LIFE_TIME: 1d
+      REFRESH_LIFE_TIME: 2d
+      CORS_ALLOWED_ORIGINS: http://website.test
+      CORS_REMOVE_DEFAULT_ALLOWED_ORIGINS: 'true'
+      AUTH_LOGIN_METHODS: magic-link,password
+      ALLOW_PUBLIC_REGISTRATION: 'true'
+      # Email.ts ignores SMTP_PORT: the port is chosen from SMTP_ENCRYPTION
+      # (ssl -> 465, tls -> 587, anything else -> 25). Mailu listens on 25
+      # without AUTH, so encryption and credentials stay empty.
+      SMTP_HOST: mail.test
+      SMTP_PORT: '25'
+      SMTP_USERNAME: ''
+      SMTP_PASSWORD: ''
+      SMTP_ENCRYPTION: ''
+      SMTP_FROM_NAME: TaskView
+      SMTP_FROM_EMAIL: noreply@mail.test
+      INVITE_EMAIL_ENABLED: 'true'
+      PASSWORD_CHANGE_CONFIRMATION: email
+    depends_on:
+      database:
+        condition: service_healthy
+      migration:
+        condition: service_completed_successfully
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:1401/module/auth/login-options]
+      interval: 5s
+      start_period: 30s
+      retries: 30
+
+  migration:
+    image: wcs/website-taskview-migration:0.1.0
+    init: true
+    restart: 'no'
+    environment:
+      NODE_ENV: production
+      DB_HOST: database
+      DB_PORT: '5432'
+      DB_NAME: website
+      DB_USER: website
+      DB_PASSWORD: website
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U website -d website]
+      interval: 2s
+      retries: 30
+
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'
+
+volumes:
+  database: {}

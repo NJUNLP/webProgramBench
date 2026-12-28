@@ -1,0 +1,9 @@
+project_name: ckan
+languages: [python]
+read_only: true
+ignored_paths:
+  - .git/**
+  - '**/__pycache__/**'
+  - '*.egg-info/**'
+  - ckan.egg-info/**
+  - node_modules/**

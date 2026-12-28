@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialUserAccount",
+        "description": "The active ordinary member created at startup by claiming the account seeded by the database migration. The account owns a personal workspace organization with an owner membership and its Inbox project; it has no site-wide administrator role, and project-level permissions come from collaboration roles.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "permission": {
+            "type": "string",
+            "value": "ordinary_user"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

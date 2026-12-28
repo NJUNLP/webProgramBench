@@ -1,0 +1,140 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-ckan:0.1.0
+    init: true
+    environment:
+      WCS_WEBSITE_ID: ckan
+      CKAN_INI: /srv/app/ckan.ini
+      # Core CONFIG_FROM_ENV_VARS whitelist (ckanext-envvars is not installed).
+      PGHOST: database
+      PGPORT: "5432"
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      PGSSLMODE: disable
+      CKAN_SQLALCHEMY_URL: postgresql://website:website@database:5432/website
+      CKAN_DATASTORE_WRITE_URL: postgresql://website:website@database:5432/website_datastore
+      CKAN_DATASTORE_READ_URL: postgresql://website_ro:website_ro@database:5432/website_datastore
+      CKAN_REDIS_URL: redis://redis:6379/1
+      CKAN_SOLR_URL: http://solr:8983/solr/ckan
+      CKAN_SITE_ID: default
+      # ckan.site_url drives login redirects, password-reset/invite links and
+      # every browser-facing URL; it must match the experiment entry point.
+      CKAN_SITE_URL: http://website.test
+      CKAN_STORAGE_PATH: /var/lib/ckan
+      CKAN_DATAPUSHER_URL: http://datapusher:8800
+      # Mailu on the experiment Hub: plaintext port 25, no AUTH, STARTTLS off.
+      # smtp.user / smtp.password are deliberately unset.
+      CKAN_SMTP_SERVER: mail.test:25
+      CKAN_SMTP_STARTTLS: "false"
+      CKAN_SMTP_MAIL_FROM: noreply@mail.test
+      CKAN_MAX_UPLOAD_SIZE_MB: "100"
+      UWSGI_HARAKIRI: "50"
+    depends_on:
+      database:
+        condition: service_healthy
+      solr:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      datapusher:
+        condition: service_healthy
+    # The application runs as uid 503; this sysctl lets it bind port 80
+    # without adding a privileged proxy layer.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    volumes:
+      - ckan_storage:/var/lib/ckan
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/api/action/status_show]
+      interval: 5s
+      retries: 60
+      start_period: 30s
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+      # Consumed by scripts/database-init.sh (mounted below) to create the
+      # DataStore database and its read-only role in the same instance.
+      DATASTORE_DB: website_datastore
+      DATASTORE_READONLY_USER: website_ro
+      DATASTORE_READONLY_PASSWORD: website_ro
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./scripts/database-init.sh:/docker-entrypoint-initdb.d/00-ckan-datastore.sh:ro
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      # Confirm the final TCP listener and query the initialized DataStore.
+      test:
+        - CMD-SHELL
+        - >-
+          pg_isready -h 127.0.0.1 -U website -d website_datastore &&
+          PGPASSWORD="$${POSTGRES_PASSWORD}" psql -h 127.0.0.1 -U website
+          -d website_datastore -c 'SELECT 1' >/dev/null
+      interval: 2s
+      retries: 30
+  solr:
+    # Schema version must match CKAN 2.11; dataset writes are synchronous and
+    # fail with SearchIndexError while Solr is unavailable.
+    image: ckan/ckan-solr:2.11-solr9
+    volumes:
+      - solr:/var/solr
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, wget, -qO, /dev/null, http://127.0.0.1:8983/solr/ckan/admin/ping]
+      interval: 5s
+      retries: 30
+  redis:
+    # Only the RQ job_* queues use Redis (no worker in this deployment);
+    # sessions use signed cookies. An unreachable Redis logs a critical
+    # message but does not block startup.
+    image: redis:7-alpine
+    volumes:
+      - redis:/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      retries: 30
+  datapusher:
+    # Imports csv/xls/xlsx/tsv/ods resources into the DataStore and calls back
+    # to http://target:80/api/3/action/datapusher_hook (see
+    # ckan.datapusher.callback_url_base baked into the image).
+    image: ckan/ckan-base-datapusher:0.0.21
+    environment:
+      # Keep DataPusher's download ceiling aligned with ckan.max_resource_size
+      # (100 MB); the image default is 1 MB and rejects larger CSVs.
+      DATAPUSHER_MAX_CONTENT_LENGTH: "104857600"
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, wget, -qO, /dev/null, http://127.0.0.1:8800/]
+      interval: 5s
+      retries: 30
+networks:
+  private:
+    name: '{{ auto }}'
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto:28 }}'
+          gateway: '{{ auto }}'
+volumes:
+  ckan_storage: {}
+  database: {}
+  solr: {}
+  redis: {}

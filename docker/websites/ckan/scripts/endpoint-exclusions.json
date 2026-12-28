@@ -1,0 +1,111 @@
+[
+  {
+    "path": "/:filename",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Flask static catch-all (src/ckan/config/middleware/flask_app.py:218-232, static_url_path=''): serves core public assets and uploaded group images under /uploads/... from ckan.storage_path. It is not a business operation, and as a one-segment dynamic token it would shadow every single-segment page route (/about, /dataset). Static assets are covered by frontend source analysis instead."
+  },
+  {
+    "path": "/webassets/:path",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Compiled webassets bundle endpoint (src/ckan/lib/webassets_tools.py:204-216 writes ckan.storage_path/webassets on first use). Runtime asset pipeline, not a site business capability."
+  },
+  {
+    "path": "/testing/primer",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Unconditional style/development preview page (src/ckan/views/util.py:37-47). No menu or template references it; it remains reachable in production but is outside the site's business surface."
+  },
+  {
+    "path": "/no/",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Legacy locale redirect that is unreachable: I18nMiddleware strips the known locale 'no' before routing (src/ckan/views/__init__.py:143-171), so /no/ is served as a Norwegian page and never reaches home.redirect_locale (src/ckan/views/home.py:110-130)."
+  },
+  {
+    "path": "/no/:path",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Same legacy locale redirect; I18nMiddleware consumes the first segment, so this rule is shadowed and cannot add a business operation."
+  },
+  {
+    "path": "/zh_CN/",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Legacy locale alias that only issues a 308 redirect to /zh_Hans_CN (src/ckan/views/home.py:110-130). Language selection is handled outside the routing table by I18nMiddleware."
+  },
+  {
+    "path": "/zh_CN/:path",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Same legacy locale alias as /zh_CN/; only a redirect, no business operation."
+  },
+  {
+    "path": "/zh_TW/",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Legacy locale alias that only issues a 308 redirect to /zh_Hant_TW (src/ckan/views/home.py:110-130)."
+  },
+  {
+    "path": "/zh_TW/:path",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Same legacy locale alias as /zh_TW/; only a redirect, no business operation."
+  },
+  {
+    "path": "/api/action/:logic_function",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "reason": "Unversioned Action API wildcard dispatcher (src/ckan/views/api.py:503-504). It shares the same handler and the same ckan.logic action registry as /api/3/action/<name>; the expanded canonical actions are exported instead, so keeping this wildcard would duplicate and make every action unaddressable."
+  },
+  {
+    "path": "/api/:ver/action/:logic_function",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "reason": "Versioned Action API wildcard dispatcher (src/ckan/views/api.py:505-508, version range 3..3). Replaced by the expanded /api/3/action/<name> entries; this is representation-level de-duplication, not removal of a capability."
+  },
+  {
+    "path": "/api/3/action/package_collaborator_create",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Unavailable in the deployed mode: ckan.auth.allow_dataset_collaborators defaults to false (src/ckan/config/config_declaration.yaml:565-568), so create raises ValidationError 'Dataset collaborators not enabled' (src/ckan/logic/action/create.py:689-691) and /dataset/collaborators/* routes are not registered (src/ckan/views/dataset.py:1247-1262)."
+  },
+  {
+    "path": "/api/3/action/package_collaborator_delete",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Unavailable while ckan.auth.allow_dataset_collaborators=false: delete raises ValidationError (src/ckan/logic/action/delete.py:350-353); the dataset edit page does not render a Collaborators tab (src/ckan/templates/package/edit_base.html:19-20)."
+  },
+  {
+    "path": "/api/3/action/package_collaborator_list",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "reason": "Unavailable while ckan.auth.allow_dataset_collaborators=false: list raises ValidationError (src/ckan/logic/action/get.py:234-237), and anonymous calls additionally hit an assert in the auth function (src/ckan/logic/auth/get.py:338-357)."
+  },
+  {
+    "path": "/api/3/action/package_collaborator_list_for_user",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "reason": "Unavailable while ckan.auth.allow_dataset_collaborators=false: returns 409 'Dataset collaborators not enabled' (src/ckan/logic/action/get.py:280-283)."
+  }
+]

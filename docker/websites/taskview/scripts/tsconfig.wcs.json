@@ -1,0 +1,20 @@
+// Type check for the WCS adapter entry points on top of the upstream API
+// program. The adapter files are copied to api/wcs/ during the image build, so
+// this config sits next to the upstream tsconfig.json and keeps its baseUrl and
+// path mapping. The upstream src/** program is included unchanged; the gate in
+// typecheck-api.sh separates its known upstream errors from adapter errors.
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/**/*",
+    "server.ts",
+    "app.d.ts",
+    "wcs/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "dist-wcs",
+    "dist-migration"
+  ]
+}

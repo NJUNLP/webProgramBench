@@ -1,0 +1,10 @@
+project_name: taskview
+languages: [typescript]
+read_only: true
+ignored_paths:
+  - "**/node_modules/**"
+  - "api/dist/**"
+  - "api/dist-migration/**"
+  - "api/postgresql/dist-migration/**"
+  - "web/dist/**"
+  - "**/*.tsbuildinfo"
