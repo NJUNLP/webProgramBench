@@ -1,0 +1,7 @@
+{
+  "wcs/infer-result/crater/infer_claude-opus-5-high_mini-swe-agent_r1-562612654ea0_20261220-013412:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:c8d7a42232589cab0901dd5f14a53c6aa8abdadf499a2d822dc07c2a2403922c",
+  "wcs/infer-result/crater/infer_gemini-4-neon-multi-high_mini-swe-agent_r1-49854038a239_20261220-013412:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:0660678e12178aad05c5b383ebfaf6c10341f366a26ad503f6b6c8f8909a7994",
+  "wcs/infer-result/crater/infer_gpt-6.3-astra-high_mini-swe-agent_r1-63f2955a3278_20261216-192648:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:a75dca20b35f95ad614f2c89e79ded2a8c4d2f9d24be480e14437cd8b0abb52f",
+  "wcs/infer-result/crater/infer_deepseek-v4.1-flash-high_mini-swe-agent_r1-816c37054097_20261216-192649:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:0eff22055fa59d476fac5d940cab7a5a2c8459d1ef1654f3c8a9e580533d3b22",
+  "wcs/infer-result/crater/infer_gpt-6.1-sol-high_mini-swe-agent_r1-a5eb05c32041_20261216-192648:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:8ff62b1f7abea4d7e14376488f57f86576b9361a9eefb1a69ce771d8d1860b0c"
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "Initial administrator account",
+      "name": "INITIAL_ADMIN_EMAIL",
+      "type": "string",
+      "description": "Email address of the startup-seeded company owner, entered into the admin login form.",
+      "secret": false,
+      "regex": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "Initial administrator account",
+      "name": "INITIAL_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password of the startup-seeded company owner, hashed by the application's native user model during initialization.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{10,128}$",
+      "example": "example-website-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "Initial administrator account",
+      "variable": "INITIAL_ADMIN_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "Initial administrator account",
+      "variable": "INITIAL_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

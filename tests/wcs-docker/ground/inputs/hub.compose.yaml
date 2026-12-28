@@ -1,0 +1,7 @@
+networks:
+  hub:
+    name: "{{ auto }}"
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"

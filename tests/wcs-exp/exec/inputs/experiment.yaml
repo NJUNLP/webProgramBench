@@ -1,0 +1,3 @@
+projects:
+  alpha: [consumer.compose.yaml]
+  zeta: [provider.compose.yaml]

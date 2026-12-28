@@ -1,0 +1,7 @@
+{
+  "hivekit-agent-minisweagent:0.1.0-integration.12": "ghcr.io/njunlp/hivekit-agent-minisweagent@sha256:efa0792e01c99ebf60fb256b6390828fe4cfaa31497b777332416e052b760731",
+  "hivekit-agent-pi:0.1.0-integration.0": "ghcr.io/njunlp/hivekit-agent-pi@sha256:a45600887307e859bd43478c907cd3b6f2b4f7f4ef38108c829f72017d456428",
+  "hivekit-agent-opencode:0.1.0-integration.0": "ghcr.io/njunlp/hivekit-agent-opencode@sha256:5efd496c949ef4ddcbde4b0a66aa17826fbc5a674c7803832f4260605106fa77",
+  "hivekit-proxy:0.1.0-integration.0": "ghcr.io/njunlp/hivekit-proxy@sha256:df01c57cd90e8f8517758f8f80b43f786bbc3c39e839a62152926c6cdcbc24c9",
+  "hivekit-postgres:16.15-integration.0": "ghcr.io/njunlp/hivekit-postgres@sha256:020b51c1ce1de0312805eb367b52fe614f05ef7d15954580ae84e09580025250"
+}

@@ -1,0 +1,20 @@
+services:
+  ground:
+    image: wcs/ground:0.1.0
+    entrypoint: []
+    command: [sleep, infinity]
+    user: '{{ auto }}'
+    volumes:
+      - type: bind
+        source: '{{ auto:workspace }}'
+        target: /workspace
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+networks:
+  private:
+    name: '{{ auto }}'
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'

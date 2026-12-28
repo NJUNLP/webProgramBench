@@ -1,0 +1,14 @@
+services:
+  target:
+    image: busybox:1.36
+    command: [sleep, infinity]
+    network_mode: none
+  api:
+    image: busybox:1.36
+    command: [sleep, infinity]
+    network_mode: none
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    volumes:
+      - ./export.sh:/opt/wcs/export.sh:ro
+      - ./export:/opt/wcs/input:ro

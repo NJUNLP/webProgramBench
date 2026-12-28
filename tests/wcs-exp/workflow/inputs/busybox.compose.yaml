@@ -1,0 +1,27 @@
+services:
+  left:
+    image: busybox:1.36
+    command: [sleep, infinity]
+    volumes:
+      - type: bind
+        source: '{{auto}}'
+        target: /work
+    networks:
+      business:
+        ipv4_address: '{{auto}}'
+  right:
+    image: busybox:1.36
+    command: [sleep, infinity]
+    volumes:
+      - type: bind
+        source: '{{ref:main#/services/left/volumes/0/source}}'
+        target: /work
+    networks:
+      business:
+        ipv4_address: '{{auto}}'
+networks:
+  business:
+    ipam:
+      config:
+        - subnet: '{{auto:28}}'
+          gateway: '{{auto}}'

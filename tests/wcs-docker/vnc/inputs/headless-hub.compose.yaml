@@ -1,0 +1,9 @@
+services:
+  ground:
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+networks:
+  hub:
+    external: true
+    name: "{{ ref:hub#/networks/hub/name }}"

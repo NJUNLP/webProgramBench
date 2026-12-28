@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "InitialWebsiteAccount": {
+      "COLLECTIVE": "wcs-mail",
+      "USERNAME": "tester",
+      "PASSWORD": "example-test-website-password"
+    },
+    "InitialSmtpConnection": {
+      "SMTP_NAME": "mailu-smtp"
+    },
+    "InitialImapConnection": {
+      "IMAP_NAME": "mailu-imap",
+      "MAILBOX_ADDRESS": "mail-tester@mail.test",
+      "MAILBOX_PASSWORD": "example-test-mailbox-password"
+    }
+  }
+}

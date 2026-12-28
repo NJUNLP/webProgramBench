@@ -1,0 +1,7 @@
+services:
+  agent:
+    environment:
+      DISPLAY: vnc:0
+  proxy:
+    environment:
+      WCS_HIVEKIT_DISPLAY_IPV4: "{{ ref:display#/services/vnc/networks/hub/ipv4_address }}"

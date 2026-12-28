@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "Initial administrator account",
+        "description": "Startup-seeded company owner that also holds the company-scoped super admin role and therefore every ability listed in the application configuration.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "value": "super admin"
+          },
+          "company_owner": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "Initial company workspace",
+        "description": "Startup-seeded single company workspace owned by the initial administrator, with the default payment methods, units and preferences created by the application's own company setup routine.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "slug": {
+            "type": "string",
+            "value": "crater"
+          },
+          "currency": {
+            "type": "string",
+            "value": "USD"
+          },
+          "time_zone": {
+            "type": "string",
+            "value": "UTC"
+          },
+          "language": {
+            "type": "string",
+            "value": "en"
+          },
+          "save_pdf_to_disk": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

@@ -1,0 +1,41 @@
+services:
+  target:
+    image: wcs/website-docspell:0.1.0
+    build:
+      context: .
+      target: target
+      additional_contexts:
+        endpoint-tools: ../../shared/endpoint-tools
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy
+  serena:
+    image: wcs/website-docspell-serena:0.1.0
+    build:
+      context: .
+      dockerfile: serena/Dockerfile
+      additional_contexts:
+        serena-tools: ../../shared/serena
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy
+  unoserver:
+    image: wcs/website-docspell-unoserver:0.1.0
+    build:
+      context: .
+      dockerfile: unoserver.Dockerfile
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy

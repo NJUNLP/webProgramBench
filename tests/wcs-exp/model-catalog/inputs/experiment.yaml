@@ -1,0 +1,3 @@
+projects:
+  ground: [ground.compose.yaml]
+models: [direct, think]

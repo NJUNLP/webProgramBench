@@ -1,0 +1,4 @@
+# Kolibri verifies content files by MD5 digest: Git must never convert line endings.
+*/KOLIBRI_DATA/content/storage/** binary
+*/KOLIBRI_DATA/content/databases/*.sqlite3 binary
+*/KOLIBRI_DATA/content/manifest.json text eol=lf

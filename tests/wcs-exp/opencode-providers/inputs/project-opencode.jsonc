@@ -1,0 +1,5 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // An optional project override, used only in the JSONC compatibility case.
+  "model": "preserved/selected",
+}

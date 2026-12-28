@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "id": "example/model",
+      "context_length": 32768,
+      "top_provider": {"max_completion_tokens": 4096},
+      "supported_parameters": ["tools", "temperature", "reasoning"],
+      "architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]},
+      "pricing": {"prompt": "99"}
+    },
+    {
+      "id": "example/second",
+      "context_length": 16384,
+      "top_provider": {"max_completion_tokens": 2048}
+    }
+  ]
+}

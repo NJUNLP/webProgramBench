@@ -1,0 +1,17 @@
+services:
+  runner:
+    image: wcs/judge:0.1.0
+    init: true
+    working_dir: /workspace
+    volumes:
+      - type: bind
+        source: "{{ auto }}"
+        target: /workspace
+      - type: bind
+        source: /etc/passwd
+        target: /etc/passwd
+        read_only: true
+      - type: bind
+        source: /etc/group
+        target: /etc/group
+        read_only: true

@@ -1,0 +1,43 @@
+providers:
+  gateway-a:
+    api_key_env: TEST_GATEWAY_A_KEY
+    models:
+      internal-model:
+        metadata_model: example/model
+        overrides:
+          context_length: 16000
+      other-model:
+        metadata_model: example/second
+      deepseek-think:
+        modelID: internal-deepseek
+        metadata_model: example/model
+        settings:
+          encoding: none
+        body:
+          temperature: 1
+          thinking:
+            type: enabled
+          reasoning_effort: max
+      deepseek-direct:
+        modelID: internal-deepseek
+        metadata_model: example/model
+        body:
+          temperature: 0
+          thinking:
+            type: disabled
+      not-selected:
+        metadata_model: not-in-the-response
+    base_url_env: GATEWAY_A_URL
+  gateway-b:
+    api_key_env: TEST_GATEWAY_B_KEY
+    api: responses
+    models:
+      response-model:
+        metadata_model: example/model
+    base_url_env: GATEWAY_B_URL
+  unused-gateway:
+    base_url_env: UNSET_URL
+    api_key_env: UNSET_KEY
+    models:
+      unused-global-model:
+        metadata_model: also-not-in-the-response

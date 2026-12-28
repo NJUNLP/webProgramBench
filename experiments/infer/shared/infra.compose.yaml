@@ -1,0 +1,13 @@
+services:
+  coredns:
+    volumes:
+      - type: bind
+        source: ./coredns/Corefile
+        target: /etc/coredns/Corefile
+        read_only: true
+networks:
+  hub:
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"

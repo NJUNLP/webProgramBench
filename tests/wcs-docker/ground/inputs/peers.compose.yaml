@@ -1,0 +1,67 @@
+services:
+  site:
+    image: wcs/test-ground-site:0.1.0
+    command: [python3, /site/app.py]
+    environment:
+      FIXTURE_NAME: first
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 2s
+      retries: 10
+  replacement:
+    image: wcs/test-ground-site:0.1.0
+    command: [python3, /site/app.py]
+    environment:
+      FIXTURE_NAME: replacement
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 2s
+      retries: 10
+  serena:
+    image: wcs/test-ground-site:0.1.0
+    command:
+      - /opt/serena/bin/serena
+      - start-mcp-server
+      - --transport
+      - streamable-http
+      - --host
+      - 0.0.0.0
+      - --port
+      - "9121"
+      - --project
+      - /site
+      - --context
+      - ide
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, python3, -c, "import socket; socket.create_connection(('localhost',9121)).close()"]
+      interval: 2s
+      retries: 10
+  postgres:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_USER: fixture
+      POSTGRES_PASSWORD: example-fixture-only
+      POSTGRES_DB: fixture
+      PGDATA: /var/lib/postgresql/data
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - pg-root:/var/lib/postgresql
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, pg_isready, -U, fixture, -d, fixture]
+      interval: 2s
+      retries: 10
+volumes:
+  pg-data: {}
+  pg-root: {}

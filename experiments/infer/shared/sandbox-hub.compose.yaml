@@ -1,0 +1,26 @@
+services:
+  agent:
+    environment:
+      HIVEKIT_HARNESS_INSTRUCTIONS_DIR: /opt/wcs/inference-instructions
+    volumes:
+      - type: bind
+        source: ../../../workflows/infer/mailu.md
+        target: /opt/wcs/inference-instructions/40-mailu.md
+        read_only: true
+      - type: bind
+        source: "{{ auto:logs/hivekit }}"
+        target: /logs
+  proxy:
+    # Docker's embedded DNS resolves private service names, forwarding business
+    # domain queries to the experiment's CoreDNS. Agent inherits this namespace.
+    dns:
+      - "{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}"
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+        gw_priority: 1
+
+networks:
+  hub:
+    external: true
+    name: "{{ ref:infra#/networks/hub/name }}"

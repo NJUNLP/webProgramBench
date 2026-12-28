@@ -1,0 +1,76 @@
+[
+  {
+    "path": "/api/v1/open/auth/openid/*",
+    "methods": [
+      "GET"
+    ],
+    "reason": "No OIDC provider is configured (backend.openid.enabled=false); CodeFlowRoutes returns 404 for both provider and resume paths. Local password, remember-me and TOTP login remain."
+  },
+  {
+    "path": "/api/v1/open/integration/item/*",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "reason": "integration-endpoint.enabled=false (upstream default); IntegrationEndpointRoutes.checkEnabled returns 404. Mailbox ingestion through the integration endpoint is outside this experiment."
+  },
+  {
+    "path": "/api/v1/open/integration/checkfile/*",
+    "methods": [
+      "GET"
+    ],
+    "reason": "integration-endpoint.enabled=false; the checkfile route is gated by the same switch and returns 404."
+  },
+  {
+    "path": "/api/v1/sec/addon/archive*",
+    "methods": [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE"
+    ],
+    "reason": "backend.addons.enabled=false makes AddonRoutes return 404 for the whole archive group; no external addon is installed or run."
+  },
+  {
+    "path": "/api/v1/sec/addon/run-config*",
+    "methods": [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE"
+    ],
+    "reason": "backend.addons.enabled=false; AddonRoutes returns 404 for run-config. The Elm clients are additionally gated on flags.config.addonsEnabled so retained pages do not request it."
+  },
+  {
+    "path": "/api/v1/sec/addon/run/*",
+    "methods": [
+      "POST"
+    ],
+    "reason": "backend.addons.enabled=false; AddonRunRoutes is only mounted inside AddonRoutes' enabled branch and otherwise returns 404."
+  },
+  {
+    "path": "/api/v1/sec/addonrunconfig*",
+    "methods": [
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE"
+    ],
+    "reason": "Addon-configuration functionality without a retained UI consumer. It is mounted outside the addons switch, so it remains reachable (not 404); it is excluded from the experiment scope and that reachability is recorded rather than reported as absent."
+  },
+  {
+    "path": "/api/v1/admin/*",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "reason": "No admin-endpoint.secret is configured, so AdminAuth replaces the entire admin group with notFound. These are operator maintenance operations with no user-facing entry point."
+  },
+  {
+    "path": "/internal/pubsub",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Service-to-service pubsub guarded by the Docspell-Internal-Api header; it is not published through the website entry and is not a user business API."
+  }
+]

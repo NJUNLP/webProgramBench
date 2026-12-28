@@ -1,0 +1,39 @@
+website.test mail.test {
+    errors
+    log
+    template IN A {
+        match ^website[.]test[.]$
+        answer "website.test. 1 IN A {$WEBSITE_IPV4}"
+        fallthrough
+    }
+    template IN A {
+        match ^mail[.]test[.]$
+        answer "mail.test. 1 IN A {$MAIL_IPV4}"
+        fallthrough
+    }
+    template IN MX {
+        match ^(website|mail)[.]test[.]$
+        answer "{{ .Name }} 1 IN MX 10 mail.test."
+        fallthrough
+    }
+    template IN TXT {
+        match ^(website|mail)[.]test[.]$
+        answer "{{ .Name }} 1 IN TXT \"v=spf1 mx -all\""
+        fallthrough
+    }
+    template IN ANY {
+        match ^(website|mail)[.]test[.]$
+        fallthrough
+    }
+    template IN ANY {
+        rcode NXDOMAIN
+    }
+}
+
+. {
+    errors
+    log
+    health :8080
+    ready :8181
+    forward . /etc/resolv.conf
+}

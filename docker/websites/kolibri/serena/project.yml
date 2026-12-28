@@ -1,0 +1,13 @@
+project_name: kolibri
+languages: [python, typescript]
+read_only: true
+# Only dependencies, build output and runtime/coverage artifacts are skipped.
+# The complete src/ tree is still mounted read-only at /source; ignoring a path
+# here never removes it from the Ground mount.
+ignored_paths:
+  - '**/node_modules/**'
+  - 'kolibri/**/build/**'
+  - 'kolibri/**/static/**'
+  - 'kolibri/dist/**'
+  - 'coverage/**'
+  - '.git/**'

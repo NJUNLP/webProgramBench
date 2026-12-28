@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "InitialFacility": {
+      "INITIAL_FACILITY_NAME": "Kolibri"
+    },
+    "InitialAdministratorAccount": {
+      "INITIAL_ADMIN_USERNAME": "wcs_admin",
+      "INITIAL_ADMIN_PASSWORD": "example-website-password"
+    }
+  }
+}

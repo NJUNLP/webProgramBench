@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialFacility",
+      "name": "INITIAL_FACILITY_NAME",
+      "type": "string",
+      "description": "Name of the startup-provisioned learning facility.",
+      "secret": false,
+      "regex": "^[^\\r\\n]{1,100}$",
+      "example": "Kolibri"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_USERNAME",
+      "type": "string",
+      "description": "Username used to sign in to the startup-provisioned administrator account.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9_]{1,30}$",
+      "example": "wcs_admin"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password used to sign in to the startup-provisioned administrator account.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{8,128}$",
+      "example": "example-website-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialFacility",
+      "variable": "INITIAL_FACILITY_NAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_USERNAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

@@ -1,0 +1,19 @@
+services:
+  ground:
+    command: [python3, /opt/wcs/start-ground.py]
+    volumes:
+      - type: bind
+        source: ./opencode.json
+        target: /opt/wcs/opencode.json
+        read_only: true
+      - type: bind
+        source: ../../../../experiments/testsuite/shared/ground/start-ground.py
+        target: /opt/wcs/start-ground.py
+        read_only: true
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+networks:
+  hub:
+    external: true
+    name: "{{ ref:hub#/networks/hub/name }}"

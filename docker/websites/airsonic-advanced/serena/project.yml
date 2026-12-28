@@ -1,0 +1,13 @@
+project_name: airsonic-advanced
+# Application logic, security, JDBC data access and the Subsonic REST surface are
+# all Java. JSP/JSTL have no usable LSP here; the webapp JavaScript is jQuery
+# helpers, minified libraries and inline JSP snippets, so it is intentionally not
+# symbol-analysed (Ground's grep covers text search).
+languages:
+  - java
+read_only: true
+ignored_paths:
+  - .git/**
+  - "**/target/**"
+  - repo/**
+  - airsonic-main/src/main/webapp/script/**

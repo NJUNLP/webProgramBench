@@ -1,0 +1,11 @@
+services:
+  client:
+    image: busybox:1.36
+    command: [sleep, infinity]
+    networks:
+      experiment:
+        ipv4_address: "{{ auto:3 }}"
+networks:
+  experiment:
+    external: true
+    name: "{{ ref:zeta#/networks/experiment/name }}"

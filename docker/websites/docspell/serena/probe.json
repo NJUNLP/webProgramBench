@@ -1,0 +1,16 @@
+{
+  "relative_path": "modules/common/src/main/scala/docspell/common/AccountId.scala",
+  "symbol": "AccountId",
+  "probes": [
+    {
+      "language": "scala",
+      "relative_path": "modules/common/src/main/scala/docspell/common/AccountId.scala",
+      "symbol": "AccountId"
+    },
+    {
+      "language": "elm",
+      "relative_path": "modules/webapp/src/main/elm/Comp/ShareMail.elm",
+      "symbol": "setMailInfo"
+    }
+  ]
+}

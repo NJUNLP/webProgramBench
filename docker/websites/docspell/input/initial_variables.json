@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialWebsiteAccount",
+      "name": "COLLECTIVE",
+      "type": "string",
+      "description": "Collective part of the sign-in identifier.",
+      "secret": false,
+      "regex": "^[^\\r\\n]+$",
+      "example": "wcs-mail"
+    },
+    {
+      "resource": "InitialWebsiteAccount",
+      "name": "USERNAME",
+      "type": "string",
+      "description": "Username part of the sign-in identifier. Sign in with COLLECTIVE/USERNAME.",
+      "secret": false,
+      "regex": "^[^\\r\\n]+$",
+      "example": "tester"
+    },
+    {
+      "resource": "InitialWebsiteAccount",
+      "name": "PASSWORD",
+      "type": "string",
+      "description": "Password for the initial Docspell user.",
+      "secret": true,
+      "regex": "^[^\\r\\n]+$",
+      "example": "example-test-website-password"
+    },
+    {
+      "resource": "InitialSmtpConnection",
+      "name": "SMTP_NAME",
+      "type": "string",
+      "description": "Saved SMTP connection belonging to the initial Docspell user.",
+      "secret": false,
+      "regex": "^[^\\r\\n]+$",
+      "example": "mailu-smtp"
+    },
+    {
+      "resource": "InitialImapConnection",
+      "name": "IMAP_NAME",
+      "type": "string",
+      "description": "Saved IMAP connection belonging to the initial Docspell user.",
+      "secret": false,
+      "regex": "^[^\\r\\n]+$",
+      "example": "mailu-imap"
+    },
+    {
+      "resource": "InitialImapConnection",
+      "name": "MAILBOX_ADDRESS",
+      "type": "string",
+      "description": "Mailu inbox username and sender address of the preconfigured SMTP connection.",
+      "secret": false,
+      "regex": "^[^\\r\\n]+$",
+      "example": "mail-tester@mail.test"
+    },
+    {
+      "resource": "InitialImapConnection",
+      "name": "MAILBOX_PASSWORD",
+      "type": "string",
+      "description": "Password for the test inbox used by the preconfigured IMAP connection.",
+      "secret": true,
+      "regex": "^[^\\r\\n]+$",
+      "example": "example-test-mailbox-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialWebsiteAccount",
+      "variable": "COLLECTIVE",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialWebsiteAccount",
+      "variable": "USERNAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialWebsiteAccount",
+      "variable": "PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialSmtpConnection",
+      "variable": "SMTP_NAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialImapConnection",
+      "variable": "IMAP_NAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialImapConnection",
+      "variable": "MAILBOX_ADDRESS",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialImapConnection",
+      "variable": "MAILBOX_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

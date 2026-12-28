@@ -1,0 +1,16 @@
+services:
+  coredns:
+    image: wcs/coredns:0.1.0
+    build:
+      context: ./coredns
+  vnc:
+    image: wcs/vnc:0.1.0
+    build:
+      context: ./vnc
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy

@@ -1,0 +1,7 @@
+{
+  "wcs/infer-result/docspell/infer_claude-opus-5-high_mini-swe-agent_r1-61a39741fd4b_20261220-013419:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:ea37f37599a603c0eaf58faefca50f23f24a0c86264f882976fa25a7b6a821f2",
+  "wcs/infer-result/docspell/infer_gemini-4-neon-multi-high_mini-swe-agent_r1-05eb494a0abc_20261220-013432:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:02b46b495d795036c42f2f8d6672f3657a9e498db4eb7d4ef9934c5456389f28",
+  "wcs/infer-result/docspell/infer_gpt-6.3-astra-high_mini-swe-agent_r1-7f3e95fc2da2_20261217-164006:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:308728bd30acf39bfa91b1aa0441a4d9357eb4449f83a89d1d45da0dfa5ee62e",
+  "wcs/infer-result/docspell/infer_deepseek-v4.1-flash-high_mini-swe-agent_r1-ba3b5eee9c2a_20261217-041559:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:42b19a61328217379116fa439feb09f30560334ae307e222fa15d9ecb7bbe05e",
+  "wcs/infer-result/docspell/infer_gpt-6.1-sol-high_mini-swe-agent_r1-4fa386cdd1ab_20261217-041559:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:6d9cf9b551c170f333b5fb0f531a036aa197b0d1f7f894b81bdebb8113d7ab0c"
+}

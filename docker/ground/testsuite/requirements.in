@@ -1,0 +1,11 @@
+# Generation runtime, based on V2 requirements-testsuite.txt. Serena belongs to websites.
+beautifulsoup4==4.14.2
+fastapi==0.139.0
+lxml>=5.3,<7
+mcp==1.28.1
+networkx==3.6.1
+psycopg2-binary==2.9.12
+PyMySQL==1.1.2
+PyYAML==6.0.2
+SQLAlchemy==2.0.51
+uvicorn[standard]==0.50.0

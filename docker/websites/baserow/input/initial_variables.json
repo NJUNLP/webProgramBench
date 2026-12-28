@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "AdminAccount",
+      "name": "ADMIN_ACCOUNT_EMAIL",
+      "type": "string",
+      "description": "Email address used to sign in as the startup-seeded Baserow administrator.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9][A-Za-z0-9._%+\\-]{0,63}@[A-Za-z0-9][A-Za-z0-9.\\-]{0,190}\\.[A-Za-z]{2,63}$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "AdminAccount",
+      "name": "ADMIN_ACCOUNT_PASSWORD",
+      "type": "string",
+      "description": "Password used to sign in as the startup-seeded Baserow administrator.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{10,128}$",
+      "example": "Example-website-123!"
+    },
+    {
+      "resource": "Workspace",
+      "name": "INITIAL_WORKSPACE_NAME",
+      "type": "string",
+      "description": "Display name of the startup-seeded empty workspace. Discover its runtime ID through the workspace list.",
+      "secret": false,
+      "regex": "^[^\\r\\n]+$",
+      "example": "WCS Workspace"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "AdminAccount",
+      "variable": "ADMIN_ACCOUNT_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "AdminAccount",
+      "variable": "ADMIN_ACCOUNT_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "Workspace",
+      "variable": "INITIAL_WORKSPACE_NAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

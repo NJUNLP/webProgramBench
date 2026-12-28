@@ -1,0 +1,23 @@
+projects: []
+project_serena_folder_location: /var/lib/wcs/serena
+excluded_tools:
+  - search_for_pattern
+  - list_memories
+  - read_memory
+gui_log_window: false
+web_dashboard: false
+web_dashboard_open_on_launch: false
+ls_specific_settings:
+  scala:
+    # The snapshot is only ever mounted read-only at /source. Answering Metals'
+    # "Import build" prompt would run sbt bloopInstall, which writes .bloop/.bsp,
+    # target and project/target into the workspace root. Those paths are not
+    # redirected, so decline the import and let Metals serve document/workspace
+    # symbols through its fallback presentation compiler. The .metals directory
+    # itself is redirected to the writable analysis volume by a tracked symlink
+    # in the source tree.
+    auto_import_build: false
+    metals_version: "1.6.4"
+  elm:
+    elm_language_server_version: "2.8.0"
+    elm_compiler_version: "0.19.1-6"

@@ -1,0 +1,33 @@
+services:
+  ground:
+    image: wcs/ground:0.1.0
+    user: "{{ auto }}"
+    command: [sleep, infinity]
+    init: true
+    working_dir: /workspace
+    environment:
+      HOME: /workspace
+      XDG_CONFIG_HOME: /workspace/.config
+      TMPDIR: /tmp
+    networks:
+      net:
+        ipv4_address: "{{ auto }}"
+    volumes:
+      - type: bind
+        source: "{{ auto }}"
+        target: /workspace
+      - type: bind
+        source: /etc/passwd
+        target: /etc/passwd
+        read_only: true
+      - type: bind
+        source: /etc/group
+        target: /etc/group
+        read_only: true
+networks:
+  net:
+    name: "{{ auto }}"
+    ipam:
+      config:
+        - subnet: "{{ auto }}"
+          gateway: "{{ auto }}"

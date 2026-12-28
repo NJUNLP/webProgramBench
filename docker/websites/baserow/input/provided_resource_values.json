@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "AdminAccount": {
+      "ADMIN_ACCOUNT_EMAIL": "owner@mail.test",
+      "ADMIN_ACCOUNT_PASSWORD": "Example-website-123!"
+    },
+    "Workspace": {
+      "INITIAL_WORKSPACE_NAME": "WCS Workspace"
+    }
+  }
+}

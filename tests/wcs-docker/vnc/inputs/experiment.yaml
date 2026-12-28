@@ -1,0 +1,9 @@
+projects:
+  hub:
+    - hub.compose.yaml
+  display:
+    - ../../../../docker/shared/vnc/compose.yaml
+    - vnc-hub.compose.yaml
+  clients:
+    - ../../../../docker/ground/testsuite/compose.yaml
+    - clients.compose.yaml

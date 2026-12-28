@@ -1,0 +1,4 @@
+{
+  "wcs/website-kolibri:0.1.0": "ghcr.io/njunlp/wcs/website-kolibri@sha256:483e144bdfcf490743bcbdbda70f3036930624df713ae2e767ce8c4ed1a2cebc",
+  "postgres:16-bookworm": "docker.io/library/postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+}

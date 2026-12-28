@@ -1,0 +1,7 @@
+services:
+  coredns:
+    image: wcs/coredns:0.1.0
+    healthcheck:
+      test: [CMD, /bin/busybox, wget, -Y, "off", -q, -O, /dev/null, http://127.0.0.1:8181/ready]
+      interval: 2s
+      retries: 30

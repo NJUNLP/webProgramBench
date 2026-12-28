@@ -1,0 +1,7 @@
+providers:
+  fixture:
+    base_url_env: UNUSED_TEST_URL
+    api_key_env: UNUSED_TEST_KEY
+    models:
+      alpha: {}
+      beta: {}

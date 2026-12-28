@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "website": "fixture",
+  "database": "internal-database",
+  "tables": [
+    {
+      "schema": "public",
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": "nextval(private_sequence)",
+          "nullable": false
+        },
+        {
+          "name": "roles",
+          "type": "text[]",
+          "default": "{}",
+          "nullable": true
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "references": "private"
+        }
+      ],
+      "indexes": [
+        "private-index"
+      ],
+      "checks": [
+        "private-check"
+      ]
+    },
+    {
+      "schema": "tenant",
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "events",
+      "columns": [
+        {
+          "name": "state",
+          "type": "\"custom\".\"OrderState\"[]"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(10,2)"
+        }
+      ],
+      "primary_key": []
+    }
+  ]
+}

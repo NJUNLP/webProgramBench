@@ -1,0 +1,10 @@
+projects:
+  infra:
+    - ../../../../docker/shared/coredns/compose.yaml
+    - hub.compose.yaml
+  mail:
+    - ../../../../docker/shared/mailu/compose.yaml
+    - ../../../../experiments/testsuite/shared/mailu-hub.compose.yaml
+  client:
+    - ../../../../docker/ground/testsuite/compose.yaml
+    - client.compose.yaml

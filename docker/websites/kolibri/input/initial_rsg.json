@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialFacility",
+        "description": "The startup-provisioned learning facility. Kolibri's native automatic provisioning creates it with the nonformal preset and self-registration enabled, and makes it the device's default facility.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "preset": {
+            "type": "string",
+            "value": "nonformal"
+          },
+          "learner_can_sign_up": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "InitialAdministratorAccount",
+        "description": "The startup-provisioned account. Native provisioning creates it as a superuser of the initial facility, grants the facility ADMIN role through the facility's role table, and records device-level superuser and content-management permissions.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "role": {
+            "type": "string",
+            "value": "facility_admin"
+          },
+          "is_superuser": {
+            "type": "boolean",
+            "value": true
+          },
+          "can_manage_content": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

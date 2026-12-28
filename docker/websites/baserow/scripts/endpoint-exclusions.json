@@ -1,0 +1,63 @@
+[
+  {
+    "path": "/api/sso/oauth2/*",
+    "reason": "External SSO identity provider is not configured; native password authentication and local provider management remain."
+  },
+  {
+    "path": "/api/sso/saml/*",
+    "reason": "External SSO identity provider is not configured; native password authentication and local provider management remain."
+  },
+  {
+    "path": "/api/user-source/*/sso/*",
+    "reason": "External SSO identity provider is not configured; native password authentication and local provider management remain."
+  },
+  {
+    "path": "/api/user-source/sso/saml/acs/",
+    "reason": "External SSO identity provider is not configured; native password authentication and local provider management remain."
+  },
+  {
+    "path": "/api/workspaces/create-initial-workspace/",
+    "methods": ["POST"],
+    "reason": "The experiment starts with an empty workspace. This onboarding action instead creates a workspace with sample databases and rows."
+  },
+  {
+    "path": "/api/user/share-onboarding-details-with-baserow/",
+    "methods": ["POST"],
+    "reason": "This optional onboarding action sends survey responses and the account email to Baserow SaaS."
+  },
+  {
+    "path": "/api/ai-providers/models/discover/",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Requires an unconfigured external AI model/provider; local metadata, chat reads and cancellation methods remain."
+  },
+  {
+    "path": "/api/ai-providers/models/test/",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Requires an unconfigured external AI model/provider; local metadata, chat reads and cancellation methods remain."
+  },
+  {
+    "path": "/assistant/chat/*/messages/",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Requires an unconfigured external AI model/provider; local metadata, chat reads and cancellation methods remain."
+  },
+  {
+    "path": "/assistant/chat/*/cancel/",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Requires an unconfigured external AI model/provider; local metadata, chat reads and cancellation methods remain."
+  },
+  {
+    "path": "/assistant/onboarding/prompt-suggestions/",
+    "methods": [
+      "POST"
+    ],
+    "reason": "Requires an unconfigured external AI model/provider; local metadata, chat reads and cancellation methods remain."
+  }
+]

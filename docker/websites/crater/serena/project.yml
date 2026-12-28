@@ -1,0 +1,10 @@
+project_name: crater
+languages: [php]
+read_only: true
+ignored_paths:
+  - vendor/**
+  - node_modules/**
+  - public/build/**
+  - public/js/**
+  - storage/**
+  - bootstrap/cache/**

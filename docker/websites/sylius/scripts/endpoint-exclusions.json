@@ -1,0 +1,187 @@
+[
+  {
+    "path": "/payment-methods/{code}",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "sylius_payment_method_notify (src/Sylius/Bundle/PaymentBundle/Resources/config/routing/integrations/sylius.yaml:1-5, no method restriction so debug:router reports ANY) is an external payment-gateway notify callback. The deployment only assembles the Payum offline gateway (src/Sylius/Bundle/PayumBundle/Resources/config/app/config.yaml:17-19), so no external provider calls it and no page links to it. The retained checkout flow uses /payment/capture/{payum_token}; a 404 for an unknown code is produced by the controller and does not mean the route is unregistered."
+  },
+  {
+    "path": "/payment-requests/{hash}",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "sylius_payment_request_notify (same routing file, lines 7-9, no method restriction) is an external payment-request notify callback. This deployment configures no external gateway or payment-request provider; the internal /{_locale}/payment-request/pay/{hash} page stays available. The observed response for an unknown hash is a controller 500 in this deployment (not 404, and not proof that the route is absent)."
+  },
+  {
+    "path": "/payment/authorize/{payum_token}",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "payum_authorize_do (vendor payum/payum-bundle Resources/config/routing/authorize.yaml, imported by src/Sylius/Bundle/PayumBundle/Resources/config/routing/integrations/sylius_shop.php:17-23) is used only when a gateway sets use_authorize=true. The seeded payment method uses the default capture flow and there is no external authorization service."
+  },
+  {
+    "path": "/payment/notify/{payum_token}",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "payum_notify_do (vendor payum/payum-bundle Resources/config/routing/notify.yaml) is an external gateway notify callback. The only configured gateway is offline, so no external system can produce a valid token. The retained /payment/capture/{payum_token} and /payment/capture/session-token routes stay in the exported inventory."
+  },
+  {
+    "path": "/payment/notify/unsafe/{gateway}",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "payum_notify_do_unsafe (vendor payum/payum-bundle Resources/config/routing/notify.yaml) is a token-less external gateway notify callback. No external gateway is configured and no template links to it. The checkout Payum capture path remains available and is exercised by the acceptance flow."
+  },
+  {
+    "path": "/admin/basic/create",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "admin_basic_create in src/config/routes.yaml only renders the administrative UI example at admin/basic/create.html.twig; it exposes no store operation."
+  },
+  {
+    "path": "/admin/basic/index",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "admin_basic_index in src/config/routes.yaml only renders the administrative UI example at admin/basic/index.html.twig; it exposes no store operation."
+  },
+  {
+    "path": "/admin/basic/show",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "admin_basic_show in src/config/routes.yaml only renders the administrative UI example at admin/basic/show.html.twig; it exposes no store operation."
+  },
+  {
+    "path": "/admin/basic/update",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"],
+    "reason": "admin_basic_update in src/config/routes.yaml only renders the administrative UI example at admin/basic/update.html.twig; it exposes no store operation."
+  },
+  {
+    "path": "/api/v2/.well-known/genid/{id}",
+    "methods": ["GET", "HEAD"],
+    "reason": "API Platform registers api_genid as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/.well-known/genid/{id}.{_format}",
+    "methods": ["GET"],
+    "reason": "API Platform registers _api_/.well-known/genid/{id}{._format}_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/address-log-entries/{id}.{_format}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_address_log_entry_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/catalog-promotions/{code}/actions/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_catalog_promotion_catalog_promotion_action_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/catalog-promotions/{code}/scopes/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_catalog_promotion_catalog_promotion_scope_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/catalog-promotions/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_catalog_promotion_catalog_promotion_translation_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/gateway-configs/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_gateway_config_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/payment-methods/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_payment_method_payment_method_translation_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/product-association-types/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_product_association_type_product_association_type_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/product-attributes/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_product_attribute_product_attribute_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/product-option-values/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_product_option_value_product_option_value_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/product-options/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_product_option_product_option_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/product-variants/{code}/channel-pricings/{channelCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_product_variant_channel_pricing_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/product-variants/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_product_variant_product_variant_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/products/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_product_product_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/promotions/{code}/actions/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_promotion_promotion_action_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/promotions/{code}/rules/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_promotion_promotion_rule_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/promotions/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_promotion_promotion_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/shipping-method-rules/{id}.{_format}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_shipping_method_rule_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/shipping-methods/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_shipping_method_shipping_method_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/shop-users/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_shop_user_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/admin/taxon/{code}/translations/{localeCode}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_admin_taxon_taxon_translation_get_collection as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/shop/.well-known/genid/{id}.{_format}",
+    "methods": ["GET"],
+    "reason": "API Platform registers _api_shop/.well-known/genid/{id}{._format}_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/shop/adjustments/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_shop_adjustment_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/shop/order-item-units/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_shop_order_item_unit_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/shop/promotion-coupons/{code}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_shop_promotion_promotion_coupon_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/shop/shop-users/{id}",
+    "methods": ["GET"],
+    "reason": "API Platform registers sylius_api_shop_shop_user_get as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  },
+  {
+    "path": "/api/v2/validation_errors/{id}",
+    "methods": ["GET", "HEAD"],
+    "reason": "API Platform registers api_validation_errors as api_platform.action.not_exposed. Its controller throws NotFoundHttpException when invoked."
+  }
+]

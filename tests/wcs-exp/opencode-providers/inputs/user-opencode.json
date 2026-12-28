@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "global/keep",
+  "update": "disable",
+  "agents": {"title": {"model": "preserved/small"}},
+  "mcp": {"servers": {
+    "fixture": {"type": "local", "command": ["true"], "disabled": true}
+  }},
+  "permissions": {
+    "bash": "deny"
+  },
+  "providers": {
+    "unrelated": {
+      "models": {
+        "keep-model": {
+          "name": "Keep this model"
+        }
+      },
+      "package": "@opencode/ai/providers/openai-compatible"
+    },
+    "gateway-a": {
+      "name": "Keep this provider name",
+      "models": {
+        "internal-model": {
+          "settings": {
+            "reasoningEffort": "low"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+x-api: &api
+  image: wcs/website-crater-api:0.1.0
+  init: true
+  environment: &api-env
+    APP_NAME: Crater
+    APP_ENV: production
+    APP_DEBUG: 'false'
+    APP_KEY: base64:ZXhhbXBsZS13ZWJzaXRlLWtleS0wMTIzNDU2Nzg5MDE=
+    APP_URL: http://website.test
+    WCS_WEBSITE_ID: crater
+    DB_CONNECTION: pgsql
+    DB_HOST: database
+    DB_PORT: '5432'
+    DB_DATABASE: website
+    DB_USERNAME: website
+    DB_PASSWORD: website
+    PGHOST: database
+    PGPORT: '5432'
+    PGDATABASE: website
+    PGUSER: website
+    PGPASSWORD: website
+    BROADCAST_DRIVER: log
+    CACHE_DRIVER: file
+    QUEUE_CONNECTION: sync
+    SESSION_DRIVER: file
+    SESSION_LIFETIME: '1440'
+    SESSION_COOKIE: crater_session
+    SESSION_DOMAIN: website.test
+    SANCTUM_STATEFUL_DOMAINS: website.test
+    MAIL_DRIVER: smtp
+    MAIL_HOST: mail.test
+    MAIL_PORT: '25'
+    MAIL_ENCRYPTION: ''
+    MAIL_FROM_ADDRESS: noreply@mail.test
+    MAIL_FROM_NAME: Crater
+  depends_on:
+    database:
+      condition: service_healthy
+  volumes:
+    - storage:/var/www/storage
+  networks:
+    private:
+      ipv4_address: '{{ auto }}'
+
+services:
+  target:
+    image: wcs/website-crater:0.1.0
+    init: true
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - storage:/var/www/storage:ro
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/login]
+      interval: 5s
+      retries: 30
+
+  api:
+    <<: *api
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "runuser -u www-data -- php artisan migrate:status --no-ansi >/dev/null 2>&1 && php -r 'exit(@fsockopen(\"127.0.0.1\", 9000) ? 0 : 1);'"
+      interval: 5s
+      retries: 30
+
+  scheduler:
+    <<: *api
+    command: [php, artisan, 'schedule:work']
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, website]
+      interval: 2s
+      retries: 30
+
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto:28 }}'
+          gateway: '{{ auto }}'
+
+volumes:
+  database: {}
+  storage: {}

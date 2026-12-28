@@ -1,0 +1,80 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-kolibri:0.1.0
+    init: true
+    environment:
+      KOLIBRI_HOME: /kolibri
+      KOLIBRI_HTTP_PORT: "80"
+      KOLIBRI_ZIP_CONTENT_PORT: "8081"
+      KOLIBRI_ZIP_CONTENT_ORIGIN: http://website.test:8081
+      KOLIBRI_DISABLE_PING: "true"
+      KOLIBRI_ZEROCONF_ENABLED: "false"
+      # Empty list: plugin_data.canRestart=false, device restart stays disabled.
+      KOLIBRI_RESTART_HOOKS: ""
+      KOLIBRI_AUTOMATIC_PROVISION_FILE: /kolibri/automatic_provision.json
+      KOLIBRI_DATABASE_ENGINE: postgres
+      KOLIBRI_DATABASE_HOST: database
+      KOLIBRI_DATABASE_PORT: "5432"
+      KOLIBRI_DATABASE_NAME: website
+      KOLIBRI_DATABASE_USER: website
+      KOLIBRI_DATABASE_PASSWORD: website
+      WCS_WEBSITE_ID: kolibri
+      PGHOST: database
+      PGPORT: "5432"
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - kolibri:/kolibri
+      # Offline Kolibri Studio channels; each directory is one attached drive.
+      - type: bind
+        source: ./src/test_channels/drive-1
+        target: /media/wcs-drive-1
+        read_only: true
+      - type: bind
+        source: ./src/test_channels/drive-2
+        target: /media/wcs-drive-2
+        read_only: true
+      - type: bind
+        source: ./src/test_channels/drive-3
+        target: /media/wcs-drive-3
+        read_only: true
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/en/auth/]
+      interval: 5s
+      retries: 30
+      start_period: 90s
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, website]
+      interval: 10s
+      retries: 30
+networks:
+  private:
+    name: '{{ auto }}'
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto:28 }}'
+          gateway: '{{ auto }}'
+volumes:
+  kolibri: {}
+  database: {}

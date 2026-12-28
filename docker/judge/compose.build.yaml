@@ -1,0 +1,5 @@
+services:
+  judge:
+    image: wcs/judge:0.1.0
+    build:
+      context: ./testsuite

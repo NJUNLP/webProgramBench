@@ -1,0 +1,33 @@
+services:
+  api:
+    image: wcs/website-baserow-api:0.1.0
+    build:
+      context: ./src
+      dockerfile: ../backend.Dockerfile
+      target: wcs
+      additional_contexts:
+        endpoint-tools: ../../shared/endpoint-tools
+        wcs-assets: .
+      ulimits:
+        nofile: {soft: 65536, hard: 65536}
+      args: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY, http_proxy, https_proxy, no_proxy]
+  client:
+    image: wcs/website-baserow-client:0.1.0
+    build:
+      context: ./src
+      dockerfile: ../client.Dockerfile
+      target: prod
+      args: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY, http_proxy, https_proxy, no_proxy]
+  target:
+    image: wcs/website-baserow:0.1.0
+    build:
+      context: .
+      dockerfile: target.Dockerfile
+  serena:
+    image: wcs/website-baserow-serena:0.1.0
+    build:
+      context: .
+      dockerfile: serena/Dockerfile
+      additional_contexts:
+        serena-tools: ../../shared/serena
+      args: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY, http_proxy, https_proxy, no_proxy]

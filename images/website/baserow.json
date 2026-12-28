@@ -1,0 +1,6 @@
+{
+  "wcs/website-baserow:0.1.0": "ghcr.io/njunlp/wcs/website-baserow@sha256:9f32980529088bac30db4ecd445b787d625cec735efd59ad013e7b5053079968",
+  "wcs/website-baserow-api:0.1.0": "ghcr.io/njunlp/wcs/website-baserow-api@sha256:d67d697952b3c3da309513e81b17003203c218f4d6896bd9a95d8e9f21b6d837",
+  "wcs/website-baserow-client:0.1.0": "ghcr.io/njunlp/wcs/website-baserow-client@sha256:3c254a84222914875fbe2d3d03b16d93a3cc8d398e3439def17e99a411243529",
+  "postgres:15-bookworm": "docker.io/library/postgres@sha256:0cb925629e7eb35c77276f3165440d1670c35c2ddbe92b346c579299b75a520f"
+}

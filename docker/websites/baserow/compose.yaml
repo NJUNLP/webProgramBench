@@ -1,0 +1,156 @@
+x-api: &api
+  image: wcs/website-baserow-api:0.1.0
+  environment: &api-env
+    SECRET_KEY: example-baserow-adaptation-only-not-for-production
+    BASEROW_PUBLIC_URL: http://website.test
+    PRIVATE_BACKEND_URL: http://api:8000
+    DATABASE_HOST: database
+    DATABASE_PORT: '5432'
+    DATABASE_NAME: website
+    DATABASE_USER: website
+    DATABASE_PASSWORD: website
+    REDIS_HOST: redis
+    PGHOST: database
+    PGPORT: '5432'
+    PGDATABASE: website
+    PGUSER: website
+    PGPASSWORD: website
+    WCS_WEBSITE_ID: baserow
+    EMAIL_SMTP: 'true'
+    EMAIL_SMTP_HOST: mail.test
+    EMAIL_SMTP_PORT: '25'
+    FROM_EMAIL: noreply@mail.test
+    BASEROW_BENCH_DISABLE_RATE_LIMITS: 'true'
+    BASEROW_ABUSE_REPORT_THROTTLE_RATE: ''
+    BASEROW_DATABASE_BUTTON_DISPATCH_USER_RATE_LIMITS: ','
+    BASEROW_DATABASE_BUTTON_DISPATCH_WORKSPACE_RATE_LIMITS: ','
+    BASEROW_AMOUNT_OF_GUNICORN_WORKERS: '2'
+    BASEROW_AMOUNT_OF_WORKERS: '1'
+    BASEROW_RUN_MINIMAL: 'true'
+    CELERY_TASK_SOFT_TIME_LIMIT: '1200'
+    OTEL_SDK_DISABLED: 'true'
+  volumes:
+    - media:/baserow/media
+  networks:
+    private:
+      ipv4_address: '{{ auto }}'
+services:
+  target:
+    image: wcs/website-baserow:0.1.0
+    depends_on:
+      api: {condition: service_healthy}
+      client: {condition: service_healthy}
+      bootstrap: {condition: service_completed_successfully}
+    volumes:
+      - media:/baserow/media:ro
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, wget, -Y, 'off', -q, -O, /dev/null, http://127.0.0.1/_health/]
+      interval: 5s
+      retries: 60
+  api:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    <<: *api
+    volumes:
+      - media:/baserow/media
+      - &initial-inputs ./input:/opt/wcs/input:ro
+      - ./scripts/endpoint-exclusions.json:/opt/wcs/endpoint-exclusions.json:ro
+    depends_on:
+      database: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, curl, --noproxy, '*', -fsS, http://127.0.0.1:8000/_health/]
+      start_period: 120s
+      interval: 5s
+      retries: 120
+  bootstrap:
+    image: wcs/website-baserow-api:0.1.0
+    init: true
+    entrypoint: [python3, /opt/wcs/bootstrap.py]
+    command: []
+    healthcheck:
+      disable: true
+    volumes:
+      - *initial-inputs
+      - ./scripts/bootstrap.py:/opt/wcs/bootstrap.py:ro
+      # This mount point is writable by the image's default user.
+      - bootstrap-state:/var/lib/wcs-exports
+    depends_on:
+      api: {condition: service_healthy}
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+  worker:
+    <<: *api
+    command: [celery-worker]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, /bin/bash, /baserow/backend/docker/docker-entrypoint.sh, celery-worker-healthcheck]
+      interval: 30s
+      retries: 10
+  scheduler:
+    <<: *api
+    command: [celery-beat]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, /bin/bash, /baserow/backend/docker/docker-entrypoint.sh, celery-beat-healthcheck]
+      interval: 30s
+      retries: 10
+  client:
+    image: wcs/website-baserow-client:0.1.0
+    environment:
+      BASEROW_PUBLIC_URL: http://website.test
+      PRIVATE_BACKEND_URL: http://api:8000
+      BASEROW_FRONTEND_COOKIE_PREFIX: baserow_wcs_
+      NUXT_TELEMETRY_DISABLED: '1'
+      NUXT_PUBLIC_WCS_EXTERNAL_SERVICES_DISABLED: 'true'
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, wget, -Y, 'off', -q, -O, /dev/null, http://127.0.0.1:3000/_health/]
+      interval: 5s
+      retries: 60
+  database:
+    image: postgres:15-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U website -d website]
+      interval: 3s
+      retries: 60
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis:/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      retries: 40
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'
+volumes:
+  database: {}
+  media: {}
+  redis: {}
+  bootstrap-state: {}

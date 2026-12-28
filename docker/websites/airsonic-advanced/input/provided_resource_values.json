@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "InitialAdministratorAccount": {
+      "INITIAL_ADMIN_USERNAME": "admin",
+      "INITIAL_ADMIN_PASSWORD": "example-website-password"
+    }
+  }
+}

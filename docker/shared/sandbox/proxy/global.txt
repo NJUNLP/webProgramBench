@@ -1,0 +1,5 @@
+# Global URL prefixes blocked in every restricted task and annotate environment.
+# This file is owned by the base mitmproxy image and is merged with, not replaced
+# by, websites/<website_id>/url_blacklist.txt.
+
+https://api.github.com/graphql

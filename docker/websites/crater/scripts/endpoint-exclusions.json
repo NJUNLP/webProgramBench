@@ -1,0 +1,147 @@
+[
+  {
+    "path": "/api/v1/modules*",
+    "methods": ["GET", "HEAD", "POST"],
+    "reason": "Module marketplace requires craterapp.com, an API token and a writable Modules/ directory; the snapshot has no modules and the installer still calls the external service (routes/api.php:472-491; app/Space/ModuleInstaller.php:21-31)."
+  },
+  {
+    "path": "/api/v1/check/update",
+    "methods": ["GET", "HEAD"],
+    "reason": "Online update check depends on craterapp.com; SiteApi disables verification and Updater waits up to 100s (routes/api.php:435; app/Space/Updater.php:16-25)."
+  },
+  {
+    "path": "/api/v1/update/*",
+    "methods": ["POST"],
+    "reason": "Download/unzip/overwrite update steps depend on the same external service and rewrite base_path() sources, which the experiment must not execute (routes/api.php:437-447; app/Space/Updater.php:52-145)."
+  },
+  {
+    "path": "/api/v1/exchange-rate-providers*",
+    "methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+    "reason": "Creating or updating a provider calls currencyfreaks/currencylayer/openexchangerates/currconv with a user-supplied key (routes/api.php:368; app/Traits/ExchangeRateProvidersTrait.php:9-55)."
+  },
+  {
+    "path": "/api/v1/supported-currencies",
+    "methods": ["GET", "HEAD"],
+    "reason": "Only used by the Exchange Rate Provider dialog to validate an external key; removed together with that feature (routes/api.php:366; GetSupportedCurrenciesController)."
+  },
+  {
+    "path": "/api/v1/backups*",
+    "methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+    "reason": "Backup configuration only lists mysql, the image has no pg_dump and PostgreSQL is used; backup list/download parameters are also inconsistent (routes/api.php:348; config/backup.php:76-78; CreateBackupJob)."
+  },
+  {
+    "path": "/api/v1/download-backup",
+    "methods": ["GET", "HEAD"],
+    "reason": "Backup is excluded from the experiment as a whole, so downloading a backup is excluded too (routes/api.php:352)."
+  },
+  {
+    "path": "/api/v1/installation*",
+    "methods": ["GET", "HEAD", "POST", "PUT"],
+    "reason": "The site is already installed and redirect-if-installed sends this group to /login; before installation POST /api/v1/installation/login is a passwordless login backdoor (routes/api.php:168-186; Installation/LoginController.php:18-27)."
+  },
+  {
+    "path": "/installation",
+    "methods": ["GET", "HEAD"],
+    "reason": "Installation is complete; the web installer page is redirected to /login by redirect-if-installed (routes/web.php:121-123; RedirectIfInstalled.php:17-23)."
+  },
+  {
+    "path": "/api/cron",
+    "methods": ["GET", "HEAD"],
+    "reason": "The experiment runs a dedicated scheduler with schedule:work; this HTTP trigger defaults its token to 0 when CRON_JOB_AUTH_TOKEN is unset, a weak-password duplicate entry point (routes/api.php:549; CronJobMiddleware; config/services.php:65-67)."
+  },
+  {
+    "path": "/broadcasting/auth",
+    "methods": ["GET", "POST", "HEAD"],
+    "reason": "BroadcastServiceProvider registers this route but Kernel has no api.auth middleware alias and there is no WebSocket or ShouldBroadcast business use, so requests cannot work (BroadcastServiceProvider.php:18; app/Http/Kernel.php:58-74)."
+  },
+  {
+    "path": "/modules/styles/*",
+    "methods": ["GET", "HEAD"],
+    "reason": "No modules are installed; ModuleFacade::allStyles() is empty and the controller always aborts with 404 (routes/web.php:26; Modules/StyleController.php:20-30)."
+  },
+  {
+    "path": "/modules/scripts/*",
+    "methods": ["GET", "HEAD"],
+    "reason": "No modules are installed; ModuleFacade::allScripts() is empty and the controller always aborts with 404 (routes/web.php:28; Modules/ScriptController.php:20-30)."
+  },
+  {
+    "path": "/api/v1/customers/create",
+    "methods": ["GET", "HEAD"],
+    "reason": "Route::resource registers create, but CustomersController has no create method (routes/api.php:252; only index/store/show/update/delete exist)."
+  },
+  {
+    "path": "/api/v1/customers/{customer}/edit",
+    "methods": ["GET", "HEAD"],
+    "reason": "Route::resource registers edit, but CustomersController has no edit method (routes/api.php:252)."
+  },
+  {
+    "path": "/api/v1/customers/{customer}",
+    "methods": ["DELETE"],
+    "reason": "Route::resource registers destroy, but CustomersController has no destroy; deletion goes through POST /api/v1/customers/delete (routes/api.php:250-252)."
+  },
+  {
+    "path": "/api/v1/items/create",
+    "methods": ["GET", "HEAD"],
+    "reason": "Route::resource registers create, but ItemsController has no create method (routes/api.php:260)."
+  },
+  {
+    "path": "/api/v1/items/{item}/edit",
+    "methods": ["GET", "HEAD"],
+    "reason": "Route::resource registers edit, but ItemsController has no edit method (routes/api.php:260)."
+  },
+  {
+    "path": "/api/v1/items/{item}",
+    "methods": ["DELETE"],
+    "reason": "Route::resource registers destroy, but ItemsController has no destroy; deletion goes through POST /api/v1/items/delete (routes/api.php:256-260)."
+  },
+  {
+    "path": "/api/v1/units/create",
+    "methods": ["GET", "HEAD"],
+    "reason": "Route::resource registers create, but UnitsController has no create method (routes/api.php:262)."
+  },
+  {
+    "path": "/api/v1/units/{unit}/edit",
+    "methods": ["GET", "HEAD"],
+    "reason": "Route::resource registers edit, but UnitsController has no edit method (routes/api.php:262)."
+  },
+  {
+    "path": "/api/v1/custom-fields/create",
+    "methods": ["GET", "HEAD"],
+    "reason": "Route::resource registers create, but CustomFieldsController has no create method (routes/api.php:342)."
+  },
+  {
+    "path": "/api/v1/custom-fields/{custom_field}/edit",
+    "methods": ["GET", "HEAD"],
+    "reason": "Route::resource registers edit, but CustomFieldsController has no edit method (routes/api.php:342)."
+  },
+  {
+    "path": "/api/v1/invoices/{invoice}",
+    "methods": ["DELETE"],
+    "reason": "apiResource registers destroy, but InvoicesController has no destroy; deletion goes through POST /api/v1/invoices/delete (routes/api.php:278-280)."
+  },
+  {
+    "path": "/api/v1/recurring-invoices/{recurring_invoice}",
+    "methods": ["DELETE"],
+    "reason": "apiResource registers destroy, but RecurringInvoiceController has no destroy; deletion goes through POST /api/v1/recurring-invoices/delete (routes/api.php:288-290)."
+  },
+  {
+    "path": "/api/v1/estimates/{estimate}",
+    "methods": ["DELETE"],
+    "reason": "apiResource registers destroy, but EstimatesController has no destroy; deletion goes through POST /api/v1/estimates/delete (routes/api.php:306-308)."
+  },
+  {
+    "path": "/api/v1/expenses/{expense}",
+    "methods": ["DELETE"],
+    "reason": "apiResource registers destroy, but ExpensesController has no destroy; deletion goes through POST /api/v1/expenses/delete (routes/api.php:318-320)."
+  },
+  {
+    "path": "/api/v1/payments/{payment}",
+    "methods": ["DELETE"],
+    "reason": "apiResource registers destroy, but PaymentsController has no destroy; deletion goes through POST /api/v1/payments/delete (routes/api.php:332-334)."
+  },
+  {
+    "path": "/api/v1/users/{user}",
+    "methods": ["DELETE"],
+    "reason": "apiResource registers destroy, but UsersController has no destroy; deletion goes through POST /api/v1/users/delete (routes/api.php:464-466)."
+  }
+]

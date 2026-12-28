@@ -1,0 +1,21 @@
+# VCS metadata and local secrets never enter the build context.
+.git
+.gitmodules
+src/.git
+src/.gitmodules
+src/.env.local
+src/.env.*.local
+exports
+
+# Dependencies, build output and runtime state are rebuilt or mounted at runtime.
+src/vendor
+src/node_modules
+src/var
+src/public/build
+src/public/bundles
+
+# Local editor / test artifacts.
+**/__pycache__
+**/*.pyc
+**/.idea
+**/.vscode

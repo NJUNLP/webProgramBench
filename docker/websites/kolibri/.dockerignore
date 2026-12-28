@@ -1,0 +1,13 @@
+**/.git
+**/.serena
+**/__pycache__
+**/*.pyc
+**/node_modules
+**/.env
+**/.env.*
+src/coverage
+# Stale host build output must never mask the assets stage.
+src/kolibri/**/build
+# Offline test channels are bind-mounted at runtime, never baked into an image.
+src/test_channels
+exports

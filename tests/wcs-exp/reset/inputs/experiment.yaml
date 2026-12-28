@@ -1,0 +1,7 @@
+projects:
+  infra:
+  - infra.compose.yaml
+  website:
+  - website.compose.yaml
+  mail:
+  - mail.compose.yaml

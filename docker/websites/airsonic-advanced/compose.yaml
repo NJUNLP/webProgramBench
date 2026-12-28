@@ -1,0 +1,82 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-airsonic-advanced:0.1.0
+    init: true
+    environment:
+      AIRSONIC_DIR: /var
+      AIRSONIC_PORT: "80"
+      CONTEXT_PATH: "/"
+      TZ: UTC
+      JAVA_OPTS: "-Xmx512m -XX:MaxMetaspaceSize=256m"
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://database:5432/website?stringtype=unspecified&raiseExceptionOnSilentRollback=false"
+      SPRING_DATASOURCE_USERNAME: website
+      SPRING_DATASOURCE_PASSWORD: website
+      SMTPSERVER: mail.test
+      SMTPPORT: "25"
+      SMTPENCRYPTION: "None"
+      SMTPFROM: noreply@mail.test
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: mappings,metrics,health,caches,customscheduledtasks,pathwatcher
+      WCS_WEBSITE_ID: airsonic-advanced
+      PGHOST: database
+      PGPORT: "5432"
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+    depends_on:
+      database:
+        condition: service_healthy
+    sysctls:
+      - net.ipv4.ip_unprivileged_port_start=0
+    volumes:
+      - airsonic:/var/airsonic
+      - music:/var/music
+      # A second media root: not registered in the application until a test adds it.
+      - music-extra:/var/music-extra
+      - playlists:/var/playlists
+      - podcasts:/var/podcasts
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -fsS http://127.0.0.1/rest/ping >/dev/null && test -f /var/airsonic/.wcs-initialized
+      interval: 9s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+      TZ: UTC
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U website -d website]
+      interval: 10s
+      retries: 30
+
+networks:
+  private:
+    name: "{{ auto }}"
+    internal: true
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"
+
+volumes:
+  airsonic: {}
+  music: {}
+  music-extra: {}
+  playlists: {}
+  podcasts: {}
+  database: {}

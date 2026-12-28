@@ -1,0 +1,12 @@
+[
+  {
+    "language": "php",
+    "relative_path": "src/Sylius/Component/Core/Model/Customer.php",
+    "symbol": "Customer"
+  },
+  {
+    "language": "typescript",
+    "relative_path": "src/Sylius/Bundle/AdminBundle/Resources/assets/scripts/bulk-delete.js",
+    "symbol": "syliusBulkDelete"
+  }
+]

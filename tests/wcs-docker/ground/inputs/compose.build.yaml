@@ -1,0 +1,12 @@
+services:
+  site:
+    image: wcs/test-ground-site:0.1.0
+    build:
+      context: ./site
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy

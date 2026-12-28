@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "website": "fixture",
+  "endpoints": [
+    {
+      "methods": [
+        "POST",
+        "GET"
+      ],
+      "path": "/users",
+      "name": "internal-controller",
+      "defaults": {
+        "controller": "private.Users"
+      },
+      "source": "/private/users.py"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "path": "/users",
+      "requirements": {
+        "id": "private-regex"
+      }
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "path": "/users/:id",
+      "verb": "private metadata"
+    }
+  ]
+}

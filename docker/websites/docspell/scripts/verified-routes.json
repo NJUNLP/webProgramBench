@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "website": "docspell",
+  "description": "Runtime route facts read from the restserver registration tree. The native OpenAPI document is the primary inventory; this file records only the path and method drift that http4s cannot expose through an introspection API. Every entry names the Scala file and the pattern that justifies it.",
+  "source": "modules/restserver/src/main/scala/docspell/restserver/RestAppImpl.scala plus the route objects it mounts",
+  "replacements": [
+    {
+      "spec_path": "/api/v1/sec/upload/{itemId}",
+      "actual_paths": [
+        "/api/v1/sec/upload/item/{itemId}"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "evidence": "UploadRoutes.scala:45-50 registers POST Root / \"item\" / Ident(itemId); RestAppImpl.scala:142 mounts it at \"upload\". The OpenAPI path /sec/upload/{itemId} therefore names a path the server never serves.",
+      "reason": "Correct the documented path to the registered pattern."
+    },
+    {
+      "spec_path": "/api/v1/sec/item/searchStats/{profile}",
+      "actual_paths": [
+        "/api/v1/sec/item/searchStats/general",
+        "/api/v1/sec/item/searchStats/fields",
+        "/api/v1/sec/item/searchStats/full"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "evidence": "ItemSearchPart.scala:73-82 registers three literal POST branches under searchStatsPath; ItemRoutes.scala:39 mounts the part at \"item\" with the default searchStatsPath=searchStats. No {profile} wildcard branch exists.",
+      "reason": "Replace the OpenAPI path parameter with the three literal routes the server registers."
+    }
+  ],
+  "extra_methods": [
+    {
+      "path": "/api/v1/sec/downloadAll/file/{id}",
+      "methods": [
+        "HEAD"
+      ],
+      "evidence": "DownloadAllRoutes.scala:114-126 registers GET, HEAD, DELETE for Root / \"file\" / Ident(id); RestAppImpl.scala:157 mounts it at \"downloadAll\".",
+      "reason": "The OpenAPI document lists GET and DELETE only."
+    },
+    {
+      "path": "/api/v1/share/search/query",
+      "methods": [
+        "GET"
+      ],
+      "evidence": "ShareSearchRoutes.scala:25-33 builds ItemSearchPart with searchPath=query; ItemSearchPart.scala:44-62 registers both GET and POST.",
+      "reason": "The OpenAPI document lists POST only for the share search path."
+    },
+    {
+      "path": "/api/v1/share/search/stats",
+      "methods": [
+        "GET"
+      ],
+      "evidence": "ShareSearchRoutes.scala:25-33 builds ItemSearchPart with searchStatsPath=stats; ItemSearchPart.scala:64-86 registers GET and POST.",
+      "reason": "The OpenAPI document lists POST only for the share stats path."
+    }
+  ],
+  "additions": [
+    {
+      "path": "/api/v1/sec/ws",
+      "methods": [
+        "GET"
+      ],
+      "transport": "WebSocket",
+      "evidence": "RestAppImpl.scala:135 mounts WebSocketRoutes at \"ws\"; WebSocketRoutes.scala:35 matches GET Root and upgrades the connection.",
+      "reason": "Authenticated user WebSocket; absent from the OpenAPI document."
+    },
+    {
+      "path": "/api/v1/sec/addonrunconfig",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "evidence": "RestAppImpl.scala:159 unconditionally mounts AddonRunConfigRoutes at \"addonrunconfig\"; AddonRunConfigRoutes.scala:29-50 registers GET and POST Root.",
+      "reason": "Undocumented addon-configuration route that is not protected by the addons switch."
+    },
+    {
+      "path": "/api/v1/sec/addonrunconfig/{id}",
+      "methods": [
+        "PUT",
+        "DELETE"
+      ],
+      "evidence": "AddonRunConfigRoutes.scala:51-77 registers PUT and DELETE Root / Ident(id).",
+      "reason": "Same undocumented addon-configuration route."
+    },
+    {
+      "path": "/api/v1/admin/info/system",
+      "methods": [
+        "GET"
+      ],
+      "evidence": "RestAppImpl.scala:82 mounts InfoRoutes.admin at \"info\"; InfoRoutes.scala:41 registers GET Root / \"system\".",
+      "reason": "Undocumented operator information route; AdminAuth replaces the whole group with notFound when no admin secret is configured."
+    },
+    {
+      "path": "/api/v1/share/search/stats/general",
+      "methods": [
+        "POST"
+      ],
+      "evidence": "ItemSearchPart.scala:73-75 registers POST searchStatsPath / \"general\"; ShareSearchRoutes.scala:28 uses searchStatsPath=stats.",
+      "reason": "Undocumented share search-statistics profile route."
+    },
+    {
+      "path": "/api/v1/share/search/stats/fields",
+      "methods": [
+        "POST"
+      ],
+      "evidence": "ItemSearchPart.scala:76-78 registers POST searchStatsPath / \"fields\"; ShareSearchRoutes.scala:28 uses searchStatsPath=stats.",
+      "reason": "Undocumented share search-statistics profile route."
+    },
+    {
+      "path": "/api/v1/share/search/stats/full",
+      "methods": [
+        "POST"
+      ],
+      "evidence": "ItemSearchPart.scala:79-81 registers POST searchStatsPath / \"full\"; ShareSearchRoutes.scala:28 uses searchStatsPath=stats.",
+      "reason": "Undocumented share search-statistics profile route."
+    },
+    {
+      "path": "/internal/pubsub",
+      "methods": [
+        "POST"
+      ],
+      "evidence": "RestServer.scala:121-127 mounts internalRoutes under \"/internal\" with InternalHeader; internalRoutes.scala registers \"pubsub\" -> pubSub.receiveRoute. InternalHeader.scala:18-45 checks the Docspell-Internal-Api header.",
+      "reason": "Service-to-service pubsub, not a user-facing API. Recorded so the exclusion rule is exercised by a real route."
+    }
+  ]
+}

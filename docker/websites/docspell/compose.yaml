@@ -1,0 +1,135 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-docspell:0.1.0
+    init: true
+    environment:
+      TZ: UTC
+      WCS_WEBSITE_ID: docspell
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      DOCSPELL_SERVER_BASE__URL: http://website.test
+      DOCSPELL_SERVER_INTERNAL__URL: http://target:80
+      DOCSPELL_SERVER_BIND_ADDRESS: 0.0.0.0
+      DOCSPELL_SERVER_BIND_PORT: '80'
+      DOCSPELL_SERVER_BACKEND_JDBC_URL: jdbc:postgresql://database:5432/website
+      DOCSPELL_SERVER_BACKEND_JDBC_USER: website
+      DOCSPELL_SERVER_BACKEND_JDBC_PASSWORD: website
+      DOCSPELL_SERVER_AUTH_SERVER__SECRET: example-docspell-only-not-production
+      DOCSPELL_SERVER_BACKEND_SIGNUP_MODE: open
+      DOCSPELL_SERVER_BACKEND_ADDONS_ENABLED: 'false'
+      DOCSPELL_SERVER_INTEGRATION__ENDPOINT_ENABLED: 'false'
+      DOCSPELL_SERVER_OIDC__AUTO__REDIRECT: 'false'
+      DOCSPELL_SERVER_FULL__TEXT__SEARCH_ENABLED: 'true'
+      DOCSPELL_SERVER_FULL__TEXT__SEARCH_BACKEND: postgresql
+      DOCSPELL_SERVER_FULL__TEXT__SEARCH_POSTGRESQL_USE__DEFAULT__CONNECTION: 'true'
+      WCS_ROLE: restserver
+    entrypoint: ["/opt/wcs/entrypoint.sh"]
+    command: ["-J-Xmx1G", "-J-XX:ActiveProcessorCount=2"]
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD-SHELL, "test -f /tmp/wcs-docspell-initialized && curl -fsS http://127.0.0.1/api/info/version"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+  worker:
+    image: wcs/website-docspell:0.1.0
+    init: true
+    environment:
+      TZ: UTC
+      DOCSPELL_JOEX_APP__ID: website-docspell-joex
+      DOCSPELL_JOEX_BASE__URL: http://worker:7878
+      DOCSPELL_JOEX_BIND_ADDRESS: 0.0.0.0
+      DOCSPELL_JOEX_BIND_PORT: '7878'
+      DOCSPELL_JOEX_JDBC_URL: jdbc:postgresql://database:5432/website
+      DOCSPELL_JOEX_JDBC_USER: website
+      DOCSPELL_JOEX_JDBC_PASSWORD: website
+      DOCSPELL_JOEX_FULL__TEXT__SEARCH_ENABLED: 'true'
+      DOCSPELL_JOEX_FULL__TEXT__SEARCH_BACKEND: postgresql
+      DOCSPELL_JOEX_FULL__TEXT__SEARCH_POSTGRESQL_USE__DEFAULT__CONNECTION: 'true'
+      DOCSPELL_JOEX_CONVERT_HTML__CONVERTER: weasyprint
+      DOCSPELL_JOEX_CONVERT_UNOCONV_HOST: unoserver
+      DOCSPELL_JOEX_CONVERT_UNOCONV_PORT: '2003'
+      WCS_ROLE: joex
+    entrypoint: ["/opt/wcs/entrypoint.sh"]
+    command: ["-J-Xmx3G", "-J-XX:ActiveProcessorCount=2"]
+    depends_on:
+      database:
+        condition: service_healthy
+      unoserver:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+      office:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:7878/api/info/version]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+  database:
+    image: postgres:16-bookworm
+    environment:
+      TZ: UTC
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    command: ["postgres", "-c", "timezone=UTC"]
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U website -d website]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  unoserver:
+    image: wcs/website-docspell-unoserver:0.1.0
+    init: true
+    user: '65534:65534'
+    environment:
+      TZ: UTC
+      HOME: /tmp
+    networks:
+      office:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test: [CMD, /opt/unoserver/bin/unoping, --host, 127.0.0.1, --port, '2003']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'
+  office:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'
+
+volumes:
+  database: {}

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialWebsiteAccount",
+        "description": "The initial local Docspell user and its collective, created through native signup. Sign in with collective/username and password. The user owns the preconfigured SMTP and IMAP connections.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "collective": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "InitialSmtpConnection",
+        "description": "A user-owned SMTP connection for sending through the experiment Mailu service at mail.test:25. SMTP authentication is disabled on this port. Its sender address equals the initial IMAP mailbox address.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "InitialImapConnection",
+        "description": "A user-owned IMAP connection to the experiment Mailu inbox at mail.test:143. A test can create a Scan Mailbox task that uses this connection.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": [
+      {
+        "source": "InitialWebsiteAccount",
+        "target": "InitialSmtpConnection",
+        "key": "owns",
+        "attributes": {}
+      },
+      {
+        "source": "InitialWebsiteAccount",
+        "target": "InitialImapConnection",
+        "key": "owns",
+        "attributes": {}
+      }
+    ]
+  }
+}

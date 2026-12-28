@@ -1,0 +1,7 @@
+projects:
+  ground:
+    - ../../../../docker/ground/testsuite/compose.yaml
+    - ground-hub.compose.yaml
+  hub:
+    - hub.compose.yaml
+    - peers.compose.yaml

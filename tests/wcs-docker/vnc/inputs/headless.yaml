@@ -1,0 +1,6 @@
+projects:
+  hub:
+    - hub.compose.yaml
+  client:
+    - ../../../../docker/ground/testsuite/compose.yaml
+    - headless-hub.compose.yaml

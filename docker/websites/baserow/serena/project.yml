@@ -1,0 +1,4 @@
+project_name: baserow
+languages: [python, typescript]
+read_only: true
+ignored_paths: ["**/node_modules", "**/node_modules/**", "**/.venv/**", "**/venv/**"]

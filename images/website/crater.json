@@ -1,0 +1,5 @@
+{
+  "wcs/website-crater:0.1.0": "ghcr.io/njunlp/wcs/website-crater@sha256:60bab092c75539bac1dc36db88d6e954653f2fc042e988b89ec7c839359d5796",
+  "wcs/website-crater-api:0.1.0": "ghcr.io/njunlp/wcs/website-crater-api@sha256:6e2ad59169648b5a99cb2fe1eb2d8b75b7a46d9e37bb2042f472104db71578fd",
+  "postgres:16-bookworm": "docker.io/library/postgres@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37"
+}

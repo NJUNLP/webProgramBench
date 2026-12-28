@@ -1,0 +1,27 @@
+projects:
+  infra:
+    - ../../../docker/shared/coredns/compose.yaml
+    - ../../testsuite/shared/infra.compose.yaml
+    - ../shared/infra.compose.yaml
+  mail:
+    - ../../../docker/shared/mailu/compose.yaml
+    - ../../testsuite/shared/mailu-hub.compose.yaml
+  website:
+    - ../../../docker/websites/freescout/compose.yaml
+    - ../../testsuite/shared/website-hub.compose.yaml
+  sandbox:
+    - ../../../docker/shared/sandbox/compose.yaml
+    - ../shared/sandbox-hub.compose.yaml
+    - ../shared/sandbox-display.compose.yaml
+  display:
+    - ../../../docker/shared/vnc/compose.yaml
+    - ../../testsuite/shared/vnc-hub.compose.yaml
+database_password: example-agent-password
+models:
+  - deepseek-think
+metadata:
+  website: freescout
+  title: FreeScout
+  purpose: infer
+  harness: mini-swe-agent
+  note: baseline

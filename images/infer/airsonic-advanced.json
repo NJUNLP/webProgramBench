@@ -1,0 +1,7 @@
+{
+  "wcs/infer-result/airsonic-advanced/infer_claude-opus-5-high_mini-swe-agent_r1-ccfb0b9ae960_20261219-161524:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:1ce0ebfc3dfff9807321257086a92204acb41f7a6101d5f9f811dc770bc065e6",
+  "wcs/infer-result/airsonic-advanced/infer_gemini-4-neon-multi-high_mini-swe-agent_r1-223dd5d0851d_20261219-161524:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:1e009acf4b8fa7552302917ad89b3cca0a0a0900e13d21794069daf07b0e81c5",
+  "wcs/infer-result/airsonic-advanced/infer_gpt-6.3-astra-high_mini-swe-agent_r1-392b8e41a01c_20261217-164014:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:8bd061eb018257247ac63af4fcf69253829be873bc093ca64f01d13e96a5d64f",
+  "wcs/infer-result/airsonic-advanced/infer_deepseek-v4.1-flash-high_mini-swe-agent_r1-789ff242aeb0_20261217-032842:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:b1f4dc9b38f7c502a08fc59a9640ea7ceb23cccb738db9df0d4761dbaf7ecf58",
+  "wcs/infer-result/airsonic-advanced/infer_gpt-6.1-sol-high_mini-swe-agent_r1-ace7ef216e15_20261217-032833:latest": "ghcr.io/njunlp/wcs/infer-result@sha256:e8c0a2ef6fb4dff97be908c8527b2dcc34959c3c52fee618e42f7c0a4893da32"
+}

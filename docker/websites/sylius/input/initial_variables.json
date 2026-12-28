@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_EMAIL",
+      "type": "string",
+      "description": "Mail address assigned to the startup-seeded store administrator and used for its sign-in and password-reset workflow.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,63}$",
+      "example": "owner@mail.test"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_USERNAME",
+      "type": "string",
+      "description": "Username of the startup-seeded store administrator; it can be used instead of the mail address on the sign-in form.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9@._-]{1,150}$",
+      "example": "owner"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password of the startup-seeded store administrator.",
+      "secret": true,
+      "regex": "^[^\\r\\n]{8,128}$",
+      "example": "example-website-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_EMAIL",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_USERNAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

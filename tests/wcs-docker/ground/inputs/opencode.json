@@ -1,0 +1,46 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "websearch": false,
+  "permissions": [
+    { "action": "websearch", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "opencode_session_*", "resource": "*", "effect": "deny" }
+  ],
+  "mcp": {
+    "servers": {
+      "serena": {
+        "type": "remote",
+        "url": "http://serena:9121/mcp",
+        "oauth": false
+      },
+      "chrome-devtools": {
+        "type": "local",
+        "environment": {
+          "TMPDIR": "/tmp"
+        },
+        "command": [
+          "chrome-devtools-mcp",
+          "--executablePath=/usr/local/bin/google-chrome",
+          "--headless",
+          "--isolated=true",
+          "--allowUnrestrictedPaths=true",
+          "--category-emulation=false",
+          "--category-performance=false",
+          "--redact-network-headers=false",
+          "--chrome-arg=--no-sandbox",
+          "--chrome-arg=--disable-dev-shm-usage",
+          "--chrome-arg=--disable-extensions",
+          "--chrome-arg=--disable-component-extensions-with-background-pages",
+          "--chrome-arg=--disable-background-networking",
+          "--chrome-arg=--disable-sync",
+          "--chrome-arg=--no-first-run",
+          "--chrome-arg=--no-default-browser-check",
+          "--chrome-arg=--window-size=1920,1080",
+          "--chrome-arg=--remote-debugging-address=127.0.0.1",
+          "--chrome-arg=--remote-debugging-port=9223"
+        ]
+      }
+    }
+  },
+  "update": "disable"
+}

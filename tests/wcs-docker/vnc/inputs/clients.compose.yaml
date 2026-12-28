@@ -1,0 +1,24 @@
+services:
+  ground:
+    environment:
+      DISPLAY: vnc:0
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+  peer:
+    image: wcs/ground:0.1.0
+    init: true
+    working_dir: /workspace
+    environment:
+      DISPLAY: vnc:0
+    volumes:
+      - type: bind
+        source: "{{ auto }}"
+        target: /workspace
+    networks:
+      hub:
+        ipv4_address: "{{ auto }}"
+networks:
+  hub:
+    external: true
+    name: "{{ ref:hub#/networks/hub/name }}"

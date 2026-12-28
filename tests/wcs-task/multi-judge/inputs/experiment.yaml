@@ -1,0 +1,6 @@
+projects:
+  runner: [resident.compose.yaml]
+models: []
+metadata:
+  website: fixture
+  purpose: generate

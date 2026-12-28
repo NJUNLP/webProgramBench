@@ -1,0 +1,9 @@
+**/.git
+**/__pycache__
+**/*.pyc
+src/**/target
+exports
+output
+# Only the offline test library enters the image; the URL resources and the build tools do not.
+src/test_media/network
+src/test_media/tools

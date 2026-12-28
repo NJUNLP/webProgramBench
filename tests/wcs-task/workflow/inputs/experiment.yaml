@@ -1,0 +1,4 @@
+models: [alpha, beta]
+projects:
+  main:
+    - busybox.compose.yaml

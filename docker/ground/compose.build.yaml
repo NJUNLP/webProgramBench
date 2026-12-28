@@ -1,0 +1,13 @@
+services:
+  ground:
+    image: wcs/ground:0.1.0
+    build:
+      context: ./testsuite
+      # Native predefined proxy args are used only during build.
+      args:
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy

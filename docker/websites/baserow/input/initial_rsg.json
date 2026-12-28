@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "AdminAccount",
+        "description": "The startup-seeded Baserow instance administrator. This account has completed onboarding and is an administrator of the initial workspace.",
+        "attributes": {
+          "external": {"type": "boolean", "value": true},
+          "permission": {"type": "string", "value": "administrator"}
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "Workspace",
+        "description": "The startup-seeded workspace administered by AdminAccount. It starts empty and can host databases and other Baserow applications created during a test.",
+        "attributes": {
+          "external": {"type": "boolean", "value": true}
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

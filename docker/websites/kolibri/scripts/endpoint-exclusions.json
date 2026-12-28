@@ -1,0 +1,77 @@
+[
+  {
+    "path": "/api/morango/v1/*",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    "reason": "Morango peer sync engine mounted by kolibri/deployment/default/urls.py:33; this single-device deployment has no peers, so no sync session can be completed."
+  },
+  {
+    "path": "/api/discovery/*",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    "reason": "Peer device discovery in kolibri/core/discovery/api.py; KOLIBRI_ZEROCONF_ENABLED is false (kolibri/utils/options.py:785-790) and the experiment contains no peer devices."
+  },
+  {
+    "path": "/api/public/*",
+    "methods": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    "reason": "Public cross-device content and account API in kolibri/core/public/api_urls.py:47-78; used by peer devices, and this deployment has no peers."
+  },
+  {
+    "path": "/api/auth/portal/*",
+    "methods": ["GET", "POST"],
+    "reason": "Kolibri Data Portal registration and token validation (kolibri/core/api.py:40-71) call the external Kolibri Data Portal service, which is not enabled."
+  },
+  {
+    "path": "/api/auth/remotefacilityuser",
+    "methods": ["GET"],
+    "reason": "Cross-device facility user lookup (kolibri/core/auth/api_urls.py:67-78) used only by peer sync."
+  },
+  {
+    "path": "/api/auth/remotefacilityauthenticateduserinfo",
+    "methods": ["POST"],
+    "reason": "Cross-device authenticated user info (kolibri/core/auth/api_urls.py:67-78) used only by peer sync."
+  },
+  {
+    "path": "/api/auth/deleteimporteduser/*",
+    "methods": ["DELETE"],
+    "reason": "DeleteImportedUserView in kolibri/core/auth/api.py deletes a user imported from a peer device; this deployment has no peer import."
+  },
+  {
+    "path": "/api/content/sharefile/",
+    "methods": ["POST"],
+    "reason": "App-context content sharing (kolibri/core/content/api.py:2081-2085, kolibri/core/content/hooks.py:84) requires the app key cookie and a ShareFileHook implementation, which a normal browser session cannot satisfy."
+  },
+  {
+    "path": "/api/device/initialize/*",
+    "methods": ["GET"],
+    "reason": "App-context initialization (kolibri/core/device/api.py:489-497) requires a valid app key token, which a normal browser session cannot satisfy."
+  },
+  {
+    "path": "/api/device/devicerestart/",
+    "methods": ["GET", "POST"],
+    "reason": "POST restarts the resident process (kolibri/core/device/api.py:446-460); restart hooks are disabled with KOLIBRI_RESTART_HOOKS='' (kolibri/utils/options.py:777-784) and hiding the endpoint keeps the experiment server stable."
+  },
+  {
+    "path": "/api/device/usersyncstatus/*",
+    "methods": ["GET"],
+    "reason": "Peer user sync status (kolibri/core/device/api.py:282-320); this deployment has no sync targets."
+  },
+  {
+    "path": "/setup/api/*",
+    "methods": ["GET", "POST"],
+    "reason": "The setup wizard API (kolibri/plugins/setup_wizard/api.py:23-33) denies every request once the device has been provisioned by the adapter."
+  },
+  {
+    "path": "/en/setup/",
+    "methods": ["GET"],
+    "reason": "The setup wizard page (kolibri/plugins/setup_wizard/views.py:8-13) redirects after provisioning and its API is closed."
+  },
+  {
+    "path": "/profile/api/onmyownsetup",
+    "methods": ["GET"],
+    "reason": "The on-my-own-device setup flow (kolibri/plugins/user_profile/api_urls.py) is only used by single-user devices; this deployment is a multi-user facility."
+  },
+  {
+    "path": "/profile/api/loginmergeduser",
+    "methods": ["POST"],
+    "reason": "Merged-account login (kolibri/plugins/user_profile/viewsets.py) depends on cross-device account migration, which this deployment does not use."
+  }
+]

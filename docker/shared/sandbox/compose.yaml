@@ -1,0 +1,163 @@
+# Runtime-only integration of the images delivered by the sandbox collaborator.
+# Keep the image-owned bootstrap identities and capability sets unchanged.
+x-no-explicit-proxy: &no-explicit-proxy
+  HTTP_PROXY: ""
+  HTTPS_PROXY: ""
+  http_proxy: ""
+  https_proxy: ""
+  ALL_PROXY: ""
+  all_proxy: ""
+
+services:
+  agent:
+    image: hivekit-agent-minisweagent:0.1.0-integration.12
+    init: true
+    environment:
+      <<: *no-explicit-proxy
+      HIVEKIT_DATABASE: agent
+      HIVEKIT_DATABASE_USER: agent
+      HIVEKIT_DATABASE_ENDPOINT: postgres://postgres:5432
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      NODE_EXTRA_CA_CERTS: /usr/local/share/ca-certificates/hivekit-proxy.crt
+    depends_on:
+      postgres:
+        condition: service_healthy
+      proxy:
+        condition: service_healthy
+        restart: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, FSETID, KILL, SETUID, SETGID]
+    tmpfs:
+      - /run/hivekit:rw,nosuid,nodev,size=16777216,mode=0755
+      - /run/hivekit-agent-private:rw,noexec,nosuid,nodev,size=134217728,mode=0700
+    volumes:
+      - checkpoints:/checkpoints
+      - type: bind
+        source: ./defaults/model.json
+        target: /opt/wcs/defaults/model.json
+        read_only: true
+      - type: bind
+        source: ./defaults/database-password
+        target: /opt/wcs/defaults/database-password
+        read_only: true
+      - type: bind
+        source: ./defaults/proxy-ca.crt
+        target: /opt/wcs/defaults/proxy-ca.crt
+        read_only: true
+      - type: bind
+        source: ./runtime/initialize.sh
+        target: /opt/wcs/initialize.sh
+        read_only: true
+    network_mode: service:proxy
+    entrypoint: [/bin/sh, /opt/wcs/initialize.sh, agent]
+    command: []
+
+  postgres:
+    image: hivekit-postgres:16.15-integration.0
+    init: true
+    entrypoint: [/bin/sh, /opt/wcs/initialize.sh, postgres]
+    command: []
+    environment:
+      <<: *no-explicit-proxy
+      POSTGRES_USER: postgres
+      POSTGRES_DB: agent
+      HIVEKIT_DATABASE_USER: agent
+      POSTGRES_PASSWORD_FILE: /run/hivekit-postgres/administrator-password
+      HIVEKIT_APPLICATION_PASSWORD_FILE: /run/hivekit-postgres/application-password
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    tmpfs:
+      - /run/hivekit-postgres:rw,noexec,nosuid,nodev,size=8388608,mode=0700
+    volumes:
+      - type: bind
+        source: ./defaults/administrator-password
+        target: /opt/wcs/defaults/administrator-password
+        read_only: true
+      - type: bind
+        source: ./defaults/database-password
+        target: /opt/wcs/defaults/database-password
+        read_only: true
+      - postgres-data:/var/lib/postgresql/data
+      - type: bind
+        source: ./runtime/initialize.sh
+        target: /opt/wcs/initialize.sh
+        read_only: true
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+
+  proxy:
+    image: hivekit-proxy:0.1.0-integration.0
+    init: true
+    entrypoint: [/bin/sh, /opt/wcs/initialize.sh, proxy]
+    command: []
+    environment:
+      <<: *no-explicit-proxy
+      HIVEKIT_PROXY_PORT: "8080"
+      WCS_HIVEKIT_POSTGRES_IPV4: "{{ ref:sandbox#/services/postgres/networks/private/ipv4_address }}"
+      WCS_HIVEKIT_MAIL_IPV4: "{{ ref:mail#/services/mail/networks/hub/ipv4_address }}"
+      WCS_HIVEKIT_DNS_IPV4: "{{ ref:infra#/services/coredns/networks/hub/ipv4_address }}"
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, CHOWN, DAC_OVERRIDE, SETUID, SETGID]
+    tmpfs:
+      - /run/hivekit/proxy:rw,noexec,nosuid,nodev,size=16777216,mode=0700
+      # Covers the image's VOLUME; the native runtime uses /run/hivekit/proxy/mitm.
+      - /home/mitmproxy/.mitmproxy:rw,nosuid,nodev,size=16777216,mode=0700
+    volumes:
+      - type: bind
+        source: ./defaults/proxy-ca.key
+        target: /opt/wcs/defaults/proxy-ca.key
+        read_only: true
+      - type: bind
+        source: ./defaults/proxy-ca.crt
+        target: /opt/wcs/defaults/proxy-ca.crt
+        read_only: true
+      - type: bind
+        source: ./proxy/start-proxy.py
+        target: /opt/wcs/start-proxy.py
+        read_only: true
+      - type: bind
+        source: ./proxy/filter.py
+        target: /opt/wcs/filter.py
+        read_only: true
+      - type: bind
+        source: ./proxy/global.txt
+        target: /opt/wcs/global.txt
+        read_only: true
+      - type: bind
+        source: ./proxy/empty.txt
+        target: /opt/wcs/site.txt
+        read_only: true
+      - type: bind
+        source: ./proxy/descriptor.json
+        target: /opt/wcs/descriptor.json
+        read_only: true
+      - type: bind
+        source: ./runtime/initialize.sh
+        target: /opt/wcs/initialize.sh
+        read_only: true
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, python3, -c, 'import socket; socket.create_connection(("127.0.0.1",8080),2).close()']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  postgres-data: {}
+  checkpoints: {}
+
+networks:
+  private:
+    name: "{{ auto }}"
+    internal: true
+    ipam:
+      config:
+        - subnet: "{{ auto:29 }}"
+          gateway: "{{ auto }}"

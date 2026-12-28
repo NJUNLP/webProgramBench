@@ -1,0 +1,8 @@
+providers:
+  fixture:
+    base_url_env: FIXTURE_URL
+    api_key_env: FIXTURE_KEY
+    models:
+      alpha: {modelID: example/alpha}
+      beta: {modelID: example/beta}
+      unrelated: {modelID: example/unrelated}

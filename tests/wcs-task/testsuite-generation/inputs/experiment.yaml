@@ -1,0 +1,7 @@
+metadata:
+  website: fixture
+  purpose: generate
+  title: Fixture
+projects:
+  ground: [ground.compose.yaml]
+models: [alpha, beta]

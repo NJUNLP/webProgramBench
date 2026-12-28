@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "mode": "transparent",
+  "listenPort": 8080,
+  "policyFiles": [
+    "/opt/wcs/global.txt",
+    "/opt/wcs/site.txt",
+    "/run/wcs-policy/blocked.txt"
+  ],
+  "plugins": [
+    {
+      "name": "traffic-router",
+      "module": "/opt/hivekit/mitmproxy-tools/traffic-router/addon/entry.py",
+      "context": {
+        "schema": "hivekit.mitmproxy-tools.v1",
+        "variant": "pass-through"
+      }
+    },
+    {
+      "name": "traffic-filter",
+      "module": "/opt/wcs/filter.py",
+      "context": {
+        "schema": "hivekit.mitmproxy-tools.v1",
+        "policy_path": "/run/hivekit/proxy/policies/blacklist.txt"
+      }
+    },
+    {
+      "name": "traffic-monitor",
+      "module": "/opt/hivekit/mitmproxy-tools/traffic-monitor/addon/entry.py",
+      "context": {
+        "schema": "hivekit.mitmproxy-tools.v1",
+        "variant": "metadata",
+        "record_path": "/run/hivekit/proxy/metadata.jsonl",
+        "limits": {
+          "maxBytes": 1048576,
+          "maxRecordBytes": 4096,
+          "maxEvents": 10000
+        }
+      }
+    }
+  ]
+}

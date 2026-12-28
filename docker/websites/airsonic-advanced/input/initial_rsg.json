@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialAdministratorAccount",
+        "description": "The administrator account created unconditionally by the application's native database migration at first startup. The migration fixes the username, leaves the email address unset, and grants all eleven application roles, so the account can manage users, media folders, scanning, settings, playlists, sharing and downloads.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "role": {
+            "type": "string",
+            "value": "administrator"
+          },
+          "administrative": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

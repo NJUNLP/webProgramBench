@@ -1,0 +1,19 @@
+# WebCloneSuite runtime overrides for the Sylius experiment deployment.
+# Kept outside src/ so the upstream source snapshot stays reusable; the
+# Dockerfile copies this file into config/packages/zz_wcs.yaml.
+sylius_core:
+    telemetry:
+        enabled: false
+
+sylius_admin:
+    notifications:
+        hub_enabled: false
+
+sylius_mailer:
+    sender:
+        name: WCS Sylius
+        address: noreply@mail.test
+
+ux_icons:
+    iconify:
+        enabled: false

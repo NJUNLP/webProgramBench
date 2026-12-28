@@ -1,0 +1,6 @@
+{
+  "websites": ["http://site:8000/api/data", "http://replacement:8000/api/data"],
+  "mail_api": "http://site:8000/api/hacker/v1/health",
+  "model_api": "http://site:8000/v1/models",
+  "database_url": "postgresql+psycopg2://fixture:example-fixture-only@postgres:5432/fixture"
+}

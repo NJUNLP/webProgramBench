@@ -1,0 +1,12 @@
+projects: []
+project_serena_folder_location: /var/lib/wcs/serena
+ls_specific_settings:
+  java:
+    maven_user_settings: /root/.m2/settings.xml
+excluded_tools:
+  - search_for_pattern
+  - list_memories
+  - read_memory
+gui_log_window: false
+web_dashboard: false
+web_dashboard_open_on_launch: false

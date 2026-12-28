@@ -1,0 +1,29 @@
+services:
+  target:
+    image: wcs/website-crater:0.1.0
+    build:
+      context: .
+      target: target
+      args: &build-args
+        - HTTP_PROXY
+        - HTTPS_PROXY
+        - NO_PROXY
+        - http_proxy
+        - https_proxy
+        - no_proxy
+  api:
+    image: wcs/website-crater-api:0.1.0
+    build:
+      context: .
+      target: api
+      additional_contexts:
+        endpoint-tools: ../../shared/endpoint-tools
+      args: *build-args
+  serena:
+    image: wcs/website-crater-serena:0.1.0
+    build:
+      context: .
+      dockerfile: serena/Dockerfile
+      additional_contexts:
+        serena-tools: ../../shared/serena
+      args: *build-args

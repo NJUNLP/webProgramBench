@@ -1,0 +1,25 @@
+project_name: docspell
+languages: [scala, elm]
+read_only: true
+# Only dependency, compilation and language-server state is ignored; every
+# source file remains reachable in the read-only /source mount. The snapshot
+# itself contains none of these directories. The two entries whose targets the
+# language servers need to write (.metals and elm-stuff) are tracked symlinks to
+# the writable analysis volume.
+ignored_paths:
+  - "**/target"
+  - "**/target/**"
+  - "project/project"
+  - "project/project/**"
+  - "project/target"
+  - "project/target/**"
+  - "**/node_modules"
+  - "**/node_modules/**"
+  - "**/elm-stuff"
+  - "**/elm-stuff/**"
+  - "**/.metals"
+  - "**/.metals/**"
+  - "**/.bloop"
+  - "**/.bloop/**"
+  - "**/.bsp"
+  - "**/.bsp/**"

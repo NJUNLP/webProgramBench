@@ -1,0 +1,86 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-sylius:0.1.0
+    init: true
+    environment:
+      WCS_WEBSITE_ID: sylius
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      APP_SECRET: example-sylius-only-not-a-production-secret
+      DATABASE_URL: pgsql://website:website@database:5432/website?serverVersion=16
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      MAILER_DSN: smtp://mail.test:25?auto_tls=false
+      SYLIUS_UNSECURED_URLS: 'yes'
+      SYLIUS_ADMIN_ROUTING_PATH_NAME: admin
+      SYLIUS_MESSENGER_TRANSPORT_MAIN_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_MAIN_FAILED_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_FAILED_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_FAILED_DSN: sync://
+      JWT_SECRET_KEY: /app/config/jwt/private.pem
+      JWT_PUBLIC_KEY: /app/config/jwt/public.pem
+      JWT_PASSPHRASE: example-sylius-only-not-a-production-jwt-passphrase
+      SYLIUS_PAYMENT_ENCRYPTION_KEY_PATH: /app/config/encryption/prod.key
+      TEST_SYLIUS_USE_LEGACY_GRID_CONFIG: '0'
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://127.0.0.1/
+      interval: 5s
+      retries: 30
+    volumes:
+      - var:/app/var
+      - media:/app/public/media
+      - jwt:/app/config/jwt
+      - encryption:/app/config/encryption
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -h
+        - "127.0.0.1"
+        - -U
+        - website
+        - -d
+        - website
+      interval: 2s
+      retries: 30
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+        - subnet: '{{ auto }}'
+          gateway: '{{ auto }}'
+volumes:
+  database: {}
+  var: {}
+  media: {}
+  jwt: {}
+  encryption: {}

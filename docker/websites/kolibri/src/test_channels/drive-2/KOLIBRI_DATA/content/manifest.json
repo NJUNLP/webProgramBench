@@ -1,0 +1,13 @@
+{
+    "channels": [
+        {
+            "id": "b06dd546e8ba4b44bf921862c9948ffe",
+            "version": 45,
+            "include_node_ids": [
+                "524dd94e7a8c4f9389cd93e45100a46b",
+                "be34985a824d4bfea1f420eddfe5b412"
+            ]
+        }
+    ],
+    "channel_list_hash": "0d27084f2951b57f1899d633c44467d1"
+}

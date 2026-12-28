@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialAdministratorAccount",
+        "description": "The startup-seeded store administrator account. It can sign in to the administration panel and to the administration API with the ROLE_ADMINISTRATION_ACCESS role and the ROLE_API_ACCESS role, and manage the catalogue, orders, channels, promotions and store configuration.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "role": {
+            "type": "string",
+            "value": "ROLE_ADMINISTRATION_ACCESS"
+          },
+          "api_access": {
+            "type": "boolean",
+            "value": true
+          }
+        },
+        "status": "ACTIVE"
+      },
+      {
+        "id": "InitialStorefrontChannel",
+        "description": "The enabled storefront channel for website.test. Products can be published and priced in this channel, and checkout can use its configured cash-on-delivery payment and flat-rate shipping.",
+        "attributes": {
+          "code": {
+            "type": "string",
+            "value": "WCS_WEB"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

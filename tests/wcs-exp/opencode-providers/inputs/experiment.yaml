@@ -1,0 +1,9 @@
+projects:
+  ground:
+  - ground.compose.yaml
+models:
+- internal-model
+- other-model
+- deepseek-think
+- deepseek-direct
+- response-model
