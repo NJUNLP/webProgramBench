@@ -1,0 +1,33 @@
+# Version-control metadata, local secrets and runtime state never enter the
+# build context. The source snapshot, templates, static assets and the
+# requirements lock all stay in.
+.git
+**/.git
+.env
+.env.*
+**/*.key
+**/*.pem
+
+# Local run artifacts ignored by the upstream repository.
+src/db.sqlite3
+src/logs
+src/media
+
+# Python/dependency build artifacts.
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.pytest_cache
+**/.mypy_cache
+src/node_modules
+src/templates/node_modules
+
+# The Cordova mobile application is not built or served by the Django image.
+# Ground and Serena mount the complete src/ from the host, so this exclusion
+# only affects the website build context.
+src/app/src-cordova
+
+# WCS adapter outputs kept next to this file.
+exports
+output
+workspace

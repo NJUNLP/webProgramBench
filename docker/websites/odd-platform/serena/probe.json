@@ -1,0 +1,16 @@
+{
+  "relative_path": "odd-platform-api/src/main/java/org/opendatadiscovery/oddplatform/service/AlertServiceImpl.java",
+  "symbol": "AlertServiceImpl",
+  "probes": [
+    {
+      "language": "java",
+      "relative_path": "odd-platform-api/src/main/java/org/opendatadiscovery/oddplatform/service/AlertServiceImpl.java",
+      "symbol": "AlertServiceImpl"
+    },
+    {
+      "language": "typescript",
+      "relative_path": "odd-platform-ui/src/lib/hooks/useAppDateTime.ts",
+      "symbol": "useAppDateTime"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "path": "/admin/*",
+    "reason": "Django admin routes are registered but unreachable in the deployed mode: POST /register/ creates ordinary auth users without is_staff/is_superuser, no admin credential exists, and the SPA exposes no admin entry. Excluded by design, not because the URLs return 404; the admin login page still renders for a direct visit."
+  },
+  {
+    "path": "/api-auth/*",
+    "reason": "rest_framework.urls session login/logout is not a valid authentication path here: DEFAULT_AUTHENTICATION_CLASSES contains only the token-header authenticator, and the SPA has no consumer for these routes."
+  },
+  {
+    "path": "/robots.txt",
+    "methods": [
+      "GET"
+    ],
+    "reason": "greaterwms/views.py robots() concatenates settings.BASE_DIR (a pathlib.Path) with request.path_info, which always raises TypeError, and the repository contains no robots.txt. It is a deployment diagnostic, not a business operation."
+  },
+  {
+    "path": "/css/*",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Prebuilt SPA stylesheet assets served from templates/dist/spa; page resource, not a business API."
+  },
+  {
+    "path": "/js/*",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Prebuilt SPA JavaScript assets served from templates/dist/spa; page resource, not a business API."
+  },
+  {
+    "path": "/statics/*",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Prebuilt SPA runtime assets (including the baseurl.txt consumed by the browser) served from templates/dist/spa; page resource, not a business API."
+  },
+  {
+    "path": "/fonts/*",
+    "methods": [
+      "GET"
+    ],
+    "reason": "Prebuilt SPA font assets served from templates/dist/spa; page resource, not a business API."
+  },
+  {
+    "path": "/media/*",
+    "methods": [
+      "GET"
+    ],
+    "reason": "django.views.static.serve exposes MEDIA_ROOT without authentication; it serves the generated upload templates and per-tenant empty directories. Models declare no FileField/ImageField and uploads are not persisted there."
+  },
+  {
+    "path": "/static/*",
+    "methods": [
+      "GET"
+    ],
+    "reason": "django.contrib.staticfiles.views.serve (insecure) exposes application static assets (DRF/drf-spectacular sidecar and admin assets); static resource, not a business API."
+  }
+]

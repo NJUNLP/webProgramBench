@@ -1,0 +1,18 @@
+projects: []
+excluded_tools:
+  - search_for_pattern
+  - list_memories
+  - read_memory
+project_serena_folder_location: /var/lib/wcs/serena
+gui_log_window: false
+web_dashboard: false
+web_dashboard_open_on_launch: false
+# Java uses the default vscode-java VSIX mode: JDT LS and its JRE 21 are downloaded and cached by
+# Serena. The project's own Gradle wrapper (8.5) is used for the Buildship import, with the
+# system JDK 21 and a Gradle user home outside /source. These are global settings (the location
+# documented by Serena for language-server options); the TypeScript server needs no override.
+ls_specific_settings:
+  java:
+    gradle_wrapper_enabled: true
+    gradle_user_home: /root/.gradle
+    gradle_java_home: /usr/lib/jvm/java-21-openjdk-amd64

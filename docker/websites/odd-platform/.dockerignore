@@ -1,0 +1,17 @@
+# Build context is this website directory. Keep the pinned source snapshot, but never ship VCS
+# metadata, installed dependencies or previous build/generation output into the image.
+.git
+**/.git
+**/node_modules
+**/build
+**/dist
+**/.gradle
+src/odd-platform-ui/src/generated-sources
+src/odd-platform-api/build
+src/odd-platform-ui/node_modules
+src/odd-platform-ui/build
+**/__pycache__
+*.pyc
+*.log
+.env
+**/.env

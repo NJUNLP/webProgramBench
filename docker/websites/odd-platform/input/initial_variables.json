@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "variables": [
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_USERNAME",
+      "type": "string",
+      "description": "Username used to sign in to the startup-seeded administrator account of the native LOGIN_FORM provider. The provider splits configured accounts on ',' and each username/password pair on ':', so both separators are excluded.",
+      "secret": false,
+      "regex": "^[A-Za-z0-9@.+_\\-]{1,150}$",
+      "example": "wcs_owner"
+    },
+    {
+      "resource": "InitialAdministratorAccount",
+      "name": "INITIAL_ADMIN_PASSWORD",
+      "type": "string",
+      "description": "Plaintext password used to sign in to the startup-seeded administrator account. The native provider splits accounts on ',' and username/password on ':', and the value is passed through an environment variable, so ',', ':' and line breaks are excluded.",
+      "secret": true,
+      "regex": "^[^:,\\r\\n]{8,128}$",
+      "example": "example-website-password"
+    }
+  ],
+  "bindings": [
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_USERNAME",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    },
+    {
+      "efg_node": null,
+      "resource": "InitialAdministratorAccount",
+      "variable": "INITIAL_ADMIN_PASSWORD",
+      "binding_type": "supplied",
+      "source": "human_provided"
+    }
+  ],
+  "analyzed_efg_nodes": []
+}

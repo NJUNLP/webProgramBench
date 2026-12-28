@@ -1,0 +1,7 @@
+services:
+  ground:
+    volumes:
+      - type: bind
+        source: ./src
+        target: /source
+        read_only: true

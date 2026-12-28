@@ -1,0 +1,38 @@
+// Make :odd-platform-ui:jar package the SPA that the `ui` build stage already produced.
+//
+// Upstream's odd-platform-ui build declares
+//     jar { from buildUI into 'static' }
+// where buildUI is a PnpmTask that runs `pnpm run build` (which itself shells out to
+// generate.sh and downloads pnpm through the node plugin). That task graph needs Node and
+// network access inside the `api` stage, which would duplicate the `ui` stage and make the
+// build non-hermetic.
+//
+// The Dockerfile copies the finished Vite output into odd-platform-ui/build/ui and skips
+// :odd-platform-ui:buildUI. Disabling the task's actions here keeps its declared output
+// directory intact, so `from buildUI` still resolves to the pre-built files instead of
+// Gradle failing on a skipped task or the jar shipping without static assets.
+//
+// Usage (see Dockerfile): ./gradlew --init-script /opt/wcs/api-build.init.gradle ...
+
+gradle.projectsEvaluated {
+    // Init scripts also run for buildSrc and other nested builds, whose root project
+    // has no odd-platform-ui module. Only the main application build is relevant.
+    if (gradle.rootProject.name != 'odd-platform') {
+        return
+    }
+    def ui = gradle.rootProject.findProject(':odd-platform-ui')
+    if (ui == null) {
+        throw new GradleException('odd-platform-ui project not found; the SPA cannot be bundled')
+    }
+    // pnpmInstall would download pnpm and install node_modules; the `ui` stage already did it.
+    ['buildUI', 'pnpmInstall'].each { name ->
+        def task = ui.tasks.findByName(name)
+        if (task != null) {
+            task.setDependsOn([])
+            task.actions.clear()
+        }
+    }
+    if (ui.tasks.findByName('buildUI') == null) {
+        throw new GradleException('odd-platform-ui:buildUI task not found')
+    }
+}

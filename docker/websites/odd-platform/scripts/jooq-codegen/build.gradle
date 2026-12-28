@@ -1,0 +1,75 @@
+// jOOQ code generation for ODD Platform, replicating the upstream JooqGenerateTask without
+// calling a Docker daemon from inside the build.
+//
+// Upstream buildSrc/.../JooqGenerateTask.groovy does three things at compile time:
+//   1. starts a PostgreSQL Testcontainer,
+//   2. applies odd-platform-api/src/main/resources/db/migration with Flyway and
+//      placeholderReplacement(false),
+//   3. runs jOOQ GenerationTool with the settings from odd-platform-api/build.gradle.
+//
+// Step 1 is replaced by the PostgreSQL instance started in the build stage; steps 2 and 3 are
+// reproduced below with the same Flyway and jOOQ settings. Flyway, jOOQ and the PostgreSQL
+// driver come from the upstream buildSrc runtime classpath copied into this build.
+
+import org.flywaydb.core.Flyway
+import org.jooq.codegen.GenerationTool
+import org.jooq.codegen.JavaGenerator
+import org.opendatadiscovery.internal.plugin.JooqGeneratorStrategy
+
+def requiredEnv = { String name ->
+    def value = System.getenv(name)
+    if (!value) {
+        throw new GradleException("Missing environment variable ${name}")
+    }
+    return value
+}
+
+tasks.register('wpbJooqGenerate') {
+    doLast {
+        def jdbcUrl = requiredEnv('WPB_JDBC_URL')
+        def dbUser = requiredEnv('WPB_DB_USER')
+        def dbPassword = requiredEnv('WPB_DB_PASSWORD')
+        def apiDir = new File(requiredEnv('WPB_API_DIR'))
+        def migrationDir = new File(apiDir, 'src/main/resources/db/migration')
+        def outputDir = new File(apiDir, 'build/generated-jooq/src/main/java')
+
+        if (!migrationDir.isDirectory()) {
+            throw new GradleException("Migration directory not found: ${migrationDir}")
+        }
+
+        def result = Flyway.configure()
+            .dataSource(jdbcUrl, dbUser, dbPassword)
+            .locations("filesystem:" + migrationDir.absolutePath)
+            .placeholderReplacement(false)
+            .load()
+            .migrate()
+        println "WCS: Flyway executed ${result.migrationsExecuted} migrations, schema version ${result.targetSchemaVersion}"
+
+        new GenerationTool().run(new org.jooq.meta.jaxb.Configuration()
+            .withLogging(org.jooq.meta.jaxb.Logging.INFO)
+            .withJdbc(new org.jooq.meta.jaxb.Jdbc()
+                .withDriver('org.postgresql.Driver')
+                .withUrl(jdbcUrl)
+                .withUser(dbUser)
+                .withPassword(dbPassword))
+            .withGenerator(new org.jooq.meta.jaxb.Generator()
+                .withName(JavaGenerator.class.name)
+                .withStrategy(new org.jooq.meta.jaxb.Strategy().withName(JooqGeneratorStrategy.class.name))
+                .withDatabase(new org.jooq.meta.jaxb.Database()
+                    .withName('org.jooq.meta.postgres.PostgresDatabase')
+                    .withIncludes('.*')
+                    .withInputSchema('public')
+                    .withExcludes('(FLYWAY_SCHEMA_HISTORY | shedlock)'))
+                .withTarget(new org.jooq.meta.jaxb.Target()
+                    .withPackageName('org.opendatadiscovery.oddplatform.model')
+                    .withDirectory(outputDir.toString())
+                    .withClean(true))
+                .withGenerate(new org.jooq.meta.jaxb.Generate()
+                    .withDaos(false)
+                    .withPojos(true)
+                    .withFluentSetters(true)
+                    .withValidationAnnotations(true)
+                    .withPojosEqualsAndHashCode(true))))
+        println "WCS: jOOQ classes generated into ${outputDir}"
+    }
+}

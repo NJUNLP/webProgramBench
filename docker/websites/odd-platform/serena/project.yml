@@ -1,0 +1,16 @@
+project_name: odd-platform
+languages: [java, typescript]
+read_only: true
+# Only dependency, build and runtime output is ignored; every source file stays reachable in the
+# read-only /source mount. The snapshot itself contains none of these directories.
+ignored_paths:
+  - "**/build"
+  - "**/build/**"
+  - "**/node_modules"
+  - "**/node_modules/**"
+  - "**/.gradle"
+  - "**/.gradle/**"
+  - "**/dist"
+  - "**/dist/**"
+  - "**/target"
+  - "**/target/**"

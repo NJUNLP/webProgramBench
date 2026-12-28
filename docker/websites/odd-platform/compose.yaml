@@ -1,0 +1,76 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-odd-platform:0.1.0
+    init: true
+    environment:
+      # Native Spring Boot settings. Flyway runs inside the application at startup; the
+      # entrypoint only derives AUTH_LOGINFORMCREDENTIALS from provided_resource_values.json.
+      SERVER_PORT: "80"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/website
+      SPRING_DATASOURCE_USERNAME: website
+      SPRING_DATASOURCE_PASSWORD: website
+      PGHOST: database
+      PGPORT: "5432"
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      WCS_WEBSITE_ID: odd-platform
+      # Native LOGIN_FORM provider. No registration or password reset exists in this mode;
+      # every configured account is an administrator.
+      AUTH_TYPE: LOGIN_FORM
+      ATTACHMENT_STORAGE: LOCAL
+      ATTACHMENT_LOCAL_PATH: /data/attachments
+      ODD_PLATFORM_BASE_URL: http://website.test
+      # Alert notifications: PostgreSQL logical replication inside the application sends e-mail
+      # through the experiment Mailu (plain SMTP, no AUTH, no STARTTLS).
+      NOTIFICATIONS_ENABLED: "true"
+      NOTIFICATIONS_RECEIVERS_EMAIL_SENDER: noreply@mail.test
+      NOTIFICATIONS_RECEIVERS_EMAIL_HOST: mail.test
+      NOTIFICATIONS_RECEIVERS_EMAIL_PORT: "25"
+      NOTIFICATIONS_RECEIVERS_EMAIL_PROTOCOL: smtp
+      NOTIFICATIONS_RECEIVERS_EMAIL_SMTP_AUTH: "false"
+      NOTIFICATIONS_RECEIVERS_EMAIL_SMTP_STARTTLS: "false"
+      NOTIFICATIONS_RECEIVERS_EMAIL_NOTIFICATION_EMAILS: owner@mail.test
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - attachments:/data/attachments
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1/actuator/health]
+      interval: 5s
+      retries: 30
+  database:
+    image: postgres:16-bookworm
+    # Logical replication is required by the native alert notification subscriber; setting it at
+    # first initialization is the only reliable point.
+    command: ["postgres", "-c", "wal_level=logical"]
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: "{{ auto }}"
+    healthcheck:
+      test: [CMD, pg_isready, -h, "127.0.0.1", -U, website, -d, website]
+      interval: 2s
+      retries: 30
+networks:
+  private:
+    name: "{{ auto }}"
+    internal: true
+    ipam:
+      config:
+        - subnet: "{{ auto:28 }}"
+          gateway: "{{ auto }}"
+volumes:
+  attachments: {}
+  database: {}

@@ -1,0 +1,63 @@
+services:
+  target:
+    labels:
+      io.webclonesuite.export-inputs: "true"
+    image: wcs/website-greaterwms:0.1.0
+    init: true
+    environment:
+      PGHOST: database
+      PGPORT: '5432'
+      PGDATABASE: website
+      PGUSER: website
+      PGPASSWORD: website
+      PGSSLMODE: disable
+      WCS_WEBSITE_ID: greaterwms
+      # Synthetic experiment-only value, consumed by greaterwms/wcs_settings.py
+      # to keep sessions stable across restarts. Never a production secret.
+      WCS_SECRET_KEY: example-greaterwms-only-not-for-production
+      # Upstream uses USE_TZ=False with TIME_ZONE=Asia/Shanghai; align the
+      # container clock with the Django timezone used by dashboard windows.
+      TZ: Asia/Shanghai
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - media:/GreaterWMS/media
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - http://127.0.0.1/
+      interval: 5s
+      retries: 30
+  database:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: website
+      POSTGRES_PASSWORD: website
+      POSTGRES_DB: website
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      private:
+        ipv4_address: '{{ auto }}'
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U website -d website
+      interval: 2s
+      retries: 30
+networks:
+  private:
+    internal: true
+    ipam:
+      config:
+      - subnet: '{{ auto }}'
+        gateway: '{{ auto }}'
+volumes:
+  database: {}
+  media: {}

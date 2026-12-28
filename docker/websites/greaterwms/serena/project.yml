@@ -1,0 +1,27 @@
+project_name: greaterwms
+languages: [python, typescript]
+read_only: true
+# Only dependencies, build output and runtime artifacts are ignored. Every
+# source file stays present in the read-only /source mount shared with Ground;
+# ignoring a path here never removes it from that mount.
+ignored_paths:
+  - "**/node_modules"
+  - "**/node_modules/**"
+  - "templates/dist"
+  - "templates/dist/**"
+  - "app/src-cordova"
+  - "app/src-cordova/**"
+  - "static_new"
+  - "static_new/**"
+  - "media"
+  - "media/**"
+  - "logs"
+  - "logs/**"
+  - "**/__pycache__"
+  - "**/__pycache__/**"
+  # Vendored minified third-party spreadsheet bundle (third-party dependency,
+  # not GreaterWMS source).
+  - "templates/src/components/xlsx.full.min.js"
+  # Repository metadata present in the runtime host mount.
+  - ".git"
+  - ".git/**"

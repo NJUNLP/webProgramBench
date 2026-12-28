@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "graph": "RSG",
+  "data": {
+    "directed": true,
+    "multigraph": true,
+    "graph": {},
+    "nodes": [
+      {
+        "id": "InitialAdministratorAccount",
+        "description": "The startup-seeded account of the native LOGIN_FORM sign-in provider. This deployment mode keeps accounts in configuration rather than in the database, every configured account carries the ADMIN authority, and it offers no registration, invitation, password change or password reset. The account is an administrator over the whole catalog: sources, entities, terms, lineage, attachments, policies and alerts.",
+        "attributes": {
+          "external": {
+            "type": "boolean",
+            "value": true
+          },
+          "provider": {
+            "type": "string",
+            "value": "LOGIN_FORM"
+          },
+          "permission": {
+            "type": "string",
+            "value": "administrator"
+          },
+          "role": {
+            "type": "string",
+            "value": "Administrator"
+          }
+        },
+        "status": "ACTIVE"
+      }
+    ],
+    "edges": []
+  }
+}

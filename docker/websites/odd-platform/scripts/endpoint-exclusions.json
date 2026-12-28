@@ -1,0 +1,40 @@
+[
+  {
+    "path": "/api/genai/ask",
+    "methods": [
+      "POST"
+    ],
+    "reason": "The optional Gen AI answer endpoint calls an external Gen AI service that this experiment does not deploy; genai.enabled=false makes it return 400 'Gen AI is disabled', and the frontend exposes no entry point for it. Every other catalog operation remains."
+  },
+  {
+    "path": "/ingestion/alerts",
+    "methods": [
+      "POST"
+    ],
+    "reason": "IngestionController does not override the ingestion contract's createAlerts operation, so the generated default implementation answers 501 Not Implemented; this experiment does not exercise the collector alert protocol. Other ingestion routes are unaffected."
+  },
+  {
+    "path": "/api/messages/{message_id}/url",
+    "methods": [
+      "GET"
+    ],
+    "static_absent": true,
+    "reason": "Slack message deep-link redirect. The message/data-collaboration controllers are conditional on the Slack integration being configured, so with Slack left at its native disabled default the operation is absent from the live springdoc document rather than answering. The SPA exposes no Slack entry point in this deployment."
+  },
+  {
+    "path": "/api/datacollaboration/providers/slack/channels",
+    "methods": [
+      "GET"
+    ],
+    "static_absent": true,
+    "reason": "Slack data-collaboration channel listing. The controller is only created when the Slack integration is configured; this experiment keeps Slack disabled, so the operation does not exist in the live document. The SPA exposes no data-collaboration entry point."
+  },
+  {
+    "path": "/api/datacollaboration/providers/slack/messages",
+    "methods": [
+      "POST"
+    ],
+    "static_absent": true,
+    "reason": "Slack data-collaboration message posting. The controller is only created when the Slack integration is configured; this experiment keeps Slack disabled, so the operation does not exist in the live document. The SPA exposes no data-collaboration entry point."
+  }
+]

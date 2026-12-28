@@ -1,0 +1,4 @@
+// Standalone Gradle build for jOOQ code generation. The Dockerfile copies the upstream
+// buildSrc/, gradle/libs.versions.toml and Gradle wrapper next to this file, so the JDK,
+// jOOQ, Flyway and PostgreSQL driver versions match odd-platform-api/build.gradle exactly.
+rootProject.name = 'wcs-odd-platform-jooq-codegen'
