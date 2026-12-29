@@ -22,6 +22,10 @@
 - **Three-layer evaluation.** Hidden tests check what users see, what the server returns, and what the database stores.
 - **Reproducible evaluation.** Each implementation is saved as a Docker image so researchers can rerun the same tests without repeating inference.
 
+<p align="center">
+  <img src="docs/assets/model-results.png" width="100%" alt="Cross-layer test pass rates for five models. GPT-6.3 Astra leads at 41.02%. No model reaches the almost-solved threshold on any of the 40 websites.">
+</p>
+
 ## 🌐 News
 
 - 🚀 **2026-12-28** — We open-sourced **webProgramBench**!
