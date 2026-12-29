@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="158" height="28" viewBox="0 0 158 28">
+  <title>Project Website</title>
+  <rect width="158" height="28" rx="5" fill="#24649B"/>
+  <g stroke="white" fill="none" stroke-width="1.4">
+    <circle cx="17" cy="14" r="8"/>
+    <ellipse cx="17" cy="14" rx="3.5" ry="8"/>
+    <path d="M9 14h16"/>
+  </g>
+  <text x="34" y="19" font-family="DejaVu Sans, sans-serif" font-size="14" fill="white">Project Website</text>
+</svg>

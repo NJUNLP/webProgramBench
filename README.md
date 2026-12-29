@@ -2,12 +2,18 @@
 <h3 align="center">Can Coding Agents Reconstruct Live Applications from Scratch via Black-Box Interaction?</h3>
 
 <p align="center">
-  <a href="https://webprogrambench.com/"><strong>Project Website</strong></a>
+  <a href="https://webprogrambench.com/"><img src="docs/assets/project-website.svg" height="28" alt="Project Website"></a>
+  &nbsp;
+  <a href="https://arxiv.org/pdf/2612.44359"><img src="docs/assets/arxiv.svg" height="28" alt="arXiv PDF"></a>
 </p>
 
 <p align="center">
-  <img src="docs/assets/websites.svg" width="20" height="20" align="absmiddle" alt=""> <strong>40</strong> Websites &nbsp; · &nbsp; <img src="docs/assets/models.svg" width="20" height="20" align="absmiddle" alt=""> <strong>5</strong> Models &nbsp; · &nbsp;
+  <img src="docs/assets/websites.svg" width="20" height="20" align="absmiddle" alt=""> <strong>40</strong> Real-World Enterprise SaaS Environments &nbsp; · &nbsp; <img src="docs/assets/models.svg" width="20" height="20" align="absmiddle" alt=""> <strong>5</strong> Models &nbsp; · &nbsp;
   <img src="docs/assets/tests.svg" width="20" height="20" align="absmiddle" alt=""> <strong>14,302</strong> Validated tests &nbsp; · &nbsp; <img src="docs/assets/assertions.svg" width="20" height="20" align="absmiddle" alt=""> <strong>526,229</strong> Assertions
+</p>
+
+<p align="center">
+  <img src="docs/assets/website-mosaic.png" width="100%" alt="The 40 reference websites in webProgramBench, with 14,302 cross-layer tests and 526,229 assertions">
 </p>
 
 - **Black-box reconstruction.** Coding agents rebuild working applications without access to the original source code.
