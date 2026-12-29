@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/websites.svg" width="20" height="20" align="absmiddle" alt=""> <strong>40</strong> Real-World Enterprise SaaS Environments &nbsp; · &nbsp; <img src="docs/assets/models.svg" width="20" height="20" align="absmiddle" alt=""> <strong>5</strong> Models &nbsp; · &nbsp;
+  <img src="docs/assets/websites.svg" width="20" height="20" align="absmiddle" alt=""> <strong>40</strong> Enterprise SaaS Apps &nbsp; · &nbsp; <img src="docs/assets/models.svg" width="20" height="20" align="absmiddle" alt=""> <strong>5</strong> Models &nbsp; · &nbsp;
   <img src="docs/assets/tests.svg" width="20" height="20" align="absmiddle" alt=""> <strong>14,302</strong> Validated tests &nbsp; · &nbsp; <img src="docs/assets/assertions.svg" width="20" height="20" align="absmiddle" alt=""> <strong>526,229</strong> Assertions
 </p>
 
