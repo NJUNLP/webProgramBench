@@ -19,7 +19,7 @@
 ## 🌐 News
 
 - 🚀 **2026-12-28** — We open-sourced **webProgramBench**!
-- 🎉 **2026-12-17** — [webProgramBench](https://openreview.net/forum?id=RKsIvqqtT8) has been accepted at **ICLR 2027**!
+- 🎉 **2026-12-17** — [webProgramBench](https://arxiv.org/pdf/2612.44359) has been accepted at **ICLR 2027**!
 
 ## 📚 Table of Contents
 
@@ -52,7 +52,7 @@ Both the Dashboard and the CLI are covered.
 <a id="citation"></a>
 ## 📖 Citation
 
-If you find webProgramBench useful, please cite our [ICLR 2027 paper](https://openreview.net/forum?id=RKsIvqqtT8).
+If you find webProgramBench useful, please cite our [ICLR 2027 paper](https://arxiv.org/pdf/2612.44359).
 
 <!-- Draft citation. Verify author order against OpenReview before release. -->
 ```bibtex
@@ -64,6 +64,6 @@ If you find webProgramBench useful, please cite our [ICLR 2027 paper](https://op
                Mingyu Pei and Zheng Ma and Lewei Lu and Zhen Wu and Xinyu Dai},
   booktitle = {International Conference on Learning Representations},
   year      = {2027},
-  url       = {https://openreview.net/forum?id=RKsIvqqtT8}
+  url       = {https://arxiv.org/pdf/2612.44359}
 }
 ```
