@@ -24,6 +24,8 @@
 
 ## 🌐 News
 
+- 📬 **2027-01-02** — Submit your evaluation results through [webProgramBench-submissions](https://github.com/NJUNLP/webProgramBench-submissions).
+- 📊 **2027-01-02** — We added results for **GLM-5.4 High** and **GLM-5.2** to the [leaderboard](https://webprogrambench.com/#results).
 - 🚀 **2026-12-28** — We open-sourced **webProgramBench**!
 - 🎉 **2026-12-17** — [webProgramBench](https://arxiv.org/pdf/2612.44359) has been accepted at **ICLR 2027**!
 
