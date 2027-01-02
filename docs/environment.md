@@ -136,7 +136,7 @@ uv run --extra task wcs-baseboard image pull shared hivekit website/ckan judge/c
 uv run --extra task wcs-baseboard image pull infer/ckan
 ```
 
-For a candidate supplied by another team, follow [Receive a submission](publishing.md#receive-a-submission). With `-f`, Baseboard loads only the listed files and any selectors you explicitly include. Use `-f images.yaml` for a legacy YAML manifest.
+To pull another team's candidate images, pass the supplied manifest with `-f images.json`. With `-f`, Baseboard loads only the listed files and any selectors you explicitly include. Use `-f images.yaml` for a legacy YAML manifest.
 
 ### Kolibri offline channels
 

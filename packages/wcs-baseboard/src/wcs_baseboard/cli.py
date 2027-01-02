@@ -6,7 +6,7 @@ from pathlib import Path
 from docker.errors import DockerException
 from wcs_cli import Parser, SettingsError, add_output_argument, load_settings, run_cli
 
-from . import images, terminal
+from . import images, submission, terminal
 from .database_config import configured_databases
 from .postgres import service
 
@@ -23,6 +23,15 @@ def render(result, console):
     for error in result["errors"]:
         console.print(error["message"], markup=False)
     if value := result["data"]:
+        if result["command"].startswith("submission."):
+            console.print(value["directory"], markup=False)
+            if "url" in value:
+                console.print(value["url"], markup=False, soft_wrap=True)
+            elif "revision" in value:
+                console.print(f"{value['repo_id']} @ {value['revision']}", markup=False)
+            for site, row in value["websites"].items():
+                console.print(f"  {site}  {row['groups']} groups  {row['perfect']}/{row['total']} nodes", markup=False)
+            return
         if result["command"].startswith("image."):
             console.print(f"{value['manifest']}  {value['registry']}", markup=False)
             for item in value["images"]:
@@ -39,6 +48,7 @@ def parser():
     root = Parser(prog="wcs-baseboard")
     add_output_argument(root, global_option=True)
     groups = root.add_subparsers(required=True)
+    submission.add_commands(groups)
     image = groups.add_parser("image", help="Publish and pull Docker images by digest")
     actions = image.add_subparsers(dest="action", required=True)
     for action, help_text in (
@@ -86,6 +96,8 @@ def parser():
 
 
 def execute(args):
+    if args.command_id.startswith("submission."):
+        return document(args.command_id, "ok", submission.execute(args)), 0
     if args.command_id.startswith("image."):
         return document(args.command_id, "ok", images.execute(args)), 0
     name = args.name or "wcs-control-postgres"
@@ -122,11 +134,13 @@ def main(argv=None):
 
     def run(args):
         nonlocal display
+        if args.command_id == "submission.publish":
+            return execute(args)
         with terminal.interactive(args) as display:
             return execute(args)
 
     def human(result, console):
-        if not display:
+        if not display or result["command"].startswith("submission."):
             return render(result, console)
         display.render(result)
 

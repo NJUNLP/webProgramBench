@@ -35,7 +35,7 @@
 - 🚀 [Run inference](docs/inference.md)
 - 🔍 [Inspect images and trajectories](docs/inference.md#find-the-image-and-trajectory)
 - 📊 [Evaluate candidates and read scores](docs/evaluation.md)
-- 📦 [Publish images and testsuites](docs/publishing.md)
+- 📦 [Submit candidate images and evaluation results](docs/publishing.md)
 
 ---
 
@@ -51,7 +51,7 @@ The image catalogs cover **20 websites**. Each website has a judge runner and fi
 
 Both the Dashboard and the CLI are covered.
 
-**Optional** · [Submit a candidate or publish a release](docs/publishing.md) covers sharing images across machines and building a judge runner. Local inference and evaluation need no publishing credentials.
+**Optional** · [Submit candidate images and evaluation results](docs/publishing.md) in one pull request. Local inference and evaluation need no publishing credentials.
 
 ---
 

@@ -94,4 +94,4 @@ Record the complete image reference, including its tag. The repository name foll
 
 For mini-swe-agent, the workflow adds available Chrome and Mailu instructions. Models whose catalog metadata explicitly excludes image input have `read_image` disabled. To investigate whether an image reached a supported model, inspect the tool result and the next request in the trajectory. A screenshot file alone records that the browser saved an image.
 
-Keep the experiment directory for logs and provenance. To submit your candidate for evaluation on another machine, [publish the image and send the digest JSON](publishing.md#submit-a-candidate). The receiving worker does not need your inference workspace.
+Keep the experiment directory for logs and provenance. For a scored submission, [publish the images and judge results together](publishing.md#submit-all-20-websites-for-one-model) after evaluation.

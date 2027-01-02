@@ -150,8 +150,8 @@ def local_id(api, ref):
         return None
 
 
-def publish(args):
-    prefix = configured_registry()
+def publish(args, *, registry=None, expected_ids=None):
+    prefix = registry or configured_registry()
     path = args.out
     pins = read_pins(path) if path.exists() else {}
     entries = {}
@@ -166,6 +166,8 @@ def publish(args):
             repo, _ = parse_repository_tag(remote)
             pinned = pins.get(local, "")
             image_id = api.inspect_image(local)["Id"]
+            if expected_ids is not None and image_id != expected_ids[local]:
+                raise ValueError(f"Image changed since evaluation: {local}")
             if not pinned.startswith(repo + "@") or local_id(api, pinned) != image_id:
                 emit("progress", phase="image_publish", local=local, remote=remote)
                 retag(api, image_id, remote)
